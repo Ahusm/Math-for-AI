@@ -1,5 +1,7 @@
 # Practical Math for AI
 
+**简体中文版（AI 翻译）：** [zh-CN 分支](https://github.com/Ahusm/Math-for-AI/tree/zh-CN) · [阅读中文版 PDF](https://github.com/Ahusm/Math-for-AI/blob/zh-CN/main.pdf)
+
 The math behind modern machine learning, taught through working code. Written for software engineers moving into AI: each chapter pairs the notation and intuition with runnable Python and a pointer to where the idea shows up in real AI systems.
 
 The book is written in LaTeX.
