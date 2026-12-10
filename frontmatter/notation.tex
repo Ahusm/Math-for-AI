@@ -1,24 +1,16 @@
-\chapter{Mathematical Symbols}
+\chapter{数学符号}
 \raggedbottom
 
-This page lists the symbols used in the book, grouped by topic, with
-how to read each one aloud and what it means in plain words. You do not
-need to learn it in advance. Come back to it whenever a formula uses a
-symbol you do not recognize; the chapter where a symbol is introduced
-explains it properly.
+本页按主题列出全书用到的符号，说明每个符号怎么读、是什么意思。不必提前记忆，遇到不熟悉的符号时再来查即可。各符号的详细用法，见首次引入它的章节。
 
-A few conventions hold throughout.
+以下约定适用于全书。
 \begin{itemize}
-  \item Ordinary numbers are lowercase italic letters: $x$, $a$, $b$.
-  \item Vectors are lowercase \emph{bold} letters: $\vect{x}$, $\vect{w}$,
-    $\vect{\mu}$.
-  \item Matrices are uppercase letters: $A$, $X$, $\Sigma$.
-  \item Random variables are uppercase letters, and the values they take
-    are the matching lowercase letters: $X$ and $x$.
-  \item Parameters that a model learns or that describe a distribution
-    are usually Greek letters: $\theta$, $\mu$, $\sigma$, $\lambda$.
-  \item A hat marks something estimated or predicted from data:
-    $\hat\theta$, $\hat{y}$.
+  \item 普通数值用小写斜体字母表示：$x$、$a$、$b$。
+  \item 向量用小写\emph{粗体}字母表示：$\vect{x}$、$\vect{w}$、$\vect{\mu}$。
+  \item 矩阵用大写字母表示：$A$、$X$、$\Sigma$。
+  \item 随机变量用大写字母表示，取值用对应的小写字母表示：$X$ 和 $x$。
+  \item 由模型学习得到的参数，或描述某个分布的参数，通常用希腊字母表示：$\theta$、$\mu$、$\sigma$、$\lambda$。
+  \item 符号上的帽子表示根据数据得到的估计值或预测值：$\hat\theta$、$\hat{y}$。
 \end{itemize}
 
 \newcommand{\symtable}[1]{%
@@ -28,256 +20,164 @@ A few conventions hold throughout.
       >{\raggedright\arraybackslash}p{0.25\textwidth}
       >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
     \toprule
-    Symbol & Read as & Meaning \\
+    符号 & 读法 & 含义 \\
     \midrule
     #1
     \bottomrule
   \end{tabular}
   \end{center}}
 
-\section*{Numbers, Sets, and Comparisons}
+\section*{数、集合与比较}
 
 \symtable{
-  $\R$ & ``the reals'' & All ordinary numbers, positive, negative, and
-    zero, including fractions and decimals. \\
-  $\R^n$ & ``R n'' & All lists (vectors) of $n$ real numbers. \\
-  $x \in S$ & ``$x$ in $S$'' & $x$ is one of the members of the set
-    $S$. \\
-  $S \subset T$ & ``$S$ subset of $T$'' & Every member of $S$ is also in
-    $T$. \\
-  $\{1, 2, 3\}$ & ``the set 1, 2, 3'' & A set, listed by its members. \\
-  $[a, b]$, $(a, b)$ & ``closed / open interval'' & All numbers from $a$ to
-    $b$; square brackets include the ends, round ones leave them out. \\
-  $\infty$ & ``infinity'' & Larger than every number; $(0, \infty)$ means
-    all positive numbers. \\
-  $|x|$ & ``absolute value of $x$'' & The size of $x$ without its sign:
-    $|{-3}| = 3$. \\
-  $=$, $\ne$, $\approx$ & ``equals, not equal, approximately'' & Exactly
-    the same, different, close enough for the purpose. \\
-  $<$, $\le$, $>$, $\ge$ & ``less than, at most, \dots'' & Comparisons;
-    the line underneath allows equality. \\
-  $\propto$ & ``proportional to'' & Equal up to a constant factor that we
-    do not care about. \\
-  $\Rightarrow$, $\Leftrightarrow$ & ``implies, if and only if'' & The left
-    side leads to the right; the two sides say the same thing. \\
-  $n!$ & ``$n$ factorial'' & $1 \times 2 \times \dots \times n$; for example,
-    $4! = 24$. \\
-  $\binom{n}{k}$ & ``$n$ choose $k$'' & The number of ways to pick $k$ items
-    out of $n$. \\
-  $\Delta_n$ & ``the simplex'' & All vectors of $n$ nonnegative numbers
-    that add up to $1$: the valid probability vectors. \\
+  $\R$ & “实数集” & 所有实数，包括正数、负数和零；分数和小数也在其中。 \\
+  $\R^n$ & “R 的 n 次幂” & 由 $n$ 个实数组成的所有有序列表（向量）。 \\
+  $x \in S$ & “$x$ 属于 $S$” & $x$ 是集合 $S$ 的一个元素。 \\
+  $S \subset T$ & “$S$ 是 $T$ 的子集” & $S$ 中的每个元素都属于 $T$。 \\
+  $\{1, 2, 3\}$ & “由 1、2、3 组成的集合” & 用列举元素的方式表示一个集合。 \\
+  $[a, b]$, $(a, b)$ & “闭区间／开区间” & 从 $a$ 到 $b$ 之间的数。方括号表示包含对应的端点，圆括号表示不包含。 \\
+  $\infty$ & “无穷大” & 比任意实数都大；$(0, \infty)$ 表示所有正数。 \\
+  $|x|$ & “$x$ 的绝对值” & $x$ 不计正负的大小：$|{-3}| = 3$。 \\
+  $=$, $\ne$, $\approx$ & “等于、不等于、约等于” & 分别表示完全相同、不同，以及在当前问题中足够接近。 \\
+  $<$, $\le$, $>$, $\ge$ & “小于、不超过、\dots” & 比较两个量的大小；符号下方加横线表示允许相等。 \\
+  $\propto$ & “正比于” & 两者相差一个此处不关心的常数因子。 \\
+  $\Rightarrow$, $\Leftrightarrow$ & “推出、当且仅当” & 前者表示左边可推出右边，后者表示两边等价。 \\
+  $n!$ & “$n$ 的阶乘” & $1 \times 2 \times \dots \times n$；例如 $4! = 24$。 \\
+  $\binom{n}{k}$ & “从 $n$ 个中选 $k$ 个” & 从 $n$ 个对象中选出 $k$ 个的选法总数。 \\
+  $\Delta_n$ & “单纯形” & 各分量非负且总和为 $1$ 的所有 $n$ 维向量，也就是所有有效的概率向量。 \\
 }
 
-\section*{Functions}
+\section*{函数}
 
 \symtable{
-  $f(x)$ & ``$f$ of $x$'' & The output of the function $f$ for the input
-    $x$. \\
-  $f\colon A \to B$ & ``$f$ from $A$ to $B$'' & $f$ takes inputs from the
-    set $A$ and returns outputs in the set $B$. \\
-  $x \mapsto x^2$ & ``$x$ maps to $x$ squared'' & A function written by
-    showing what it does to an input. \\
-  $\dom f$ & ``domain of $f$'' & The inputs for which $f$ is defined. \\
-  $e^x$, $\exp(x)$ & ``e to the $x$'' & The exponential function, with $e
-    \approx 2.718$. \\
-  $\log x$ & ``log $x$'' & The natural logarithm, the inverse of $e^x$:
-    $\log e^x = x$. \\
-  $\max$, $\min$ & ``max, min'' & The largest or smallest value. \\
-  $\operatorname*{arg\,max}$, $\operatorname*{arg\,min}$ & ``arg max, arg
-    min'' & The \emph{input} at which the largest or smallest value is
-    reached, not the value itself. \\
-  $x^\star$ & ``$x$ star'' & The best input, usually a minimizer. \\
-  $\sigma(z)$ & ``sigmoid of $z$'' & $1/(1 + e^{-z})$: squashes any number
-    into $(0, 1)$. \\
-  $\operatorname{ReLU}(z)$ & ``ReLU'' & $\max(0, z)$: keeps positive
-    numbers, turns negative ones into $0$. \\
-  $\operatorname{softmax}(\vect{z})$ & ``softmax'' & Turns a vector of
-    scores into a probability vector. \\
-  $\operatorname{sign}(x)$ & ``sign of $x$'' & $1$ if $x > 0$, $-1$ if $x
-    < 0$, $0$ if $x = 0$. \\
+  $f(x)$ & “$f$ 在 $x$ 处的值” & 把 $x$ 输入函数 $f$ 时得到的输出。 \\
+  $f\colon A \to B$ & “从 $A$ 到 $B$ 的函数 $f$” & 函数 $f$ 的输入来自集合 $A$，输出属于集合 $B$。 \\
+  $x \mapsto x^2$ & “$x$ 映到 $x$ 的平方” & 通过说明函数如何处理一个输入来写出该函数。 \\
+  $\dom f$ & “$f$ 的定义域” & 使 $f$ 有定义的所有输入。 \\
+  $e^x$, $\exp(x)$ & “以 e 为底的 $x$ 次幂” & 指数函数，其中 $e
+    \approx 2.718$。 \\
+  $\log x$ & “$x$ 的自然对数” & 自然对数是 $e^x$ 的反函数：$\log e^x = x$。 \\
+  $\max$, $\min$ & “最大值、最小值” & 取值中的最大者或最小者。 \\
+  $\operatorname*{arg\,max}$, $\operatorname*{arg\,min}$ & “使函数取最大值的自变量、使函数取最小值的自变量” & 使函数达到最大值或最小值的\emph{输入}，不是最大值或最小值本身。 \\
+  $x^\star$ & “$x$ 星” & 最优输入，通常表示使目标函数达到最小值的点。 \\
+  $\sigma(z)$ & “$z$ 的 Sigmoid 值” & $1/(1 + e^{-z})$：把任意实数压到 $(0, 1)$ 内。 \\
+  $\operatorname{ReLU}(z)$ & “ReLU” & $\max(0, z)$：正数保持不变，负数变为 $0$。 \\
+  $\operatorname{softmax}(\vect{z})$ & “softmax” & 把得分向量转换成概率向量。 \\
+  $\operatorname{sign}(x)$ & “$x$ 的符号” & 当 $x > 0$ 时为 $1$；当 $x
+    < 0$ 时为 $-1$；当 $x = 0$ 时为 $0$。 \\
 }
 
-\section*{Sums, Products, and Calculus}
+\section*{求和、连乘与微积分}
 
 \symtable{
-  $\sum_{i=1}^{n} a_i$ & ``sum from $i = 1$ to $n$'' & $a_1 + a_2 + \dots +
+  $\sum_{i=1}^{n} a_i$ & “从 $i = 1$ 求和到 $n$” & $a_1 + a_2 + \dots +
     a_n$. \\
-  $\prod_{i=1}^{n} a_i$ & ``product from $i = 1$ to $n$'' & $a_1 \times a_2
+  $\prod_{i=1}^{n} a_i$ & “从 $i = 1$ 连乘到 $n$” & $a_1 \times a_2
     \times \dots \times a_n$. \\
-  $\lim_{h \to 0}$ & ``limit as $h$ goes to $0$'' & The value something
-    approaches as $h$ gets closer and closer to $0$. \\
-  $f'(x)$ & ``$f$ prime of $x$'' & The derivative: the slope of $f$ at $x$,
-    how fast $f$ changes. \\
-  $f''(x)$ & ``$f$ double prime'' & The second derivative: how fast the
-    slope changes, which measures curvature. \\
-  $\dfrac{\partial f}{\partial x_i}$ & ``partial $f$, partial $x_i$'' & The
-    slope of $f$ along one input $x_i$, holding the others fixed. \\
-  $\nabla f$ & ``gradient of $f$'' & The vector of all partial
-    derivatives; it points in the direction of steepest increase. \\
-  $\int_a^b f(x)\,dx$ & ``integral from $a$ to $b$'' & The area under the
-    graph of $f$ between $a$ and $b$. \\
-  $\eta$ & ``eta'' & The learning rate, the step size of gradient
-    descent. \\
-  $x_k$ & ``$x$ sub $k$'' & In an algorithm, the value after $k$ steps. \\
-  $w \leftarrow w - \eta g$ & ``$w$ becomes \dots'' & Update: replace $w$ by
-    the value on the right. \\
+  $\lim_{h \to 0}$ & “当 $h$ 趋于 $0$ 时的极限” & 当 $h$ 越来越接近 $0$ 时，所考察的量趋近的值。 \\
+  $f'(x)$ & “$f$ 在 $x$ 处的导数” & 导数：$f$ 在 $x$ 处的斜率，衡量 $f$ 的变化速度。 \\
+  $f''(x)$ & “$f$ 的二阶导数” & 二阶导数：斜率的变化率，可以反映曲线的弯曲程度。 \\
+  $\dfrac{\partial f}{\partial x_i}$ & “$f$ 对 $x_i$ 的偏导数” & 固定其他输入时，$f$ 沿单个输入 $x_i$ 方向的斜率。 \\
+  $\nabla f$ & “$f$ 的梯度” & 由所有偏导数组成的向量，指向函数上升最快的方向。 \\
+  $\int_a^b f(x)\,dx$ & “从 $a$ 到 $b$ 的积分” & $f$ 在 $a$ 与 $b$ 之间，图像与横轴围出的带符号面积。 \\
+  $\eta$ & “eta” & 学习率，即梯度下降的步长。 \\
+  $x_k$ & “$x$ 下标 $k$” & 算法执行 $k$ 步后的值。 \\
+  $w \leftarrow w - \eta g$ & “将 $w$ 更新为 \dots” & 更新操作：把 $w$ 替换为右边的值。 \\
 }
 
-\section*{Vectors and Matrices}
+\section*{向量与矩阵}
 
 \symtable{
-  $\vect{x}$ & ``vector $x$'' & A list of numbers, $(x_1, \dots, x_n)$,
-    treated as a column. \\
-  $x_i$ & ``$x$ sub $i$'' & The $i$th entry of the vector $\vect{x}$. \\
-  $\vect{x}_i$ & ``$x$ sub $i$'' (bold) & The $i$th vector in a list, such as
-    the $i$th data point. \\
-  $A$, $a_{ij}$ & ``$A$; $a$ sub $i j$'' & A matrix, a grid of numbers; the
-    entry in row $i$, column $j$. \\
-  $A^\top$, $\vect{x}^\top$ & ``$A$ transpose'' & Rows and columns swapped;
-    $\vect{x}^\top$ is $\vect{x}$ written as a row. \\
+  $\vect{x}$ & “向量 $x$” & 一列数 $(x_1, \dots, x_n)$，默认写成列向量。 \\
+  $x_i$ & “$x$ 下标 $i$” & 向量 $\vect{x}$ 的第 $i$ 个分量。 \\
+  $\vect{x}_i$ & “$x$ 下标 $i$”（粗体） & 列表中的第 $i$ 个向量，例如第 $i$ 个数据点。 \\
+  $A$, $a_{ij}$ & “$A$；$a$ 下标 $i j$” & 矩阵是按行列排列的数表；带下标的记号表示第 $i$ 行、第 $j$ 列的元素。 \\
+  $A^\top$, $\vect{x}^\top$ & “$A$ 的转置” & 交换行和列；$\vect{x}^\top$ 是把 $\vect{x}$ 写成行向量。 \\
   $\vect{x}^\top\vect{y}$, $\vect{x} \cdot \vect{y}$, $\langle \vect{x},
-    \vect{y} \rangle$ & ``$x$ dot $y$'' & The dot product: multiply
-    matching entries and add. Measures how aligned two vectors are. \\
-  $\|\vect{x}\|$ & ``norm of $x$'' & The length of $\vect{x}$,
-    $\sqrt{x_1^2 + \dots + x_n^2}$. \\
-  $I$ & ``the identity'' & The matrix that leaves every vector unchanged:
-    $1$s on the diagonal, $0$s elsewhere. \\
-  $A^{-1}$ & ``$A$ inverse'' & The matrix that undoes $A$:
-    $A^{-1}A = I$. \\
-  $\det A$ & ``determinant of $A$'' & How much $A$ scales area or volume;
-    $0$ means $A$ squashes space flat. \\
-  $\operatorname{tr} A$ & ``trace of $A$'' & The sum of the diagonal
-    entries. \\
-  $\operatorname{diag}(\dots)$ & ``diag'' & A matrix with the given numbers
-    on the diagonal and $0$s elsewhere. \\
-  $A \odot B$ & ``$A$ Hadamard $B$'' & Multiply matching entries, one by
-    one. \\
-  $\operatorname{proj}$ & ``projection'' & The shadow of one vector on a
-    line or plane. \\
-  $\lambda$, $\vect{v}$ & ``lambda; $v$'' & An eigenvalue and eigenvector:
-    $A\vect{v} = \lambda\vect{v}$, so $A$ only stretches $\vect{v}$. \\
-  $Q\Lambda Q^\top$ & ``$Q$ Lambda $Q$ transpose'' & Eigendecomposition of
-    a symmetric matrix: rotate, stretch, rotate back. \\
-  $U\Sigma V^\top$, $\sigma_i$ & ``$U$ Sigma $V$ transpose'' & The singular
-    value decomposition; the $\sigma_i$ are the singular values, the
-    stretch factors. \\
-  $X$, $\tilde{X}$ & ``$X$; $X$ tilde'' & The data matrix, one data point
-    per row; the same data with the mean subtracted. \\
+    \vect{y} \rangle$ & “$x$ 与 $y$ 的点积” & 将对应元素逐个相乘再相加。它同时受向量长度与夹角影响；固定长度时可反映两个方向的一致程度。 \\
+  $\|\vect{x}\|$ & “$x$ 的范数” & $\vect{x}$ 的长度：$\sqrt{x_1^2 + \dots + x_n^2}$。 \\
+  $I$ & “单位矩阵” & 作用后不改变任何向量的矩阵：对角线为 $1$，其余元素为 $0$。 \\
+  $A^{-1}$ & “$A$ 的逆矩阵” & 能撤销 $A$ 所作变换的矩阵：$A^{-1}A = I$。 \\
+  $\det A$ & “$A$ 的行列式” & 描述 $A$ 对有向面积或体积的缩放。$0$ 表明 $A$ 把空间压到了较低的维度。 \\
+  $\operatorname{tr} A$ & “$A$ 的迹” & 所有对角元素之和。 \\
+  $\operatorname{diag}(\dots)$ & “对角矩阵” & 将给出的数放在对角线上，其余元素均为 $0$ 的矩阵。 \\
+  $A \odot B$ & “$A$ 与 $B$ 的 Hadamard 积” & 把对应元素逐个相乘。 \\
+  $\operatorname{proj}$ & “投影” & 向量投到直线或平面上的影子。 \\
+  $\lambda$, $\vect{v}$ & “lambda；$v$” & 特征值与特征向量：$A\vect{v} = \lambda\vect{v}$；$A$ 作用在 $\vect{v}$ 上时，只沿原来的轴向缩放，也可能反向或压成零。 \\
+  $Q\Lambda Q^\top$ & “$Q$ 乘 Lambda，再乘 $Q$ 的转置” & 对称矩阵的特征分解：先旋转，沿坐标轴缩放，再旋转回来。 \\
+  $U\Sigma V^\top$, $\sigma_i$ & “$U$ 乘 Sigma，再乘 $V$ 的转置” & 奇异值分解；各 $\sigma_i$ 是奇异值，即沿相应方向的缩放倍数。 \\
+  $X$, $\tilde{X}$ & “$X$；$X$ 波浪号” & 每行一个数据点的数据矩阵；减去各列均值后的中心化数据矩阵。 \\
 }
 
-\section*{Probability}
+\section*{概率}
 
 \symtable{
-  $\Omega$, $\omega$ & ``omega'' & The sample space, all possible
-    outcomes; one outcome. \\
-  $P(A)$ & ``probability of $A$'' & How likely the event $A$ is, from $0$
-    (never) to $1$ (always). \\
-  $A \cap B$ & ``$A$ and $B$'' & The event that both $A$ and $B$
-    happen. \\
-  $A^c$ & ``not $A$'' & The event that $A$ does not happen. \\
-  $P(A \mid B)$ & ``probability of $A$ given $B$'' & How likely $A$ is once
-    we know that $B$ happened. \\
-  $X$, $x$ & ``big $X$, small $x$'' & A random variable, and a particular
-    value it can take. \\
-  $p(x)$ & ``p of $x$'' & The probability of the value $x$ (discrete), or
-    the density at $x$ (continuous). \\
-  $p(x; \theta)$ & ``p of $x$ with parameter $\theta$'' & A distribution
-    that depends on the parameter $\theta$. \\
-  $p(x \mid y)$ & ``p of $x$ given $y$'' & The distribution of $x$ once
-    $y$ is known. \\
-  $F_X(x)$ & ``CDF of $X$'' & $P(X \le x)$: the probability of a value at
-    most $x$. \\
-  $X \sim \dots$ & ``$X$ is distributed as'' & Names the distribution
-    $X$ follows. \\
-  $\E[X]$ & ``expected value of $X$'' & The mean: the probability-weighted
-    average value. \\
-  $\operatorname{Var}(X)$ & ``variance of $X$'' & The average squared
-    distance from the mean: how spread out $X$ is. \\
-  $\mu$, $\sigma$, $\sigma^2$ & ``mu, sigma, sigma squared'' & Mean,
-    standard deviation, variance. \\
-  $\mathcal{N}(\mu, \sigma^2)$ & ``normal with mean $\mu$ \dots'' & The
-    Gaussian (bell curve) distribution. \\
-  $\mathcal{N}(\vect{\mu}, \Sigma)$ & ``multivariate normal'' & A Gaussian
-    over vectors, with mean vector $\vect{\mu}$ and covariance matrix
-    $\Sigma$. \\
-  $\Sigma$ & ``Sigma'' & The covariance matrix: variances on the diagonal,
-    how coordinates move together elsewhere. \\
-  $\text{Beta}(a, b)$ & ``Beta'' & A distribution over numbers between $0$
-    and $1$, used as a prior for a probability. \\
-  i.i.d. & ``independent and identically distributed'' & Data points drawn
-    separately from the same distribution. \\
-  $H(X)$, $H(\vect{p})$ & ``entropy of $X$'' & The average surprise
-    $-\log p(x)$ of a discrete random variable: how uncertain it is. \\
-  $h(X)$ & ``differential entropy'' & The entropy of a continuous random
-    variable, computed from its density. \\
-  $\E_{X \sim p}[\,\cdot\,]$ & ``expectation with $X$ drawn from $p$'' &
-    An average in which $X$ follows the distribution $p$. \\
-  $H(p, q)$ & ``cross-entropy of $q$ relative to $p$'' & The average
-    surprise $-\log q(x)$ when $x$ is drawn from $p$: the cost of
-    modeling $p$ with $q$. \\
-  $D_{\mathrm{KL}}(p \,\|\, q)$ & ``KL divergence of $q$ from $p$'' &
-    $H(p, q) - H(p)$: how much worse the model $q$ is than the truth
-    $p$. Zero only when $q = p$; not symmetric. \\
-  $I(X; Y)$ & ``mutual information'' & How much knowing $Y$ tells about
-    $X$, and vice versa. \\
+  $\Omega$, $\omega$ & “omega” & 样本空间与单个结果：前者是所有可能结果的集合，后者是其中一个元素。 \\
+  $P(A)$ & “$A$ 的概率” & 事件 $A$ 发生的可能性，从 $0$（不可能）到 $1$（必然）。 \\
+  $A \cap B$ & “$A$ 与 $B$” & $A$ 与 $B$ 同时发生的事件。 \\
+  $A^c$ & “非 $A$” & $A$ 不发生的事件。 \\
+  $P(A \mid B)$ & “给定 $B$ 时 $A$ 的概率” & 已知 $B$ 发生后，$A$ 发生的可能性。 \\
+  $X$, $x$ & “大写 $X$，小写 $x$” & 一个随机变量，以及它可能取得的一个具体值。 \\
+  $p(x)$ & “p 在 $x$ 处的值” & 离散型时，是取值 $x$ 的概率；连续型时，是 $x$ 处的密度。 \\
+  $p(x; \theta)$ & “参数为 $\theta$ 的 p 在 $x$ 处的值” & 一个依赖参数 $\theta$ 的分布。 \\
+  $p(x \mid y)$ & “给定 $y$ 时 p 在 $x$ 处的值” & 已知 $y$ 时 $x$ 的分布。 \\
+  $F_X(x)$ & “$X$ 的累积分布函数” & $P(X \le x)$，即取值不超过 $x$ 的概率。 \\
+  $X \sim \dots$ & “$X$ 服从……分布” & 指明 $X$ 所服从的分布。 \\
+  $\E[X]$ & “$X$ 的期望” & 均值，即各取值按概率加权后的平均值。 \\
+  $\operatorname{Var}(X)$ & “$X$ 的方差” & 到均值的平方距离的期望，衡量 $X$ 的离散程度。 \\
+  $\mu$, $\sigma$, $\sigma^2$ & “mu、sigma、sigma 的平方” & 均值、标准差、方差。 \\
+  $\mathcal{N}(\mu, \sigma^2)$ & “均值为 $\mu$、方差为 \dots 的正态分布” & 高斯分布，又称正态分布，密度曲线呈钟形。 \\
+  $\mathcal{N}(\vect{\mu}, \Sigma)$ & “多元正态分布” & 定义在向量上的高斯分布，均值向量为 $\vect{\mu}$，协方差矩阵为 $\Sigma$。 \\
+  $\Sigma$ & “大写 Sigma” & 协方差矩阵。对角线是各坐标的方差，其他元素衡量坐标之间的联动。 \\
+  $\text{Beta}(a, b)$ & “Beta” & 取值在 $0$ 与 $1$ 之间的分布，可用作概率参数的先验。 \\
+  i.i.d. & “独立同分布” & 各个数据点彼此独立地从同一个分布抽取。 \\
+  $H(X)$, $H(\vect{p})$ & “$X$ 的熵” & 离散型随机变量的平均自信息量 $-\log p(x)$，衡量它有多不确定。 \\
+  $h(X)$ & “微分熵” & 由概率密度计算的、对应于连续型随机变量的熵。 \\
+  $\E_{X \sim p}[\,\cdot\,]$ & “$X$ 服从 $p$ 时的期望” &
+    $X$ 按分布 $p$ 取值时所作的加权平均。 \\
+  $H(p, q)$ & “$q$ 相对于 $p$ 的交叉熵” & 从 $p$ 抽取 $x$ 时，$-\log q(x)$ 的平均值，表示用 $q$ 描述 $p$ 的代价。 \\
+  $D_{\mathrm{KL}}(p \,\|\, q)$ & “$q$ 相对于 $p$ 的 KL 散度” &
+    $H(p, q) - H(p)$，衡量模型 $q$ 相比真实分布 $p$ 所增加的代价。只有 $q = p$ 时才为零，且不对称。 \\
+  $I(X; Y)$ & “互信息” & 知道 $Y$ 能提供多少关于 $X$ 的信息，反过来也是同一个量。 \\
 }
 
-\section*{Statistics and Learning}
+\section*{统计与学习}
 
 \symtable{
-  $\mathcal{D}$ & ``the data'' & The observed data set. \\
-  $N$ & ``N'' & The number of data points. \\
-  $\theta$ & ``theta'' & An unknown parameter we want to learn. \\
-  $\hat\theta$ & ``theta hat'' & An estimate of $\theta$ computed from
-    data. \\
-  $\bar{x}$ & ``$x$ bar'' & The sample mean, the average of the data. \\
-  $L(\theta)$ & ``likelihood'' & How probable the observed data are if the
-    parameter is $\theta$. \\
-  $\ell(\theta)$ & ``log-likelihood'' & $\log L(\theta)$: the same
-    information, as a sum instead of a product. \\
-  $\hat\theta_{\text{MLE}}$, $\hat\theta_{\text{MAP}}$ & ``theta MLE, theta
-    MAP'' & The maximum likelihood and maximum a posteriori estimates. \\
-  $p(\theta)$, $p(\theta \mid \mathcal{D})$ & ``prior, posterior'' & What we
-    believe about $\theta$ before and after seeing the data. \\
-  $\vect{w}$, $b$ & ``weights, bias'' & The learned parameters of a model
-    such as $\vect{w}^\top\vect{x} + b$. \\
-  $y$, $\hat{y}$ & ``$y$, $y$ hat'' & The true label or target; the model's
-    prediction. \\
-  $\varepsilon$ & ``epsilon'' & Random noise, the part of $y$ the model
-    cannot predict. \\
-  $\lambda$ & ``lambda'' & The strength of a regularization penalty. \\
+  $\mathcal{D}$ & “数据集” & 观测到的数据集合。 \\
+  $N$ & “大写 N” & 数据点个数。 \\
+  $\theta$ & “theta” & 需要估计的未知参数。 \\
+  $\hat\theta$ & “theta 帽” & 用数据算出的 $\theta$ 的估计值。 \\
+  $\bar{x}$ & “$x$ 上横线” & 样本均值，即数据的平均值。 \\
+  $L(\theta)$ & “似然” & 参数为 $\theta$ 时，观测数据出现的可能性。连续情形用密度来表示。 \\
+  $\ell(\theta)$ & “对数似然” & $\log L(\theta)$。表达的是同一份信息，只是把乘积改写成求和。 \\
+  $\hat\theta_{\text{MLE}}$, $\hat\theta_{\text{MAP}}$ & “theta 的最大似然估计、theta 的最大后验估计” & 最大似然估计与最大后验估计。 \\
+  $p(\theta)$, $p(\theta \mid \mathcal{D})$ & “先验、后验” & 看到数据之前和之后，对 $\theta$ 的概率描述。 \\
+  $\vect{w}$, $b$ & “权重、偏置” & 模型学习得到的参数，例如 $\vect{w}^\top\vect{x} + b$ 中的参数。 \\
+  $y$, $\hat{y}$ & “$y$，$y$ 帽” & 真实标签或目标值；模型的预测值。 \\
+  $\varepsilon$ & “epsilon” & 随机噪声，即 $y$ 中模型无法预测的那部分。 \\
+  $\lambda$ & “lambda” & 正则化惩罚项的强度。 \\
 }
 
-\section*{Greek Letters}
+\section*{希腊字母}
 
-Greek letters are just names, like variable names in code. These are
-the ones the book uses, with their usual job.
+希腊字母和代码里的变量名一样，只是记号。下面列出本书用到的字母及其常见用途。
 
 \symtable{
-  $\alpha$ & alpha & An angle, such as the angle between two vectors. \\
-  $\Delta$ & delta (capital) & A small change, as in $\Delta x$; $\Delta_n$
-    is the simplex. \\
-  $\varepsilon$ & epsilon & Random noise. \\
-  $\eta$ & eta & Learning rate. \\
-  $\theta$ & theta & A parameter; a probability of heads. \\
-  $\lambda$, $\Lambda$ & lambda & Eigenvalue; rate of an exponential
-    distribution; regularization strength. $\Lambda$ is a diagonal matrix
-    of eigenvalues. \\
-  $\mu$ & mu & Mean. \\
-  $\pi$ & pi & The constant $3.14159\ldots$ \\
-  $\sigma$, $\Sigma$ & sigma & Standard deviation; the sigmoid function;
-    a singular value. $\Sigma$ is a covariance matrix, the middle factor
-    of the SVD, or, written large as $\sum$, a sum. \\
-  $\tau$ & tau & A standard deviation, usually of a prior. \\
-  $\omega$, $\Omega$ & omega & An outcome; the sample space. \\
+  $\alpha$ & alpha & 角度，例如两个向量之间的夹角。 \\
+  $\Delta$ & 大写 delta & 微小变化量，如 $\Delta x$；$\Delta_n$ 表示单纯形。 \\
+  $\varepsilon$ & epsilon & 随机噪声。 \\
+  $\eta$ & eta & 学习率。 \\
+  $\theta$ & theta & 一个参数，例如硬币正面朝上的概率。 \\
+  $\lambda$, $\Lambda$ & lambda & 特征值、指数分布的速率参数、正则化强度。$\Lambda$ 是由特征值组成的对角矩阵。 \\
+  $\mu$ & mu & 均值。 \\
+  $\pi$ & pi & 常数 $3.14159\ldots$。 \\
+  $\sigma$, $\Sigma$ & sigma & 标准差、Sigmoid 函数，或奇异值。$\Sigma$ 可表示协方差矩阵或奇异值分解中的中间因子；写成较大的 $\sum$ 则表示求和。 \\
+  $\tau$ & tau & 标准差，通常指先验分布的标准差。 \\
+  $\omega$, $\Omega$ & omega & 单个结果；大写时表示样本空间。 \\
 }
 
 \begin{note}
-  Some symbols have more than one job, as names do in code that reuses
-  short variable names in different functions. The most common are
-  $\sigma$ (standard deviation, sigmoid, singular value), $\Sigma$
-  (covariance, SVD factor, sum), and $\lambda$ (eigenvalue, rate,
-  regularization strength). The surrounding text always makes clear
-  which one is meant.
+  同一个符号可能有多种用途，就像代码中不同函数可以用相同的短变量名。本书最常见的例子有 $\sigma$（标准差、Sigmoid 函数、奇异值）、$\Sigma$（协方差矩阵、奇异值分解中的因子、求和）以及 $\lambda$（特征值、速率、正则化强度）。结合上下文即可判断具体指什么。
 \end{note}
 \flushbottom

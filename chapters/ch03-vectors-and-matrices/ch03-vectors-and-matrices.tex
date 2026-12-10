@@ -1,156 +1,110 @@
-\chapter{Vectors and Matrices}
+\chapter{向量与矩阵}
 \label{chap:ch03}
 
 % Chapter goal: vectors as the common format for data, parameters, and
 % embeddings; the inner product as the measure of alignment; and the
 % matrix as a function that moves vectors around.
 
-Everything a model touches is stored as an array of numbers. An input
-image, a word, the weights of a layer, and the gradient of the loss are
-all vectors or matrices, and nearly every operation a neural network
-performs is built from the two ideas in this chapter: the inner product of
-two vectors and the product of a matrix with a vector. We assume you have
-met vectors and matrices before, so instead of building them from scratch
-we focus on how to read them and what they do.
+模型处理的对象都存成数字数组。输入图像、词、网络层的权重以及损失的梯度，都可以表示为向量或矩阵。神经网络几乎每一种运算都离不开本章的两个基本概念：向量之间的内积，以及矩阵与向量的乘积。本章假设你已经接触过向量和矩阵，不再从头讲起，而是重点说明怎么看懂这些对象、它们有什么用。
 
-\section{Vectors and the Inner Product}
+\section{向量与内积}
 \label{sec:ch03-vectors}
 
-\subsection{Vectors Everywhere}
+\subsection{向量的常见用途}
 \label{sec:ch03-examples}
 
-A vector in $\R^n$ is an ordered list of $n$ real numbers. We write vectors
-as columns,
+$\R^n$ 中的向量是由 $n$ 个实数按顺序组成的列表。向量通常写成列的形式：
 \[
   \vect{x} =
   \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix},
 \]
-and, to save space in running text, as $\vect{x} = (x_1, \dots, x_n)$. The
-\emph{transpose} $\vect{x}^\top = [\, x_1 \ x_2 \ \cdots \ x_n \,]$ is the
-same numbers written as a row. Vectors of the same length add entry by
-entry, and multiplying by a number $c$ scales every entry:
-$\vect{x} + \vect{y} = (x_1 + y_1, \dots, x_n + y_n)$ and
-$c\vect{x} = (c x_1, \dots, c x_n)$.
+为节省正文里的空间，也可以写成 $\vect{x} = (x_1, \dots, x_n)$。\emph{转置} $\vect{x}^\top = [\, x_1 \ x_2 \ \cdots \ x_n \,]$ 只是把相同的数字改写成一行。长度相同的向量可以按分量相加；乘以数 $c$ 则是对每个分量做同样的缩放：$\vect{x} + \vect{y} = (x_1 + y_1, \dots, x_n + y_n)$ 和 $c\vect{x} = (c x_1, \dots, c x_n)$。
 
-What makes vectors useful is not the definition but how many different
-things fit into it. \Cref{tab:ch03-vectors} lists vectors that appear
-throughout this book.
+向量之所以有用，是因为许多看起来毫不相干的对象都符合这个定义。\Cref{tab:ch03-vectors}列出了本书中经常遇见的向量。
 
 \begin{table}[ht]
   \centering
-  \caption{Some vectors in machine learning.}
+  \caption{机器学习中的几种向量}
   \label{tab:ch03-vectors}
   \begin{tabular}{@{}lll@{}}
     \toprule
-    Object & Space & Entries \\
+    对象 & 空间 & 分量 \\
     \midrule
-    A house for sale & $\R^3$ & area, bedrooms, age \\
-    A $28 \times 28$ grayscale image & $\R^{784}$ & pixel brightness \\
-    A word embedding & $\R^{768}$ & learned coordinates \\
-    A distribution over $10$ classes & $\Delta_{10} \subset \R^{10}$
-      & class probabilities \\
-    Parameters of a model & $\R^{d}$ & weights and biases \\
-    Gradient of the loss & $\R^{d}$ & one partial derivative per parameter \\
+    一套待售住房 & $\R^3$ & 面积、卧室数、房龄 \\
+    一张 $28 \times 28$ 的灰度图像 & $\R^{784}$ & 像素亮度 \\
+    词嵌入 & $\R^{768}$ & 学习得到的坐标 \\
+    $10$ 个类别上的概率分布 & $\Delta_{10} \subset \R^{10}$
+      & 各类别的概率 \\
+    模型参数 & $\R^{d}$ & 权重和偏置 \\
+    损失梯度 & $\R^{d}$ & 每个参数对应一个偏导数 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-A few of these deserve a closer look.
+下面具体看几个例子。
 
-\paragraph{Feature vectors.}
-A house with an area of $120$ square meters, $3$ bedrooms, and an age of
-$15$ years becomes $\vect{x} = (120, 3, 15)$. Each entry is a
-\emph{feature}, and the order is a convention we must keep fixed: the
-second entry always means bedrooms. Tabular data of every kind is stored
-this way.
+\paragraph{特征向量}
+一套面积 $120$ 平方米、有 $3$ 间卧室、房龄 $15$ 年的住房，可以表示为 $\vect{x} = (120, 3, 15)$。每一个分量都是一个\emph{特征}。各分量的顺序是事先约定的，必须保持不变：第二项永远表示卧室数。各种表格数据都可以按这种方式存储。
 
-\paragraph{Images.}
-A $28 \times 28$ grayscale image of a handwritten digit has $784$ pixels.
-Reading them row by row gives a vector in $\R^{784}$. The vector forgets
-which pixels were neighbors, which is one reason convolutional networks,
-which keep the grid, work better on images than models that see only the
-flat vector.
+\paragraph{图像}
+一张 $28 \times 28$ 的手写数字灰度图有 $784$ 个像素。逐行读取每个像素，就得到 $\R^{784}$ 中的一个向量。展平后的向量不再直接体现像素的相邻关系。卷积网络会保留像素的网格结构，这也是它比只接收展平向量的模型更擅长处理图像的原因之一。
 
-\paragraph{Embeddings.}
-A language model cannot do arithmetic on the word ``cat'' directly, so it
-looks up a learned vector for it, its \emph{embedding}. A typical model
-uses a few hundred to a few thousand entries per token. No single entry
-has a human meaning; what matters is the geometry of the whole
-collection, in which related words end up pointing in similar directions.
-The inner product is how we measure that.
+\paragraph{嵌入向量}
+语言模型不能直接对“猫”这个词做算术，而是查找之前学到的一个向量，也就是这个词的\emph{嵌入}。典型模型会用几百到几千个分量表示一个词元。单个分量并没有可独立解释的含义；重要的是这批向量整体的几何关系，其中语义相关的词往往指向相近的方向。内积就可以用来衡量这种关系。
 
-\paragraph{Parameters and gradients.}
-In \Cref{chap:ch02}, the gradient $\nabla L(\vect{\theta})$ had one entry
-per parameter, so it lives in the same space $\R^d$ as the parameter
-vector $\vect{\theta}$. That is what makes the update
-$\vect{\theta} - \eta \nabla L(\vect{\theta})$ meaningful: it is a scaled
-vector subtracted from a vector of the same length.
+\paragraph{参数和梯度}
+在 \Cref{chap:ch02} 中，梯度 $\nabla L(\vect{\theta})$ 的每个分量对应一个参数，因此它和参数向量 $\vect{\theta}$ 都属于同一个空间 $\R^d$。这就是更新式 $\vect{\theta} - \eta \nabla L(\vect{\theta})$ 有意义的原因：它是从一个向量中减去长度相同、经过缩放的另一个向量。
 
-\subsection{The Inner Product}
+\subsection{内积}
 \label{sec:ch03-inner-product}
 
-\begin{definition}[Inner product]
+\begin{definition}[内积]
   \label{def:inner-product}
-  The \emph{inner product} (or \emph{dot product}) of
-  $\vect{x}, \vect{y} \in \R^n$ is the number
+  $\vect{x}, \vect{y} \in \R^n$ 的\emph{内积}（也叫\emph{点积}）是一个数：
   \[
     \vect{x}^\top \vect{y} = x_1 y_1 + x_2 y_2 + \dots + x_n y_n
     = \sum_{i=1}^n x_i y_i .
   \]
 \end{definition}
 
-Multiply matching entries and add. Other common notations are
-$\vect{x} \cdot \vect{y}$ and $\langle \vect{x}, \vect{y} \rangle$; we use
-$\vect{x}^\top \vect{y}$ because it is a special case of the matrix
-products later in this chapter: a row times a column. For example, with
-$\vect{x} = (3, 1)$ and $\vect{y} = (1, 2)$,
+把对应分量相乘，再把乘积相加。常见记号还有 $\vect{x} \cdot \vect{y}$ 和 $\langle \vect{x}, \vect{y} \rangle$。本书使用 $\vect{x}^\top \vect{y}$，因为它本身就是本章稍后要讲的矩阵乘法的特例：行向量乘列向量。例如，给定 $\vect{x} = (3, 1)$ 和 $\vect{y} = (1, 2)$，
 \[
   \vect{x}^\top \vect{y} = 3 \cdot 1 + 1 \cdot 2 = 5 .
 \]
 
-The inner product follows the familiar rules of multiplication. For all
-vectors $\vect{x}, \vect{y}, \vect{z}$ of the same length and all numbers
-$c$:
+内积遵循几条熟悉的乘法规则。对任意长度相同的向量 $\vect{x}, \vect{y}, \vect{z}$ 和任意数 $c$：
 \begin{itemize}
-  \item it is \emph{symmetric}: $\vect{x}^\top \vect{y} = \vect{y}^\top
-    \vect{x}$;
-  \item it is \emph{linear} in each argument:
-    $\vect{x}^\top (\vect{y} + \vect{z}) = \vect{x}^\top \vect{y} +
-    \vect{x}^\top \vect{z}$ and $\vect{x}^\top (c \vect{y}) =
-    c\, \vect{x}^\top \vect{y}$;
-  \item it is \emph{positive}: $\vect{x}^\top \vect{x} = x_1^2 + \dots +
-    x_n^2 \ge 0$, with equality only for $\vect{x} = \vect{0}$.
+  \item 内积具有\emph{对称性}：$\vect{x}^\top \vect{y} = \vect{y}^\top
+    \vect{x}$；
+  \item 内积对每一个变量都是\emph{线性的}：$\vect{x}^\top (\vect{y} + \vect{z}) = \vect{x}^\top \vect{y} +
+    \vect{x}^\top \vect{z}$ 和 $\vect{x}^\top (c \vect{y}) =
+    c\, \vect{x}^\top \vect{y}$；
+  \item 内积具有\emph{正定性}：$\vect{x}^\top \vect{x} = x_1^2 + \dots +
+    x_n^2 \ge 0$，只有在 $\vect{x} = \vect{0}$ 时取等号。
 \end{itemize}
 
-The last property says that the inner product of a vector with itself is
-a sum of squares, which by Pythagoras is its squared length.
+最后一条说明，向量与自身的内积是各分量的平方和。由勾股定理，这正是向量长度的平方。
 
-\begin{definition}[Norm]
+\begin{definition}[范数]
   \label{def:norm}
-  The \emph{norm} (or \emph{length}) of $\vect{x} \in \R^n$ is
+  $\vect{x} \in \R^n$ 的\emph{范数}（也就是这里的\emph{长度}）定义为
   \[
     \|\vect{x}\| = \sqrt{\vect{x}^\top \vect{x}}
     = \sqrt{x_1^2 + \dots + x_n^2} .
   \]
-  A vector with $\|\vect{x}\| = 1$ is a \emph{unit vector}.
+  满足 $\|\vect{x}\| = 1$ 的向量称为\emph{单位向量}。
 \end{definition}
 
-The distance between two points is the norm of their difference,
-$\|\vect{x} - \vect{y}\|$, which is the quantity that appeared in the
-strong convexity condition of \Cref{chap:ch01}. Dividing any nonzero
-vector by its norm gives the unit vector $\vect{x} / \|\vect{x}\|$ pointing
-the same way; this is called \emph{normalizing} $\vect{x}$.
+两点间的距离是它们的差向量的范数 $\|\vect{x} - \vect{y}\|$，也就是 \Cref{chap:ch01} 的强凸条件中出现的量。把任意非零向量除以它的范数，可得到方向相同的单位向量 $\vect{x} / \|\vect{x}\|$；这个过程叫作把 $\vect{x}$ \emph{归一化}。
 
-\subsection{The Geometry of the Inner Product}
+\subsection{内积的几何意义}
 \label{sec:ch03-geometry}
 
-The inner product is not just a convenient formula. It measures how much
-two vectors point in the same direction.
+内积不只是一条计算公式，还能说明两个向量的方向有多接近。
 
-\begin{proposition}[Angle formula]
+\begin{proposition}[夹角公式]
   \label{prop:ch03-angle}
-  If $\theta$ is the angle between nonzero vectors $\vect{x}$ and
-  $\vect{y}$, then
+  若 $\theta$ 是非零向量 $\vect{x}$ 和 $\vect{y}$ 之间的夹角，则
   \begin{equation}
     \vect{x}^\top \vect{y} = \|\vect{x}\| \, \|\vect{y}\| \cos \theta .
     \label{eq:ch03-angle}
@@ -158,37 +112,28 @@ two vectors point in the same direction.
 \end{proposition}
 
 \begin{proof}
-  The vectors $\vect{x}$, $\vect{y}$, and $\vect{x} - \vect{y}$ form a
-  triangle. Expanding with the rules above,
+  向量 $\vect{x}$、$\vect{y}$ 和 $\vect{x} - \vect{y}$ 构成一个三角形。按上面的内积规则展开，可得
   \[
     \|\vect{x} - \vect{y}\|^2
     = (\vect{x} - \vect{y})^\top (\vect{x} - \vect{y})
     = \|\vect{x}\|^2 + \|\vect{y}\|^2 - 2\, \vect{x}^\top \vect{y} .
   \]
-  The law of cosines for the same triangle says
-  $\|\vect{x} - \vect{y}\|^2 = \|\vect{x}\|^2 + \|\vect{y}\|^2 -
-  2 \|\vect{x}\| \, \|\vect{y}\| \cos \theta$. Comparing the two gives the
-  formula.
+  对同一个三角形应用余弦定理，得到 $\|\vect{x} - \vect{y}\|^2 = \|\vect{x}\|^2 + \|\vect{y}\|^2 -
+  2 \|\vect{x}\| \, \|\vect{y}\| \cos \theta$。对比两个式子，就得到所需公式。
 \end{proof}
 
-For $\vect{x} = (3, 1)$ and $\vect{y} = (1, 2)$, we have
-$\|\vect{x}\| = \sqrt{10}$, $\|\vect{y}\| = \sqrt{5}$, and so
+对 $\vect{x} = (3, 1)$ 和 $\vect{y} = (1, 2)$，有 $\|\vect{x}\| = \sqrt{10}$ 和 $\|\vect{y}\| = \sqrt{5}$，所以
 \[
   \cos \theta = \frac{5}{\sqrt{10} \sqrt{5}} = \frac{1}{\sqrt 2},
   \qquad \theta = 45^\circ ,
 \]
-as \Cref{fig:ch03-angle} shows.
+如 \Cref{fig:ch03-angle} 所示。
 
-Since $\cos \theta$ lies between $-1$ and $1$, the sign of the inner
-product tells us the rough relation between two directions
-(\Cref{fig:ch03-sign}):
+由于 $\cos \theta$ 介于 $-1$ 与 $1$ 之间，内积的符号可以大致判断两个向量的方向关系（\Cref{fig:ch03-sign}）：
 \begin{itemize}
-  \item $\vect{x}^\top \vect{y} > 0$: the angle is less than $90^\circ$, and
-    the vectors point roughly the same way;
-  \item $\vect{x}^\top \vect{y} = 0$: the vectors are perpendicular, or
-    \emph{orthogonal};
-  \item $\vect{x}^\top \vect{y} < 0$: the angle is more than $90^\circ$, and
-    the vectors point roughly in opposite ways.
+  \item $\vect{x}^\top \vect{y} > 0$：夹角小于 $90^\circ$，两个向量大致同向；
+  \item $\vect{x}^\top \vect{y} = 0$：两个向量垂直，也叫\emph{正交}；
+  \item $\vect{x}^\top \vect{y} < 0$：夹角大于 $90^\circ$，两个向量大致反向。
 \end{itemize}
 
 \begin{figure}[ht]
@@ -213,12 +158,9 @@ product tells us the rough relation between two directions
     \node[green!35!black, anchor=north west, font=\small, fill=white, inner sep=1pt] at (1.45,0.3)
       {$\operatorname{proj}_{\vect{x}} \vect{y} = (1.5, 0.5)$};
   \end{tikzpicture}
-  \caption{The vectors $\vect{x} = (3, 1)$ and $\vect{y} = (1, 2)$ meet at
-    an angle of $45^\circ$, since $\vect{x}^\top \vect{y} = 5 =
-    \sqrt{10}\sqrt{5} \cos 45^\circ$. Dropping a perpendicular from
-    $\vect{y}$ onto the line through $\vect{x}$ gives the projection
-    (green), whose length is $\vect{x}^\top \vect{y} / \|\vect{x}\| =
-    5 / \sqrt{10}$.}
+  \caption{向量 $\vect{x} = (3, 1)$ 和 $\vect{y} = (1, 2)$ 的夹角为 $45^\circ$，因为 $\vect{x}^\top \vect{y} = 5 =
+    \sqrt{10}\sqrt{5} \cos 45^\circ$。从 $\vect{y}$ 向 $\vect{x}$ 所在的直线作垂线，便得到投影（绿色），其长度为 $\vect{x}^\top \vect{y} / \|\vect{x}\| =
+    5 / \sqrt{10}$。}
   \label{fig:ch03-angle}
 \end{figure}
 
@@ -241,16 +183,12 @@ product tells us the rough relation between two directions
     }
     \draw[gray!70!black] (4.2,0.2) -- (4.4,0.2) -- (4.4,0);
   \end{tikzpicture}
-  \caption{The sign of the inner product depends only on the angle
-    between the vectors.}
+  \caption{两个非零向量的内积，其正负只取决于它们之间的夹角。}
   \label{fig:ch03-sign}
 \end{figure}
 
-\paragraph{Projection.}
-If $\vect{u}$ is a unit vector, \cref{eq:ch03-angle} reduces to
-$\vect{u}^\top \vect{y} = \|\vect{y}\| \cos \theta$, which is the signed
-length of the shadow that $\vect{y}$ casts on the line through
-$\vect{u}$. The shadow itself is the vector
+\paragraph{投影}
+若 $\vect{u}$ 是单位向量，\cref{eq:ch03-angle} 可化为 $\vect{u}^\top \vect{y} = \|\vect{y}\| \cos \theta$。这是 $\vect{y}$ 在 $\vect{u}$ 所在直线上的有符号投影长度。投影本身是向量
 \[
   \operatorname{proj}_{\vect{u}} \vect{y} = (\vect{u}^\top \vect{y})\,
   \vect{u},
@@ -258,106 +196,68 @@ $\vect{u}$. The shadow itself is the vector
   \operatorname{proj}_{\vect{x}} \vect{y}
   = \frac{\vect{x}^\top \vect{y}}{\vect{x}^\top \vect{x}}\, \vect{x} .
 \]
-In \Cref{fig:ch03-angle} this is $\tfrac{5}{10}(3, 1) = (1.5, 0.5)$. So an
-inner product with a unit vector answers the question ``how far does
-$\vect{y}$ reach in this direction?'' This reading comes back in
-\Cref{sec:ch03-matvec}, where every row of a matrix asks this question
-of the input.
+在 \Cref{fig:ch03-angle} 中，这个向量是 $\tfrac{5}{10}(3, 1) = (1.5, 0.5)$。因此，与单位向量取内积，回答的就是“$\vect{y}$ 沿这个方向伸出去多远”。在 \Cref{sec:ch03-matvec} 中还会用到这种理解：矩阵的每一行都在对输入提出同一个问题。
 
-\paragraph{The Cauchy--Schwarz inequality.}
-Because $|\cos \theta| \le 1$, \cref{eq:ch03-angle} also gives a bound we
-will use repeatedly:
+\paragraph{柯西–施瓦茨不等式}
+由于 $|\cos \theta| \le 1$，\cref{eq:ch03-angle} 还给出了一个之后会反复使用的界：
 \begin{equation}
   |\vect{x}^\top \vect{y}| \le \|\vect{x}\| \, \|\vect{y}\| ,
   \label{eq:ch03-cauchy-schwarz}
 \end{equation}
-with equality exactly when one vector is a multiple of the other. In
-$\R^2$ and $\R^3$ the angle is something we can draw. In $\R^{768}$ we
-cannot, so we turn the formula around and \emph{define} the angle between
-two vectors by $\cos \theta = \vect{x}^\top \vect{y} / (\|\vect{x}\| \,
-\|\vect{y}\|)$. The Cauchy--Schwarz inequality, which can be proved
-algebraically in any dimension, is what guarantees that this ratio lies
-in $[-1, 1]$ and so is the cosine of some angle.
+等号恰在两个向量线性相关时成立。在 $\R^2$ 和 $\R^3$ 中，夹角可以画出来。在 $\R^{768}$ 中无法直接画出，因此反过来，把两个向量的夹角\emph{定义}为满足 $\cos \theta = \vect{x}^\top \vect{y} / (\|\vect{x}\| \,
+\|\vect{y}\|)$ 的角。柯西–施瓦茨不等式在任意维数中都可以用代数方法证明，它保证这个比值位于 $[-1, 1]$ 内，确实是某个角的余弦。
 
-This also completes the argument of \Cref{chap:ch02} that the gradient
-points uphill: among all unit directions $\vect{u}$, the rate of change
-$\nabla f(\vect{x})^\top \vect{u}$ is largest when $\vect{u}$ points along
-$\nabla f(\vect{x})$, where it equals $\|\nabla f(\vect{x})\|$.
+这也补全了 \Cref{chap:ch02} 中关于梯度指向上升最快方向的论证：在所有单位方向 $\vect{u}$ 中，$\vect{u}$ 与 $\nabla f(\vect{x})$ 同向时，变化率 $\nabla f(\vect{x})^\top \vect{u}$ 最大，等于 $\|\nabla f(\vect{x})\|$。
 
-\subsection{Inner Products in AI}
+\subsection{内积在 AI 中的用途}
 \label{sec:ch03-inner-ai}
 
-Three of the most common computations in machine learning are inner
-products.
+机器学习中有三种很常见的计算，本质上都是内积。
 
-\paragraph{Weighted sums.}
-A linear model scores an input $\vect{x}$ with a weight vector $\vect{w}$
-and a bias $b$:
+\paragraph{加权和}
+线性模型使用权重向量 $\vect{w}$ 和偏置 $b$，按下式对输入 $\vect{x}$ 打分：
 \[
   \hat{y} = \vect{w}^\top \vect{x} + b = w_1 x_1 + \dots + w_n x_n + b .
 \]
-Each weight says how much its feature counts. For the house
-$\vect{x} = (120, 3, 15)$ and weights $\vect{w} = (3, 10, -1)$, measured in
-thousands of dollars per square meter, per bedroom, and per year of age,
-$\vect{w}^\top \vect{x} = 360 + 30 - 15 = 375$. With a base price of
-$b = 50$, the model predicts $\$425{,}000$. The perceptron and logistic
-regression of \Cref{chap:ch01} apply the sign and the sigmoid to exactly
-this number, and so does every neuron of a neural network.
+权重表示相应特征在模型中有多大的影响。对于住房向量 $\vect{x} = (120, 3, 15)$ 和权重 $\vect{w} = (3, 10, -1)$，三个权重的单位分别是千美元每平方米、千美元每间卧室，以及千美元每年房龄，此时 $\vect{w}^\top \vect{x} = 360 + 30 - 15 = 375$。若基准价格为 $b = 50$，模型给出的预测是 $\$425{,}000$。在 \Cref{chap:ch01} 中，感知机和逻辑回归分别把这个分数代入符号函数和 Sigmoid 函数。神经网络中的神经元也会做类似的计算。
 
-\paragraph{Cosine similarity.}
-To compare two embeddings, we usually care about their directions, not
-their lengths. The \emph{cosine similarity}
+\paragraph{余弦相似度}
+比较两个嵌入向量时，我们通常关心方向，不关心长度。\emph{余弦相似度}
 \[
   \cos(\vect{x}, \vect{y})
   = \frac{\vect{x}^\top \vect{y}}{\|\vect{x}\| \, \|\vect{y}\|}
 \]
-is the inner product of the normalized vectors. It is $1$ for vectors
-pointing the same way, $0$ for orthogonal vectors, and $-1$ for opposite
-ones.
+就是两个向量归一化后的内积。向量同向时，该值为 $1$；正交时，为 $0$；反向时，为 $-1$。
 
 \begin{example}
   \label{ex:ch03-cosine}
-  Suppose a model has learned the following (made-up, four-dimensional)
-  embeddings:
+  假设一个模型学到了下列嵌入。为了便于演示，这些向量是虚构的，而且只有四个分量：
   \[
     \vect{e}_{\text{cat}} = (0.8, 0.6, 0.1, 0.2), \quad
     \vect{e}_{\text{dog}} = (0.7, 0.7, 0.2, 0.1), \quad
     \vect{e}_{\text{car}} = (0.1, 0.0, 0.9, 0.4).
   \]
-  All three have norm close to $1$. The inner products are
+  三个向量的范数都接近 $1$。它们的内积为
   \[
     \vect{e}_{\text{cat}}^\top \vect{e}_{\text{dog}} = 1.02, \qquad
     \vect{e}_{\text{cat}}^\top \vect{e}_{\text{car}} = 0.25, \qquad
     \vect{e}_{\text{dog}}^\top \vect{e}_{\text{car}} = 0.29,
   \]
-  and dividing by the norms gives cosine similarities of $0.98$, $0.25$,
-  and $0.29$. ``Cat'' and ``dog'' point in nearly the same direction, about
-  $11^\circ$ apart, while ``car'' points elsewhere, about $76^\circ$ from
-  ``cat''.
+  除以对应的范数乘积，得到余弦相似度 $0.98$、$0.25$ 和 $0.29$。“猫”和“狗”对应的向量方向几乎一样，夹角约为 $11^\circ$；“汽车”指向另一个方向，与“猫”相差约 $76^\circ$。
 \end{example}
 
-\paragraph{Attention scores.}
-In a transformer, each token produces a \emph{query} vector $\vect{q}$
-and a \emph{key} vector $\vect{k}$, and the score that decides how much
-one token attends to another is the inner product $\vect{q}^\top
-\vect{k}$. A query and key that point the same way produce a large score.
-This single operation is the core of attention.
+\paragraph{注意力分数}
+在 Transformer 中，每个词元都会生成一个\emph{查询}向量 $\vect{q}$ 和一个\emph{键}向量 $\vect{k}$。一个词元应当多关注另一个词元，取决于相应的内积分数 $\vect{q}^\top
+\vect{k}$。查询与键指向相近时，分数就大。这个运算是注意力机制的核心。
 
 \begin{aibox}
-  Search engines and retrieval-augmented generation (RAG)
-  systems~\cite{lewis2020rag} store
-  millions of documents as embedding vectors. To answer a query, they embed
-  it and return the documents with the highest cosine similarity. Most
-  systems normalize every vector to unit length when it is stored, so that
-  cosine similarity becomes a plain inner product, the cheapest operation
-  that hardware can run at scale.
+  搜索引擎和检索增强生成（RAG）系统~\cite{lewis2020rag}会将数百万份文档表示为嵌入向量。收到查询后，系统也将其转为嵌入向量，再返回余弦相似度最高的文档。许多系统在存储时就把向量归一化为单位向量，这样可以直接用内积计算余弦相似度，便于硬件大规模执行。
 \end{aibox}
 
-\subsection{In Code: Inner Products}
+\subsection{代码示例：计算内积}
 \label{sec:ch03-inner-code}
 
-In NumPy, the \texttt{@} operator computes the inner product of two
-one-dimensional arrays, and \texttt{np.linalg.norm} computes the norm:
+在 NumPy 中，\texttt{@} 运算符可以计算两个一维数组的内积，\texttt{np.linalg.norm} 用来计算范数：
 
 \begin{lstlisting}
 import numpy as np
@@ -375,7 +275,7 @@ np.degrees(np.arccos(cosine(x, y)))   # 45.0
 (x @ y) / (x @ x) * x              # projection of y onto x: [1.5, 0.5]
 \end{lstlisting}
 
-The embeddings of \Cref{ex:ch03-cosine}:
+\Cref{ex:ch03-cosine} 中的嵌入向量：
 
 \begin{lstlisting}
 cat = np.array([0.8, 0.6, 0.1, 0.2])
@@ -386,26 +286,19 @@ cosine(cat, dog)                   # 0.981
 cosine(cat, car)                   # 0.246
 \end{lstlisting}
 
-Avoid writing the sum as a Python loop. \texttt{x @ y} runs in compiled
-code and, for vectors with thousands of entries, is hundreds of times
-faster than \texttt{sum(a * b for a, b in zip(x, y))}.
+不要用 Python 循环逐项求和。\texttt{x @ y} 在编译后的代码中运行；当向量有几千个分量时，它比 \texttt{sum(a * b for a, b in zip(x, y))} 快数百倍。
 
-\section{Matrices as Collections of Vectors}
+\section{把矩阵看作一组向量}
 \label{sec:ch03-matrices}
 
-\subsection{Rows and Columns}
+\subsection{行和列}
 \label{sec:ch03-rows-cols}
 
-An $m \times n$ matrix $A \in \R^{m \times n}$ is a rectangular array of
-numbers with $m$ rows and $n$ columns; its entry in row $i$ and column $j$
-is $a_{ij}$. The order is always rows first: a $3 \times 4$ matrix is three
-rows tall and four columns wide.
+$m \times n$ 矩阵 $A \in \R^{m \times n}$ 是由 $m$ 行、$n$ 列数字组成的矩形数组，第 $i$ 行第 $j$ 列的元素是 $a_{ij}$。维数总是先行后列：$3 \times 4$ 矩阵高三行、宽四列。
 
-A grid of numbers is easy to write down, but the more useful way to read a
-matrix is as a stack of vectors. There are two ways to slice it
-(\Cref{fig:ch03-rows-cols}).
+把数字写成方格很容易，但更有用的读法是把矩阵看作一组向量。这个方格可以沿两个方向切分（\Cref{fig:ch03-rows-cols}）。
 \begin{itemize}
-  \item \emph{By columns}: $A$ is $n$ vectors in $\R^m$ placed side by side,
+  \item \emph{按列看}：$A$ 由 $n$ 个 $\R^m$ 中的向量并排组成，
     \[
       A =
       \begin{bmatrix}
@@ -414,8 +307,7 @@ matrix is as a stack of vectors. There are two ways to slice it
         | & | & & |
       \end{bmatrix}.
     \]
-  \item \emph{By rows}: $A$ is $m$ vectors in $\R^n$ stacked on top of each
-    other, each written as a row,
+  \item \emph{按行看}：$A$ 由 $m$ 个 $\R^n$ 中的向量上下堆叠而成，每个向量写成一行，
     \[
       A =
       \begin{bmatrix}
@@ -426,8 +318,7 @@ matrix is as a stack of vectors. There are two ways to slice it
       \end{bmatrix}.
     \]
 \end{itemize}
-Both describe the same numbers: the $j$th entry of row $\vect{r}_i$ and the
-$i$th entry of column $\vect{a}_j$ are both $a_{ij}$. For example,
+两种读法描述的都是同一组数字。第 $\vect{r}_i$ 行第 $j$ 个分量，与第 $\vect{a}_j$ 列第 $i$ 个分量，都是 $a_{ij}$。例如，矩阵
 \[
   A =
   \begin{bmatrix}
@@ -435,9 +326,7 @@ $i$th entry of column $\vect{a}_j$ are both $a_{ij}$. For example,
     1 & 1 & 4
   \end{bmatrix}
 \]
-has columns $\vect{a}_1 = (2, 1)$, $\vect{a}_2 = (-1, 1)$,
-$\vect{a}_3 = (0, 4)$ in $\R^2$, and rows $\vect{r}_1 = (2, -1, 0)$,
-$\vect{r}_2 = (1, 1, 4)$ in $\R^3$.
+有三列 $\vect{a}_1 = (2, 1)$、$\vect{a}_2 = (-1, 1)$、$\vect{a}_3 = (0, 4)$，都属于 $\R^2$；也有两行 $\vect{r}_1 = (2, -1, 0)$、$\vect{r}_2 = (1, 1, 4)$，都属于 $\R^3$。
 
 \begin{figure}[ht]
   \centering
@@ -459,27 +348,19 @@ $\vect{r}_2 = (1, 1, 4)$ in $\R^3$.
     \draw[<-, orange!85!black] (2.5,-3.2) -- (2.5,-3.9)
       node[below] {column $\vect{a}_3$, a vector in $\R^3$};
   \end{tikzpicture}
-  \caption{A $3 \times 4$ matrix read two ways: as three row vectors in
-    $\R^4$ or as four column vectors in $\R^3$. Row $2$ and column $3$
-    share the entry $a_{23}$.}
+  \caption{$3 \times 4$ 矩阵的两种读法：它由 $\R^4$ 中的三个行向量组成，也由 $\R^3$ 中的四个列向量组成。第 $2$ 行和第 $3$ 列共有元素 $a_{23}$。}
   \label{fig:ch03-rows-cols}
 \end{figure}
 
-The \emph{transpose} $A^\top \in \R^{n \times m}$ swaps the two views: its
-entry in row $i$ and column $j$ is $a_{ji}$, so the rows of $A^\top$ are
-the columns of $A$, and vice versa. A column vector $\vect{x} \in \R^n$ is
-an $n \times 1$ matrix, and its transpose $\vect{x}^\top$ is a
-$1 \times n$ matrix, which is the notation we have been using for rows
-all along.
+\emph{转置} $A^\top \in \R^{n \times m}$ 互换了这两种读法。转置后，第 $i$ 行第 $j$ 列的元素为 $a_{ji}$，所以 $A^\top$ 的行就是 $A$ 的列，列就是原来的行。列向量 $\vect{x} \in \R^n$ 是一个 $n \times 1$ 矩阵，它的转置 $\vect{x}^\top$ 是 $1 \times n$ 矩阵，这也就是本书一直采用的行向量写法。
 
-\subsection{Matrices in AI}
+\subsection{矩阵在 AI 中的用途}
 \label{sec:ch03-matrices-ai}
 
-Which view is the natural one depends on what the matrix stores.
+按行看还是按列看更自然，取决于矩阵存了什么。
 
-\paragraph{The data matrix.}
-A dataset of $N$ examples, each with $d$ features, is stored as an
-$N \times d$ matrix $X$ whose rows are the examples. Four houses give
+\paragraph{数据矩阵}
+若数据集有 $N$ 个样本，每个样本有 $d$ 个特征，就可以存成一个 $N \times d$ 矩阵 $X$，每行对应一个样本。以四套住房为例，可写成
 \[
   X =
   \begin{bmatrix}
@@ -495,34 +376,21 @@ $N \times d$ matrix $X$ whose rows are the examples. Four houses give
     \leftarrow \text{house 4}
   \end{matrix}
 \]
-Here the row view gives the individual houses, and the column view gives
-the features: the first column $(120, 85, 200, 60)$ lists every area in
-the dataset. Preprocessing steps such as standardizing a feature to mean
-$0$ and variance $1$ work on columns; a model's prediction works on rows.
+按行看，每行是一套住房；按列看，每列代表一个特征。例如，第一列 $(120, 85, 200, 60)$ 列出了数据集中所有住房的面积。把某个特征标准化为均值 $0$、方差 $1$ 等预处理是按列执行的，而模型以每一行为单位给出预测。
 
-\paragraph{Weight matrices.}
-A layer of a neural network that maps $n$ inputs to $m$ outputs holds an
-$m \times n$ weight matrix $W$. Its row $\vect{w}_i^\top$ is the weight
-vector of output $i$, the $\vect{w}$ of the weighted sum
-$\vect{w}^\top \vect{x} + b$ in \Cref{sec:ch03-inner-ai}. A layer is $m$
-linear models that read the same input, stacked into one matrix.
+\paragraph{权重矩阵}
+把 $n$ 个输入映射成 $m$ 个输出的网络层，包含一个 $m \times n$ 权重矩阵 $W$。它的第 $\vect{w}_i^\top$ 行是第 $i$ 个输出的权重向量，也就是 \Cref{sec:ch03-inner-ai} 中加权和 $\vect{w}^\top \vect{x} + b$ 所用的 $\vect{w}$。这个网络层相当于让 $m$ 个线性模型读取同一个输入，再把它们的权重堆叠在一个矩阵里。
 
-\paragraph{Embedding tables.}
-A language model with a vocabulary of $V$ tokens and embeddings in $\R^d$
-stores them as a $V \times d$ matrix $E$. Row $i$ is the embedding of token
-$i$, and ``looking up'' a token means reading its row. With $V = 50{,}000$
-and $d = 768$, this one matrix holds about $38$ million parameters.
+\paragraph{嵌入表}
+若语言模型的词表有 $V$ 个词元，嵌入属于 $\R^d$，那么可以将所有嵌入存成一个 $V \times d$ 矩阵 $E$。第 $i$ 行就是词元 $i$ 的嵌入，“查找”一个词元就是读取对应的行。取 $V = 50{,}000$ 和 $d = 768$，仅这一个矩阵就含有约 $38$ 百万个参数。
 
-\paragraph{Images.}
-A grayscale image is a matrix of pixel brightness values, with rows and
-columns matching the rows and columns of the picture. A color image is
-three such matrices, one each for red, green, and blue.
+\paragraph{图像}
+灰度图像可以存成由像素亮度组成的矩阵，矩阵的行和列对应图像的行和列。彩色图像则由三个这样的矩阵组成，分别存放红、绿、蓝三种颜色的分量。
 
-\subsection{In Code: Shapes, Rows, and Columns}
+\subsection{代码示例：形状、行和列}
 \label{sec:ch03-matrix-code}
 
-A NumPy matrix is a two-dimensional array. Its \texttt{shape} is the pair
-(rows, columns), and indexing follows the same order:
+NumPy 中的矩阵是二维数组。它的 \texttt{shape} 是一对数（行数，列数），索引的顺序也是先行后列：
 
 \begin{lstlisting}
 X = np.array([[120, 3, 15],
@@ -539,24 +407,18 @@ X[:, 0].mean()     # average area: 116.25
 X.mean(axis=0)     # mean of every column: [116.25, 2.5, 22.5]
 \end{lstlisting}
 
-NumPy counts from $0$, so \texttt{X[1]} is the second row. The argument
-\texttt{axis=0} means ``collapse the rows'': the mean is taken down each
-column, giving one number per feature. Getting the axis wrong is one of
-the most common bugs in data code, and checking \texttt{.shape} after
-each step is the cheapest way to catch it.
+NumPy 的索引从 $0$ 开始，所以 \texttt{X[1]} 取到的是第二行。参数 \texttt{axis=0} 表示沿行轴求平均，把同一列的各行压缩成一个数，也就是每个特征得到一个均值。选错轴是数据处理代码中最常见的错误之一。每一步之后检查 \texttt{.shape}，是发现这类问题最省事的办法。
 
-\section{Matrix--Vector Multiplication as a Linear Transformation}
+\section{矩阵与向量的乘积及其线性变换意义}
 \label{sec:ch03-matvec}
 
-\subsection{Two Ways to Compute \texorpdfstring{$A\vect{x}$}{Ax}}
+\subsection{计算 \texorpdfstring{$A\vect{x}$}{Ax} 的两种方法}
 \label{sec:ch03-two-views}
 
-An $m \times n$ matrix $A$ can multiply a vector $\vect{x} \in \R^n$, and
-the result $A\vect{x}$ is a vector in $\R^m$. The two ways of slicing $A$
-give two ways to compute it, and both are worth knowing.
+$m \times n$ 矩阵 $A$ 可以乘以向量 $\vect{x} \in \R^n$，结果 $A\vect{x}$ 是 $\R^m$ 中的一个向量。切分 $A$ 的两种角度给出了两种计算办法，两种都值得掌握。
 
-\paragraph{The row view: inner products.}
-Entry $i$ of $A\vect{x}$ is the inner product of row $i$ with $\vect{x}$:
+\paragraph{按行看：求内积}
+$A\vect{x}$ 的第 $i$ 个分量，等于第 $i$ 行与 $\vect{x}$ 的内积：
 \begin{equation}
   A\vect{x} =
   \begin{bmatrix}
@@ -567,37 +429,32 @@ Entry $i$ of $A\vect{x}$ is the inner product of row $i$ with $\vect{x}$:
   \label{eq:ch03-row-view}
 \end{equation}
 
-\paragraph{The column view: a combination of columns.}
-The same vector is a weighted sum of the columns of $A$, with the entries
-of $\vect{x}$ as weights:
+\paragraph{按列看：组合各列}
+同一个结果向量也可以写成 $A$ 各列的加权和，权重取自 $\vect{x}$ 的各个分量：
 \begin{equation}
   A\vect{x} = x_1 \vect{a}_1 + x_2 \vect{a}_2 + \dots + x_n \vect{a}_n .
   \label{eq:ch03-col-view}
 \end{equation}
 
-A sum of scaled vectors like this is called a \emph{linear combination}.
-Both formulas add up the same products $a_{ij} x_j$, only grouped
-differently: the row view sums across each row, the column view adds
-whole columns.
+先缩放各个向量再相加，称为\emph{线性组合}。两种公式加起来的是同一批乘积 $a_{ij} x_j$，只是分组不同：按行看是在每一行内求和，按列看是将各列整体相加。
 
 \begin{example}
   \label{ex:ch03-matvec}
-  Let
+  设
   \[
     A =
     \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix},
     \qquad
     \vect{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
   \]
-  By rows, $A\vect{x} = (2 \cdot 1 + (-1) \cdot 2,\ 1 \cdot 1 + 1 \cdot 2)
-  = (0, 3)$. By columns,
+  按行计算得到 $A\vect{x} = (2 \cdot 1 + (-1) \cdot 2,\ 1 \cdot 1 + 1 \cdot 2)
+  = (0, 3)$。按列计算则是
   \[
     A\vect{x} = 1 \begin{bmatrix} 2 \\ 1 \end{bmatrix}
       + 2 \begin{bmatrix} -1 \\ 1 \end{bmatrix}
     = \begin{bmatrix} 0 \\ 3 \end{bmatrix}.
   \]
-  \Cref{fig:ch03-col-view} draws the column view: walk along the first
-  column once, then along the second column twice.
+  \Cref{fig:ch03-col-view}画出了按列计算的过程：先沿第一列走一次，再沿第二列走两次。
 \end{example}
 
 \begin{figure}[ht]
@@ -617,20 +474,13 @@ whole columns.
     \draw[->, very thick, green!45!black] (0,0) -- (0,3)
       node[above left] {$A\vect{x} = (0, 3)$};
   \end{tikzpicture}
-  \caption{The column view of $A\vect{x}$ for \Cref{ex:ch03-matvec}. The
-    result is $x_1 = 1$ copy of the first column followed by $x_2 = 2$
-    copies of the second.}
+  \caption{当 \Cref{ex:ch03-matvec} 时，按列计算 $A\vect{x}$。先走第一列的 $x_1 = 1$ 倍，再接着走第二列的 $x_2 = 2$ 倍，即得到结果。}
   \label{fig:ch03-col-view}
 \end{figure}
 
-Each view answers a different question. The row view explains what each
-\emph{output} is: entry $i$ measures how far $\vect{x}$ reaches in the
-direction of row $i$, the projection idea of \Cref{sec:ch03-geometry}.
-The column view explains which outputs are \emph{possible}: whatever
-$\vect{x}$ is, $A\vect{x}$ is some combination of the columns of $A$.
+两种读法回答的问题不同。按行看，能理解每个\emph{输出}表示什么：第 $i$ 个分量衡量 $\vect{x}$ 沿第 $i$ 行所指方向伸出去多少，这正是 \Cref{sec:ch03-geometry} 中讲的投影思路。按列看，能理解哪些输出是\emph{可能的}：不管 $\vect{x}$ 是什么，$A\vect{x}$ 都是 $A$ 各列的一种线性组合。
 
-For the house data, the row view of $X\vect{w}$ with
-$\vect{w} = (3, 10, -1)$ computes the score of each house,
+对住房数据，用 $\vect{w} = (3, 10, -1)$ 与 $X\vect{w}$ 按行计算，就可以给每套住房打分：
 \[
   X\vect{w} =
   \begin{bmatrix}
@@ -642,31 +492,24 @@ $\vect{w} = (3, 10, -1)$ computes the score of each house,
   \begin{bmatrix} 3 \\ 10 \\ -1 \end{bmatrix}
   = \begin{bmatrix} 375 \\ 235 \\ 635 \\ 160 \end{bmatrix},
 \]
-so one matrix--vector product scores the whole dataset. The column view
-reads the same product as $3 \times \text{areas} + 10 \times
-\text{bedrooms} - 1 \times \text{ages}$, a weighted sum of feature
-columns.
+因此，一个矩阵与向量的乘积就能给整个数据集打分。按列看，同一个乘积是 $3 \times \text{areas} + 10 \times
+\text{bedrooms} - 1 \times \text{ages}$，也就是各特征列的加权和。
 
-The shapes must match: the number of columns of $A$ must equal the length
-of $\vect{x}$, and the result has as many entries as $A$ has rows. It
-helps to write the shapes under the product,
+形状必须匹配：$A$ 的列数必须等于 $\vect{x}$ 的长度，结果的分量数则等于 $A$ 的行数。把各个形状写在乘积下面会更直观：
 \[
   \underbrace{A}_{m \times n} \; \underbrace{\vect{x}}_{n}
   = \underbrace{A\vect{x}}_{m} ,
 \]
-where the inner dimensions $n$ cancel.
+其中，中间两个相同的维数 $n$ 在结果形状中不再出现。
 
-\subsection{Linear Transformations}
+\subsection{线性变换}
 \label{sec:ch03-linear-maps}
 
-Fixing $A$ and letting $\vect{x}$ vary turns the matrix into a function
-$T(\vect{x}) = A\vect{x}$ from $\R^n$ to $\R^m$. Because the inner product
-is linear, this function has two special properties.
+固定 $A$，让 $\vect{x}$ 变化，矩阵就定义了一个从 $\R^n$ 到 $\R^m$ 的函数 $T(\vect{x}) = A\vect{x}$。因为内积是线性的，这个函数有两个特别的性质。
 
-\begin{definition}[Linear transformation]
+\begin{definition}[线性变换]
   \label{def:linear-map}
-  A function $T\colon \R^n \to \R^m$ is a \emph{linear transformation} if
-  for all $\vect{x}, \vect{y} \in \R^n$ and all numbers $c$,
+  如果函数 $T\colon \R^n \to \R^m$ 对任意 $\vect{x}, \vect{y} \in \R^n$ 和任意数 $c$ 都满足下式，就称它为\emph{线性变换}：
   \[
     T(\vect{x} + \vect{y}) = T(\vect{x}) + T(\vect{y})
     \qquad\text{and}\qquad
@@ -674,60 +517,38 @@ is linear, this function has two special properties.
   \]
 \end{definition}
 
-In words: transforming a sum gives the sum of the transformed vectors, and
-scaling before or after the transformation gives the same result. Every
-matrix defines a linear transformation, since $A(\vect{x} + \vect{y}) =
-A\vect{x} + A\vect{y}$ and $A(c\vect{x}) = c A\vect{x}$ follow from the
-row view entry by entry.
+也就是说，先把两个向量相加再变换，等于先分别变换再相加；先缩放再变换，也等于先变换再缩放。每个矩阵都定义了一个线性变换，因为按行看，可以逐个分量验证 $A(\vect{x} + \vect{y}) =
+A\vect{x} + A\vect{y}$ 和 $A(c\vect{x}) = c A\vect{x}$。
 
-The converse is what makes matrices so central: every linear
-transformation is multiplication by some matrix, and the matrix is easy to
-find. Write $\vect{e}_j$ for the \emph{standard basis vector} with a $1$
-in entry $j$ and $0$ elsewhere. Any $\vect{x}$ is the combination
-$x_1 \vect{e}_1 + \dots + x_n \vect{e}_n$, so by linearity
+反过来也成立，这正是矩阵如此重要的原因：每个线性变换都可以表示为乘以某个矩阵，而且这个矩阵很容易找。用 $\vect{e}_j$ 表示第 $j$ 个分量为 $1$、其余分量都是 $0$ 的\emph{标准基向量}。任意 $\vect{x}$ 都可以写成线性组合 $x_1 \vect{e}_1 + \dots + x_n \vect{e}_n$，因此，由线性性质可知
 \[
   T(\vect{x}) = x_1 T(\vect{e}_1) + \dots + x_n T(\vect{e}_n) .
 \]
-Comparing with the column view~\eqref{eq:ch03-col-view}, this is
-$A\vect{x}$ for the matrix whose columns are $T(\vect{e}_1), \dots,
-T(\vect{e}_n)$. Equivalently, $A\vect{e}_j = \vect{a}_j$: multiplying by
-the $j$th basis vector picks out the $j$th column. This gives a practical
-rule.
+对照按列计算的公式~\eqref{eq:ch03-col-view}，可以看出，该式就是 $A\vect{x}$，其中矩阵的各列为 $T(\vect{e}_1), \dots,
+T(\vect{e}_n)$。等价地，$A\vect{e}_j = \vect{a}_j$：乘以第 $j$ 个基向量，就会选出第 $j$ 列。由此得到一条实用规则。
 
 \begin{tip}
-  The columns of a matrix are the images of the standard basis vectors.
-  To understand what a $2 \times 2$ matrix does to the plane, look at
-  where it sends $\vect{e}_1 = (1, 0)$ and $\vect{e}_2 = (0, 1)$; to build
-  a matrix that performs a given transformation, write down where
-  $\vect{e}_1$ and $\vect{e}_2$ should go and use them as columns.
+  矩阵的各列是标准基向量经过变换后的像。要理解一个 $2 \times 2$ 矩阵如何变换平面，看它把 $\vect{e}_1 = (1, 0)$ 和 $\vect{e}_2 = (0, 1)$ 送到哪里即可；要构造实现某个变换的矩阵，就写下 $\vect{e}_1$ 与 $\vect{e}_2$ 变换后的向量，把它们放进矩阵的各列。
 \end{tip}
 
 \begin{example}
   \label{ex:ch03-transform-vector}
-  Let
+  设
   \[
     A = \begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix},
     \qquad
     \vect{x} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.
   \]
-  The columns tell us where the basis vectors go:
-  $A\vect{e}_1 = (1, 1)$ and $A\vect{e}_2 = (-1, 1)$. Since
-  $\vect{x} = 2\vect{e}_1 + \vect{e}_2$, linearity gives
+  矩阵的列告诉我们基向量变换后的结果：$A\vect{e}_1 = (1, 1)$ 和 $A\vect{e}_2 = (-1, 1)$。因为 $\vect{x} = 2\vect{e}_1 + \vect{e}_2$，由线性性质可得
   \[
     A\vect{x} = 2 A\vect{e}_1 + A\vect{e}_2
     = 2 \begin{bmatrix} 1 \\ 1 \end{bmatrix}
       + \begin{bmatrix} -1 \\ 1 \end{bmatrix}
     = \begin{bmatrix} 1 \\ 3 \end{bmatrix},
   \]
-  which matches the row view: $(1 \cdot 2 - 1 \cdot 1,\ 1 \cdot 2 + 1
-  \cdot 1) = (1, 3)$. \Cref{fig:ch03-transform-vector} shows the
-  transformation. The recipe for reaching $\vect{x}$, two steps along
-  $\vect{e}_1$ and one along $\vect{e}_2$, carries over unchanged: $A\vect{x}$
-  is two steps along $A\vect{e}_1$ and one along $A\vect{e}_2$. The grid
-  is carried along with it, so $\vect{x}$ and $A\vect{x}$ sit at the same
-  corner of their grids. This $A$ rotates the plane by $45^\circ$ and
-  stretches it by a factor of $\sqrt{2}$, so $\|A\vect{x}\| =
-  \sqrt{10} = \sqrt{2}\,\|\vect{x}\|$.
+  这与按行计算得到的 $(1 \cdot 2 - 1 \cdot 1,\ 1 \cdot 2 + 1
+  \cdot 1) = (1, 3)$ 一致。\Cref{fig:ch03-transform-vector}展示了这个变换。到达 $\vect{x}$ 的走法是沿 $\vect{e}_1$ 走两步，再沿 $\vect{e}_2$ 走一步。变换后走法不变：要到 $A\vect{x}$，就沿 $A\vect{e}_1$ 走两步，再沿 $A\vect{e}_2$ 走一步。网格也随之变换，所以 $\vect{x}$ 和 $A\vect{x}$ 位于各自网格的对应交点。这个 $A$ 把平面旋转 $45^\circ$，再将长度放大为原来的 $\sqrt{2}$ 倍，因此 $\|A\vect{x}\| =
+  \sqrt{10} = \sqrt{2}\,\|\vect{x}\|$。
 \end{example}
 
 \begin{figure}[ht]
@@ -747,7 +568,7 @@ rule.
       \draw[->, very thick, green!45!black] (0,0) -- (2,1)
         node[above left, font=\small] {$\vect{x} = (2, 1)$};
       \fill (2,1) circle (1.5pt);
-      \node[font=\small] at (1,-1.2) {before};
+      \node[font=\small] at (1,-1.2) {变换前};
     \end{scope}
     % The map
     \draw[->, thick] (4,1.5) -- (5.4,1.5) node[midway, above] {$A$};
@@ -771,29 +592,19 @@ rule.
       \draw[->, very thick, green!45!black] (0,0) -- (1,3)
         node[above right, font=\small] {$A\vect{x} = (1, 3)$};
       \fill (1,3) circle (1.5pt);
-      \node[font=\small] at (1,-1.2) {after};
+      \node[font=\small] at (1,-1.2) {变换后};
     \end{scope}
   \end{tikzpicture}
-  \caption{The transformation of \Cref{ex:ch03-transform-vector}. Left:
-    $\vect{x} = 2\vect{e}_1 + \vect{e}_2$ on the standard grid. Right:
-    $A$ sends the grid to a rotated, stretched grid, and
-    $A\vect{x} = 2A\vect{e}_1 + A\vect{e}_2$ follows the same dashed path
-    along the new grid lines.}
+  \caption{\Cref{ex:ch03-transform-vector} 的变换。左：标准网格中的 $\vect{x} = 2\vect{e}_1 + \vect{e}_2$。右：$A$ 将标准网格旋转、拉伸，$A\vect{x} = 2A\vect{e}_1 + A\vect{e}_2$ 则沿新网格线，走过同样的虚线路径。}
   \label{fig:ch03-transform-vector}
 \end{figure}
 
-Linearity also has a geometric meaning. A linear transformation sends the
-origin to the origin, straight lines to straight lines (or to a single
-point), and evenly spaced grid lines to evenly spaced lines. It may
-stretch, rotate, reflect, or flatten the plane, but it cannot bend it.
+线性还有一个几何意义。线性变换把原点映到原点，把直线映为直线或一个点，把等距的网格线映为等距的线。它可以拉伸、旋转、反射或压扁平面，但不能把直线弯成曲线。
 
-\subsection{Examples in the Plane}
+\subsection{平面变换示例}
 \label{sec:ch03-plane-examples}
 
-\Cref{fig:ch03-transforms} shows six $2 \times 2$ matrices acting on the
-unit square, the square with corners $\vect{0}$, $\vect{e}_1$,
-$\vect{e}_2$, and $\vect{e}_1 + \vect{e}_2$. Each image is the
-parallelogram spanned by the two columns.
+\Cref{fig:ch03-transforms}画出了六个 $2 \times 2$ 矩阵对单位正方形的作用。这个正方形的顶点是 $\vect{0}$、$\vect{e}_1$、$\vect{e}_2$ 和 $\vect{e}_1 + \vect{e}_2$。变换后得到由矩阵的两列张成的平行四边形；在退化的情形下，它会变成线段。
 
 \begin{figure}[ht]
   \centering
@@ -812,39 +623,28 @@ parallelogram spanned by the two columns.
       \draw[->, very thick, orange!85!black] (0,0) -- (#3,#4);
       \node[font=\small, align=center] at (0.5,-1.6)
         {#5\\[2pt] $#6$};
-    \end{tikzpicture}}
-  \transformpanel{2}{0}{0}{0.5}{(a) scaling}
+    \end{tikzpicture}} \transformpanel{2}{0}{0}{0.5}{(a) 缩放}
     {\begin{bmatrix} 2 & 0 \\ 0 & 0.5 \end{bmatrix}}\hfill
-  \transformpanel{0.866}{0.5}{-0.5}{0.866}{(b) rotation by $30^\circ$}
+  \transformpanel{0.866}{0.5}{-0.5}{0.866}{(b) 旋转 $30^\circ$}
     {\begin{bmatrix} 0.87 & -0.5 \\ 0.5 & 0.87 \end{bmatrix}}\hfill
-  \transformpanel{1}{0}{1}{1}{(c) shear}
+  \transformpanel{1}{0}{1}{1}{(c) 剪切}
     {\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}}
   \par\bigskip
-  \transformpanel{-1}{0}{0}{1}{(d) reflection}
+  \transformpanel{-1}{0}{0}{1}{(d) 反射}
     {\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}}\hfill
-  \transformpanel{1}{0}{0}{0}{(e) projection}
+  \transformpanel{1}{0}{0}{0}{(e) 投影}
     {\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}}\hfill
-  \transformpanel{2}{1}{-1}{1}{(f) general}
+  \transformpanel{2}{1}{-1}{1}{(f) 一般线性变换}
     {\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}}
-  \caption{Six linear transformations of the plane. The dashed square is
-    the unit square; the shaded parallelogram is its image. The blue
-    arrow is $A\vect{e}_1$, the first column, and the orange arrow is
-    $A\vect{e}_2$, the second column. In (e) the second column is zero,
-    and the square flattens onto a segment.}
+  \caption{平面上的六种线性变换。虚线正方形是单位正方形，着色的平行四边形是它的像。蓝色箭头表示第一列 $A\vect{e}_1$，橙色箭头表示第二列 $A\vect{e}_2$。在 (e) 中，第二列是零向量，正方形被压成一条线段。}
   \label{fig:ch03-transforms}
 \end{figure}
 
-\paragraph{Scaling.}
-A \emph{diagonal} matrix, with zeros off the diagonal, stretches each axis
-separately: $\operatorname{diag}(2, 0.5)$ sends $(x_1, x_2)$ to
-$(2x_1, 0.5x_2)$, doubling widths and halving heights. Standardizing
-features, which divides each feature by its standard deviation, is
-multiplication by a diagonal matrix.
+\paragraph{缩放}
+\emph{对角}矩阵的非对角元素均为零，它沿每个坐标轴分别做缩放。例如，$\operatorname{diag}(2, 0.5)$ 将 $(x_1, x_2)$ 映为 $(2x_1, 0.5x_2)$，使图形的宽度加倍、高度减半。把各特征分别除以它们的标准差，就相当于乘以一个对角矩阵。
 
-\paragraph{Rotation.}
-Rotating the plane by an angle $\theta$ counterclockwise sends
-$\vect{e}_1$ to $(\cos\theta, \sin\theta)$ and $\vect{e}_2$ to
-$(-\sin\theta, \cos\theta)$. Using these as columns,
+\paragraph{旋转}
+把平面逆时针旋转角度 $\theta$，会把 $\vect{e}_1$ 映为 $(\cos\theta, \sin\theta)$，把 $\vect{e}_2$ 映为 $(-\sin\theta, \cos\theta)$。以这两个结果作为矩阵的列，得到
 \[
   R_\theta =
   \begin{bmatrix}
@@ -852,69 +652,33 @@ $(-\sin\theta, \cos\theta)$. Using these as columns,
     \sin\theta & \cos\theta
   \end{bmatrix}.
 \]
-We did not need to know any trigonometric identities about rotated
-points; the tip above did all the work. Rotations preserve lengths and
-angles, so they also preserve inner products:
-$(R_\theta \vect{x})^\top (R_\theta \vect{y}) = \vect{x}^\top \vect{y}$.
+这个过程不必背任何关于旋转后坐标的三角恒等式，照着上面的列向量规则就能推出。旋转保持长度和夹角，因而也保持内积：$(R_\theta \vect{x})^\top (R_\theta \vect{y}) = \vect{x}^\top \vect{y}$。
 
-\paragraph{Shear.}
-The matrix $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1
-\end{smallmatrix}\bigr]$ keeps
-$\vect{e}_1$ fixed and tips $\vect{e}_2$ over to $(1, 1)$, sliding each
-horizontal line sideways by its height. The square becomes a slanted
-parallelogram with the same area.
+\paragraph{剪切}
+矩阵 $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1
+\end{smallmatrix}\bigr]$ 保持 $\vect{e}_1$ 不动，将 $\vect{e}_2$ 斜推到 $(1, 1)$。它使每条水平线沿水平方向移动，移动量等于该线的高度。正方形变成倾斜的平行四边形，但面积不变。
 
-\paragraph{Reflection.}
-$\operatorname{diag}(-1, 1)$ flips the sign of the first coordinate,
-mirroring the plane across the vertical axis. The square keeps its shape
-but its orientation reverses: going from $\vect{e}_1$ to $\vect{e}_2$ is
-now a clockwise turn.
+\paragraph{反射}
+$\operatorname{diag}(-1, 1)$ 使第一个坐标变号，相当于以竖轴为镜面反射整个平面。正方形的形状不变，但定向反转：从 $\vect{e}_1$ 转向 $\vect{e}_2$ 现在是顺时针。
 
-\paragraph{Projection.}
-$\bigl[\begin{smallmatrix} 1 & 0 \\ 0 & 0 \end{smallmatrix}\bigr]$ keeps
-the first coordinate
-and discards the second, so every point drops straight down onto the
-horizontal axis. The whole plane is flattened onto a line, and the
-transformation cannot be undone: $(1, 0)$ and $(1, 5)$ both land on
-$(1, 0)$. Information is lost whenever the columns of a matrix fail to
-point in genuinely different directions, an idea we return to in
-\Cref{chap:ch04}.
+\paragraph{投影}
+$\bigl[\begin{smallmatrix} 1 & 0 \\ 0 & 0 \end{smallmatrix}\bigr]$ 保留第一个坐标，舍弃第二个，所以每个点都沿竖直方向投到横轴上。整个平面被压到一条直线上，这个变换不能撤销：$(1, 0)$ 和 $(1, 5)$ 都落在 $(1, 0)$。当矩阵的各列不能提供足够多的独立方向时，变换就会丢失信息。\Cref{chap:ch04} 会再讨论这一点。
 
-\paragraph{A general matrix.}
-The matrix of \Cref{ex:ch03-matvec} combines several of these effects at
-once: it stretches, rotates, and skews the square into the parallelogram
-spanned by $(2, 1)$ and $(-1, 1)$. \Cref{chap:ch04} shows that every
-matrix, however general, can be broken down into a rotation, a scaling
-along the axes, and another rotation (each rotation possibly combined
-with a reflection).
+\paragraph{一般矩阵}
+\Cref{ex:ch03-matvec} 的矩阵同时叠加了几种效果：它拉伸、旋转、偏斜正方形，将其变为由 $(2, 1)$ 和 $(-1, 1)$ 张成的平行四边形。\Cref{chap:ch04}将说明，任意矩阵都可以分解成一次旋转、一次沿各轴的缩放，再接一次旋转；两次旋转都可能还包含反射。
 
-\paragraph{What is not linear.}
-Two functions that appear in every neural network fail the test of
-\Cref{def:linear-map}. A \emph{translation}
-$\vect{x} \mapsto \vect{x} + \vect{b}$ with $\vect{b} \ne \vect{0}$
-moves the origin, but linear maps fix it. A function of the form
-$\vect{x} \mapsto A\vect{x} + \vect{b}$ is called \emph{affine}: a linear
-map followed by a shift. And the ReLU of \Cref{chap:ch01}, applied entry
-by entry, bends the plane along the axes: it sends the line through
-$(1, -1)$ and the origin to two half-axes meeting at a right angle.
+\paragraph{哪些变换不是线性的}
+神经网络里有两种常见的运算通不过 \Cref{def:linear-map} 的检验。\emph{平移} $\vect{x} \mapsto \vect{x} + \vect{b}$ 在 $\vect{b} \ne \vect{0}$ 时移动原点，而线性映射必须保持原点不变。形如 $\vect{x} \mapsto A\vect{x} + \vect{b}$ 的函数称为\emph{仿射}函数，即先做线性变换、再平移。另一种情况是 \Cref{chap:ch01} 中的 ReLU。逐分量应用它，会沿坐标轴弯折平面：例如，经过 $(1, -1)$ 和原点的直线，会变成在原点成直角的两条半轴。
 
 \begin{aibox}
-  A fully connected layer computes $\vect{h} = \operatorname{ReLU}(W\vect{x}
-  + \vect{b})$: a linear transformation, a shift, and a nonlinearity. In
-  PyTorch, \texttt{nn.Linear(in\_features, out\_features)} stores a weight
-  of shape \texttt{(out\_features, in\_features)}, an $m \times n$ matrix
-  whose rows are the weight vectors of the outputs, exactly the row view.
-  The nonlinearity is essential. Two linear layers in a row,
-  $W_2(W_1\vect{x})$, are still a single linear transformation, so without
-  the ReLU between them a deep network would be no more expressive than a
-  single matrix.
+  全连接层计算 $\vect{h} = \operatorname{ReLU}(W\vect{x}
+  + \vect{b})$，其中包括线性变换、平移和非线性运算。在 PyTorch 中，\texttt{nn.Linear(in\_features, out\_features)} 保存的权重形状为 \texttt{(out\_features, in\_features)}，是一个 $m \times n$ 矩阵。它的每一行是一个输出的权重向量，这正是从行的角度理解网络权重。非线性运算不可缺少：两个线性层串联起来，即 $W_2(W_1\vect{x})$，仍只是一个线性变换。如果中间没有 ReLU，堆叠许多层也不会比单个矩阵更有表达力。
 \end{aibox}
 
-\subsection{In Code: Matrices as Functions}
+\subsection{代码示例：用矩阵表示函数}
 \label{sec:ch03-matvec-code}
 
-The \texttt{@} operator also multiplies a matrix by a vector. Here we check
-both views on \Cref{ex:ch03-matvec}:
+\texttt{@} 运算符也可以用来计算矩阵与向量的乘积。下面用 \Cref{ex:ch03-matvec} 检查两种计算方法：
 
 \begin{lstlisting}
 A = np.array([[2.0, -1.0],
@@ -927,8 +691,7 @@ x[0] * A[:, 0] + x[1] * A[:, 1]            # column view: [0., 3.]
 A @ np.array([1.0, 0.0])                   # e1 picks out column 0: [2., 1.]
 \end{lstlisting}
 
-A rotation matrix built from the columns rule, applied to a vector and
-checked against the angle formula:
+用列向量规则构造旋转矩阵，将它应用于一个向量，再用角度公式核对：
 
 \begin{lstlisting}
 def rotation(degrees):
@@ -942,8 +705,7 @@ u, v = np.array([3.0, 1.0]), np.array([1.0, 2.0])
 (R @ u) @ (R @ v)                          # 5.0, same as u @ v
 \end{lstlisting}
 
-Finally, the house model scores every row of the data matrix with one
-product, and a shape mismatch fails loudly:
+最后，通过一次乘法给住房数据矩阵的每一行打分。若形状不匹配，程序会直接报错：
 
 \begin{lstlisting}
 w = np.array([3.0, 10.0, -1.0])
@@ -953,26 +715,15 @@ X @ w + b                  # [425., 285., 685., 210.]
 X @ np.array([3.0, 10.0])  # ValueError: ... (size 2 is different from 3)
 \end{lstlisting}
 
-Applying a transformation to many points at once is the same idea. If the
-rows of a matrix $P$ are points, then \texttt{P @ A.T} transforms every
-point in one call, because row $i$ of $P A^\top$ is
-$(A \vect{p}_i)^\top$. This is how a linear layer processes a whole batch
-of inputs, and it is a first glimpse of matrix--matrix multiplication.
+一次对许多点施加同一个变换，仍然用这个想法。若矩阵 $P$ 每一行是一个点，那么 \texttt{P @ A.T} 可一次变换所有点，因为 $P A^\top$ 的第 $i$ 行是 $(A \vect{p}_i)^\top$。线性层就是这样处理一批输入的。这也预示了矩阵与矩阵的乘法。
 
-\section{Matrix Multiplication}
+\section{矩阵乘法}
 \label{sec:ch03-matmul}
 
-\subsection{The Product as Composition}
+\subsection{矩阵乘法与变换的复合}
 \label{sec:ch03-composition}
 
-Suppose we transform a vector twice: first by an $n \times p$ matrix $B$,
-then by an $m \times n$ matrix $A$. The result $A(B\vect{x})$ depends
-linearly on $\vect{x}$, so by \Cref{sec:ch03-linear-maps} it is
-multiplication by a single $m \times p$ matrix. That matrix is the
-\emph{product} $AB$, and the rule of \Cref{sec:ch03-linear-maps} tells us
-how to find it: its column $j$ is where $\vect{e}_j$ lands. Since
-$B\vect{e}_j = \vect{b}_j$, the $j$th column of $B$, this is
-$A\vect{b}_j$:
+设我们对一个向量连续做两次变换：先乘以 $n \times p$ 矩阵 $B$，再乘以 $m \times n$ 矩阵 $A$。结果 $A(B\vect{x})$ 对 $\vect{x}$ 是线性的，因此由 \Cref{sec:ch03-linear-maps} 可知，整个过程可以写成乘以一个 $m \times p$ 矩阵。这个矩阵就是\emph{乘积} $AB$。根据 \Cref{sec:ch03-linear-maps} 的规则，其第 $j$ 列是基向量 $\vect{e}_j$ 最终的像。因为 $B\vect{e}_j = \vect{b}_j$，即矩阵 $B$ 的第 $j$ 列，所以最终结果是 $A\vect{b}_j$：
 \begin{equation}
   AB =
   \begin{bmatrix}
@@ -982,59 +733,46 @@ $A\vect{b}_j$:
   \end{bmatrix}.
   \label{eq:ch03-matmul-cols}
 \end{equation}
-Writing out entry $i$ of $A\vect{b}_j$ with the row
-view~\eqref{eq:ch03-row-view} gives the familiar formula.
+按行来写 $A\vect{b}_j$ 中的元素 $i$（公式~\eqref{eq:ch03-row-view}），就能得到熟悉的计算公式。
 
-\begin{definition}[Matrix product]
+\begin{definition}[矩阵乘积]
   \label{def:matmul}
-  The product of $A \in \R^{m \times n}$ and $B \in \R^{n \times p}$ is the
-  matrix $AB \in \R^{m \times p}$ with entries
+  $A \in \R^{m \times n}$ 和 $B \in \R^{n \times p}$ 的乘积是矩阵 $AB \in \R^{m \times p}$，其元素为
   \[
     (AB)_{ij} = \vect{r}_i^\top \vect{b}_j = \sum_{k=1}^n a_{ik} b_{kj} ,
   \]
-  where $\vect{r}_i^\top$ is row $i$ of $A$ and $\vect{b}_j$ is column $j$
-  of $B$.
+  其中，$\vect{r}_i^\top$ 是 $A$ 的第 $i$ 行，$\vect{b}_j$ 是 $B$ 的第 $j$ 列。
 \end{definition}
 
-Entry $(i, j)$ is the inner product of row $i$ of $A$ with column $j$ of
-$B$. For this to make sense, rows of $A$ and columns of $B$ must have the
-same length, so the number of columns of $A$ must equal the number of
-rows of $B$. As with matrix--vector products, the inner dimensions
-cancel:
+元素 $(i, j)$ 是 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的内积。要能计算这个内积，$A$ 的行和 $B$ 的列必须长度相同。因此 $A$ 的列数必须等于 $B$ 的行数。与矩阵向量乘法一样，内部两个维数在结果形状中不再出现：
 \[
   \underbrace{A}_{m \times n} \; \underbrace{B}_{n \times p}
   = \underbrace{AB}_{m \times p} .
 \]
-A vector $\vect{x} \in \R^n$ is an $n \times 1$ matrix, and the definition
-then reduces to the matrix--vector product of \Cref{sec:ch03-matvec}.
+向量 $\vect{x} \in \R^n$ 本身就是一个 $n \times 1$ 矩阵，因此这个定义也包含 \Cref{sec:ch03-matvec} 的矩阵向量乘法。
 
-The order in $AB$ is easy to get backward: $AB$ applies $B$ first and $A$
-second, matching how $A(B\vect{x})$ reads from the inside out. The order
-matters, as the following example shows.
+$AB$ 中的顺序容易弄反：$AB$ 是先应用 $B$，再应用 $A$，这与 $A(B\vect{x})$ 从里到外读取的顺序相同。下面的例子说明，调换顺序会改变结果。
 
 \begin{example}
   \label{ex:ch03-noncommute}
-  Let $R$ rotate the plane by $90^\circ$ and let $S$ stretch it
-  horizontally by a factor of $2$:
+  设 $R$ 将平面旋转 $90^\circ$，$S$ 将平面沿水平方向放大 $2$ 倍：
   \[
     R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \qquad
     S = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}.
   \]
-  Rotating first and stretching second is
+  先旋转再拉伸，结果是
   \[
     SR = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}
          \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
        = \begin{bmatrix} 0 & -2 \\ 1 & 0 \end{bmatrix},
   \]
-  while stretching first and rotating second is
+  先拉伸再旋转，结果是
   \[
     RS = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
          \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}
        = \begin{bmatrix} 0 & -1 \\ 2 & 0 \end{bmatrix}.
   \]
-  In $SR$ the stretch acts on a square that has already been turned, so
-  the result is wide; in $RS$ the square is stretched and then turned on
-  its side, so the result is tall (\Cref{fig:ch03-noncommute}).
+  在 $SR$ 中，正方形已经被旋转过，再水平拉伸，所以结果较宽。在 $RS$ 中，正方形先被拉伸，再转到另一侧，所以结果较高（\Cref{fig:ch03-noncommute}）。
 \end{example}
 
 \begin{figure}[ht]
@@ -1054,54 +792,40 @@ matters, as the following example shows.
       \draw[->, very thick, orange!85!black] (0,0) -- (#3,#4);
       \node[font=\small, align=center] at (-0.5,-1.6)
         {#5\\[2pt] $#6$};
-    \end{tikzpicture}}
-  \composepanel{0}{1}{-1}{0}{(a) $R$: rotate}
+    \end{tikzpicture}} \composepanel{0}{1}{-1}{0}{(a) $R$: 旋转}
     {\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}}\hfill
-  \composepanel{0}{1}{-2}{0}{(b) $SR$: rotate, then stretch}
+  \composepanel{0}{1}{-2}{0}{(b) $SR$: 先旋转，再拉伸}
     {\begin{bmatrix} 0 & -2 \\ 1 & 0 \end{bmatrix}}\hfill
-  \composepanel{0}{2}{-1}{0}{(c) $RS$: stretch, then rotate}
+  \composepanel{0}{2}{-1}{0}{(c) $RS$: 先拉伸，再旋转}
     {\begin{bmatrix} 0 & -1 \\ 2 & 0 \end{bmatrix}}
-  \caption{Matrix multiplication depends on the order. The dashed square
-    is the unit square, and the blue and orange arrows are the images of
-    $\vect{e}_1$ and $\vect{e}_2$. (a) The rotation $R$ alone. (b) Applying
-    $S$ after $R$ stretches the rotated square horizontally. (c) Applying
-    $R$ after $S$ turns the horizontally stretched square upright.}
+  \caption{矩阵乘法与顺序有关。虚线是单位正方形，蓝箭头和橙箭头分别是 $\vect{e}_1$ 与 $\vect{e}_2$ 变换后的像。(a) 只做旋转 $R$。(b) 先做 $R$ 再做 $S$，将已旋转的正方形横向拉长。(c) 先做 $S$ 再做 $R$，把横向拉长的正方形转成立着的图形。}
   \label{fig:ch03-noncommute}
 \end{figure}
 
-\subsection{Four Ways to Read a Product}
+\subsection{理解矩阵乘积的四种方法}
 \label{sec:ch03-four-views}
 
-Just as $A\vect{x}$ had a row view and a column view, $AB$ can be computed
-in four equivalent ways. Each one groups the same $mnp$ products
-$a_{ik} b_{kj}$ differently, and each is the natural reading in some
-situation. We use
+就像 $A\vect{x}$ 可以按行或按列看，$AB$ 也可以用四种等价方式计算。每一种只是把相同的 $mnp$ 个乘积 $a_{ik} b_{kj}$ 用不同方法分组，在不同场合各有用处。下面一直用
 \[
   A = \begin{bmatrix} 1 & 2 \\ 3 & -1 \end{bmatrix}, \qquad
   B = \begin{bmatrix} 2 & 0 & 1 \\ 1 & 3 & -2 \end{bmatrix}, \qquad
   AB = \begin{bmatrix} 4 & 6 & -3 \\ 5 & -3 & 5 \end{bmatrix}
 \]
-as a running example.
+作为例子。
 
-\paragraph{Entry by entry: inner products.}
-Each entry is a row of $A$ times a column of $B$. For instance,
-$(AB)_{12} = (1, 2)^\top (0, 3) = 0 + 6 = 6$. This is the definition, and
-it is the right view when each entry has its own meaning, as in the
-similarity matrices of \Cref{sec:ch03-matmul-ai}.
+\paragraph{逐元素计算：内积}
+每个元素都是 $A$ 的一行乘 $B$ 的一列。例如，$(AB)_{12} = (1, 2)^\top (0, 3) = 0 + 6 = 6$。这就是矩阵乘法的定义。当每个元素本身都有独立的意义时，这种读法很方便，比如 \Cref{sec:ch03-matmul-ai} 中的相似度矩阵。
 
-\paragraph{Column by column.}
-By \cref{eq:ch03-matmul-cols}, column $j$ of $AB$ is $A$ times column $j$
-of $B$. The first column of $AB$ is
+\paragraph{逐列计算}
+由 \cref{eq:ch03-matmul-cols} 可知，$AB$ 的第 $j$ 列等于 $A$ 乘以 $B$ 的第 $j$ 列。$AB$ 的第一列为
 \[
   A \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 4 \\ 5
   \end{bmatrix}.
 \]
-Multiplying $A$ by a matrix is multiplying $A$ by several vectors at once,
-one per column.
+用 $A$ 乘一个矩阵，就等于用 $A$ 同时乘若干个列向量。
 
-\paragraph{Row by row.}
-Symmetrically, row $i$ of $AB$ is row $i$ of $A$ times $B$:
-$\vect{r}_i^\top B$. The second row of $AB$ is
+\paragraph{逐行计算}
+对称地，$AB$ 的第 $i$ 行等于 $A$ 的第 $i$ 行乘以 $B$，即 $\vect{r}_i^\top B$。$AB$ 的第二行为
 \[
   \begin{bmatrix} 3 & -1 \end{bmatrix}
   \begin{bmatrix} 2 & 0 & 1 \\ 1 & 3 & -2 \end{bmatrix}
@@ -1109,21 +833,15 @@ $\vect{r}_i^\top B$. The second row of $AB$ is
     - 1 \begin{bmatrix} 1 & 3 & -2 \end{bmatrix}
   = \begin{bmatrix} 5 & -3 & 5 \end{bmatrix},
 \]
-a combination of the rows of $B$. This is the view behind batch
-processing: when the rows of $A$ are data points, each row of the result
-depends only on its own data point.
+这就是 $B$ 各行的线性组合。批处理正是采用这个思路：当 $A$ 的各行是各个数据点时，结果矩阵的每一行只依赖相应的数据点。
 
-\paragraph{As a sum of outer products.}
-The \emph{outer product} of a column $\vect{u} \in \R^m$ and a row
-$\vect{v}^\top$ with $\vect{v} \in \R^p$ is the $m \times p$ matrix
-$\vect{u}\vect{v}^\top$ with entries $u_i v_j$: every entry of $\vect{u}$
-times every entry of $\vect{v}$. Pairing column $k$ of $A$ with row $k$ of
-$B$ and adding,
+\paragraph{写成外积之和}
+列向量 $\vect{u} \in \R^m$ 与行向量 $\vect{v}^\top$（其中 $\vect{v} \in \R^p$）的\emph{外积}是一个 $m \times p$ 矩阵 $\vect{u}\vect{v}^\top$，元素为 $u_i v_j$。具体做法是把 $\vect{u}$ 的各个分量与 $\vect{v}$ 的各个分量逐一配对相乘。再将 $A$ 的第 $k$ 列与 $B$ 的第 $k$ 行配对，把所得外积相加，得到
 \begin{equation}
   AB = \sum_{k=1}^n \vect{a}_k \tilde{\vect{b}}_k^\top ,
   \label{eq:ch03-outer}
 \end{equation}
-where $\tilde{\vect{b}}_k^\top$ is row $k$ of $B$. In the example,
+其中，$\tilde{\vect{b}}_k^\top$ 是 $B$ 的第 $k$ 行。在这个例子中，
 \[
   AB =
   \begin{bmatrix} 1 \\ 3 \end{bmatrix}
@@ -1136,122 +854,76 @@ where $\tilde{\vect{b}}_k^\top$ is row $k$ of $B$. In the example,
   +
   \begin{bmatrix} 2 & 6 & -4 \\ -1 & -3 & 2 \end{bmatrix}.
 \]
-Every column of an outer product is a multiple of the same vector
-$\vect{u}$, so it is the simplest kind of matrix there is. Writing a
-matrix as a sum of a few such pieces is the idea behind the singular value
-decomposition of \Cref{chap:ch04} and behind low-rank fine-tuning methods
-such as LoRA~\cite{hu2022lora}.
+外积的每一列都是同一个向量 $\vect{u}$ 的倍数，所以它的结构十分简单。用若干这样的矩阵相加来表示一个矩阵，是 \Cref{chap:ch04} 中奇异值分解的基本思路，也是 LoRA ~\cite{hu2022lora} 等低秩微调方法背后的想法。
 
 \begin{table}[ht]
   \centering
-  \caption{Four ways to compute $AB$, for $A \in \R^{m \times n}$ and
-    $B \in \R^{n \times p}$.}
+  \caption{当 $A \in \R^{m \times n}$ 且 $B \in \R^{n \times p}$ 时，计算 $AB$ 的四种方式}
   \label{tab:ch03-four-views}
   \begin{tabular}{@{}lll@{}}
     \toprule
-    View & Formula & Builds $AB$ from \\
+    计算角度 & 公式 & 组成 $AB$ 所用的运算 \\
     \midrule
-    Inner products & $(AB)_{ij} = \vect{r}_i^\top \vect{b}_j$
-      & $mp$ inner products of length $n$ \\
-    Columns & column $j$ of $AB = A\vect{b}_j$
-      & $p$ matrix--vector products \\
-    Rows & row $i$ of $AB = \vect{r}_i^\top B$
-      & $m$ vector--matrix products \\
-    Outer products & $AB = \sum_k \vect{a}_k \tilde{\vect{b}}_k^\top$
-      & $n$ outer products of size $m \times p$ \\
+    内积 & $(AB)_{ij} = \vect{r}_i^\top \vect{b}_j$
+      & $mp$ 个长度为 $n$ 的内积 \\
+    按列 & $AB = A\vect{b}_j$ 的第 $j$ 列
+      & $p$ 次矩阵与向量相乘 \\
+    按行 & $AB = \vect{r}_i^\top B$ 的第 $i$ 行
+      & $m$ 次向量与矩阵相乘 \\
+    外积 & $AB = \sum_k \vect{a}_k \tilde{\vect{b}}_k^\top$
+      & $n$ 个大小为 $m \times p$ 的外积 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Rules of Matrix Arithmetic}
+\subsection{矩阵运算规则}
 \label{sec:ch03-matmul-rules}
 
-Matrix multiplication obeys most of the rules of ordinary multiplication,
-with one important exception. For matrices of compatible shapes:
+矩阵乘法遵循普通乘法的大多数规则，但有一个重要例外。下面均假定矩阵的形状允许所写的运算：
 \begin{itemize}
-  \item it is \emph{associative}: $(AB)C = A(BC)$, so we can write $ABC$
-    without parentheses. Both sides mean ``apply $C$, then $B$, then $A$.''
-  \item it is \emph{distributive}: $A(B + C) = AB + AC$ and
-    $(A + B)C = AC + BC$.
-  \item it is \emph{not commutative}: in general $AB \ne BA$, as
-    \Cref{ex:ch03-noncommute} showed. Often $BA$ is not even defined: in
-    the running example, $A$ is $2 \times 2$ and $B$ is $2 \times 3$, so
-    $AB$ exists but $BA$ does not.
+  \item 满足\emph{结合律}：$(AB)C = A(BC)$，所以 $ABC$ 可以不写括号。两边都表示依次应用 $C$、$B$、$A$。
+  \item 满足\emph{分配律}：$A(B + C) = AB + AC$ 和 $(A + B)C = AC + BC$。
+  \item \emph{不满足交换律}：一般来说 $AB \ne BA$，正如 \Cref{ex:ch03-noncommute} 所示。许多时候 $BA$ 甚至没有定义。例如，前面一直用的 $A$ 是 $2 \times 2$，$B$ 是 $2 \times 3$，所以 $AB$ 有定义，$BA$ 则没有。
 \end{itemize}
 
-The \emph{identity matrix} $I_n$ has ones on the diagonal and zeros
-elsewhere. Its columns are $\vect{e}_1, \dots, \vect{e}_n$, so it is the
-transformation that changes nothing, and $AI_n = I_m A = A$ for every
-$m \times n$ matrix $A$. It plays the role of the number $1$.
+\emph{单位矩阵} $I_n$ 的对角线元素为 1，其余元素为 0。它的列为 $\vect{e}_1, \dots, \vect{e}_n$，因此它所定义的变换保持所有向量不变。对任意 $m \times n$ 矩阵 $A$，都有 $AI_n = I_m A = A$。它在矩阵乘法中的作用，相当于普通乘法中的 $1$。
 
-Transposing a product reverses the order:
+对矩阵乘积取转置，因子的顺序要反过来：
 \begin{equation}
   (AB)^\top = B^\top A^\top .
   \label{eq:ch03-transpose-product}
 \end{equation}
-To see why, note that entry $(i, j)$ of $(AB)^\top$ is entry $(j, i)$ of
-$AB$, which is row $j$ of $A$ times column $i$ of $B$. That is the same as
-row $i$ of $B^\top$ times column $j$ of $A^\top$, which is entry $(i, j)$
-of $B^\top A^\top$. A special case we have already used is
-$(A\vect{x})^\top = \vect{x}^\top A^\top$.
+这是因为 $(AB)^\top$ 中的 $(i, j)$ 元素等于 $AB$ 中的 $(j, i)$ 元素，后者是 $A$ 的第 $j$ 行乘以 $B$ 的第 $i$ 列。这也等于 $B^\top$ 的第 $i$ 行乘以 $A^\top$ 的第 $j$ 列，而这个乘积正是 $B^\top A^\top$ 中的 $(i, j)$ 元素。我们已经用过它的一个特例：$(A\vect{x})^\top = \vect{x}^\top A^\top$。
 
-\paragraph{The cost of a product.}
-Computing $AB$ by the definition takes $mnp$ multiplications, one for each
-term $a_{ik} b_{kj}$, and about as many additions. For two $n \times n$
-matrices that is $n^3$, which grows quickly: doubling $n$ makes the
-product eight times as expensive. Associativity says that every way of
-placing the parentheses gives the same answer, but not at the same cost.
-For $n \times n$ matrices $A$ and $B$ and a vector $\vect{x}$,
+\paragraph{矩阵相乘的计算量}
+按定义计算 $AB$ 需要 $mnp$ 次乘法，每一项 $a_{ik} b_{kj}$ 都要乘一次，还需要近似相同次数的加法。两个 $n \times n$ 矩阵相乘，乘法次数就是 $n^3$，增长很快：当 $n$ 加倍时，计算量变成原来的八倍。结合律保证括号放在哪里，结果都一样，但计算量可能相差很大。设 $A$ 和 $B$ 是 $n \times n$ 矩阵，另有向量 $\vect{x}$，则
 \[
   \underbrace{A(B\vect{x})}_{2n^2 \text{ multiplications}}
   \qquad\text{versus}\qquad
   \underbrace{(AB)\vect{x}}_{n^3 + n^2 \text{ multiplications}} .
 \]
-With $n = 2000$, the first needs $8$ million multiplications and the
-second about $8$ billion. Multiplying a chain of matrices from the side
-of the vector is almost always the right choice, and backpropagation, the
-algorithm that computes gradients in neural networks, is organized around
-exactly this observation.
+当 $n = 2000$ 时，第一种做法需要 $8$ 百万次乘法，第二种则约需 $8$ 十亿次。在一串矩阵乘积中，只要一端是向量，通常应从向量那一端开始算。神经网络中计算梯度的反向传播算法，也正是按这个思路组织计算的。
 
-\subsection{Matrix Multiplication in AI}
+\subsection{矩阵乘法在 AI 中的用途}
 \label{sec:ch03-matmul-ai}
 
-Most of the arithmetic done by a neural network, in training and in
-inference, is matrix multiplication. GPUs are designed around it. Here
-are the forms it takes.
+无论训练还是推理，神经网络的大部分算术运算都是矩阵乘法。GPU 的设计也着重支持这类运算。下面看几种常见形式。
 
-\paragraph{Batches of inputs.}
-A linear layer with weight matrix $W \in \R^{m \times n}$ and bias
-$\vect{b} \in \R^m$ maps one input to $W\vect{x} + \vect{b}$. To process a
-batch of $N$ inputs at once, stack them as the rows of an $N \times n$
-matrix $X$, as in the data matrix of \Cref{sec:ch03-matrices-ai}. Row $i$
-of the output should be $(W\vect{x}_i + \vect{b})^\top =
-\vect{x}_i^\top W^\top + \vect{b}^\top$, and by the row view of the
-product, all $N$ rows together are
+\paragraph{批量处理输入}
+权重矩阵为 $W \in \R^{m \times n}$、偏置为 $\vect{b} \in \R^m$ 的线性层，把一个输入映为 $W\vect{x} + \vect{b}$。要一次处理 $N$ 个输入，可以把它们堆成一个 $N \times n$ 矩阵 $X$，每个输入占一行，就像 \Cref{sec:ch03-matrices-ai} 的数据矩阵。输出的第 $i$ 行应当是 $(W\vect{x}_i + \vect{b})^\top =
+\vect{x}_i^\top W^\top + \vect{b}^\top$。按行来看矩阵乘积，将 $N$ 行合在一起，得到
 \[
   \underbrace{H}_{N \times m}
   = \underbrace{X}_{N \times n} \, \underbrace{W^\top}_{n \times m}
     + \mathbf{1} \vect{b}^\top ,
 \]
-where $\mathbf{1} \vect{b}^\top$ is the matrix with $\vect{b}^\top$ in every
-row. This is why code writes the layer as \texttt{X @ W.T + b}: one large
-matrix product instead of $N$ matrix--vector products, which is far
-faster on modern hardware.
+其中，$\mathbf{1} \vect{b}^\top$ 是每一行都等于 $\vect{b}^\top$ 的矩阵。这就是代码把这一层写成 \texttt{X @ W.T + b} 的原因：用一次大矩阵乘法取代 $N$ 次矩阵向量乘法，在现代硬件上快得多。
 
-\paragraph{Stacking layers.}
-Two linear layers in a row compute $W_2(W_1 \vect{x}) = (W_2 W_1)\vect{x}$.
-By associativity this is a single linear layer with weight matrix
-$W_2 W_1$, which is the precise reason, mentioned in
-\Cref{sec:ch03-plane-examples}, that networks need nonlinearities between
-their layers. A network of $100$ linear layers with no activations can
-represent nothing that one matrix cannot.
+\paragraph{叠加网络层}
+两个串联的线性层计算 $W_2(W_1 \vect{x}) = (W_2 W_1)\vect{x}$。根据结合律，它仍然是一个线性层，权重矩阵为 $W_2 W_1$。这也解释了 \Cref{sec:ch03-plane-examples} 提到的问题：网络为什么要在线性层之间插入非线性运算。一个由 $100$ 个线性层组成、没有激活函数的网络，所能表示的变换并不比一个矩阵多。
 
-\paragraph{Similarity matrices.}
-If the rows of $E \in \R^{N \times d}$ are embeddings, then $EE^\top$ is the
-$N \times N$ matrix of all their pairwise inner products: by the
-entry-by-entry view, $(EE^\top)_{ij} = \vect{e}_i^\top \vect{e}_j$. It is
-called the \emph{Gram matrix} of the vectors. For the three embeddings of
-\Cref{ex:ch03-cosine},
+\paragraph{相似度矩阵}
+若 $E \in \R^{N \times d}$ 的各行是嵌入向量，那么 $EE^\top$ 是一个 $N \times N$ 矩阵，存放这些向量所有两两配对的内积。按逐元素的读法，$(EE^\top)_{ij} = \vect{e}_i^\top \vect{e}_j$。这称为这些向量的\emph{格拉姆矩阵（Gram 矩阵）}。对 \Cref{ex:ch03-cosine} 中的三个嵌入向量，有
 \[
   E = \begin{bmatrix}
     0.8 & 0.6 & 0.1 & 0.2 \\
@@ -1268,38 +940,19 @@ called the \emph{Gram matrix} of the vectors. For the three embeddings of
     0.25 & 0.29 & 0.98
   \end{bmatrix}.
 \]
-The diagonal holds the squared norms, and the off-diagonal entries are the
-inner products we computed one at a time in \Cref{ex:ch03-cosine}. The
-Gram matrix is always symmetric, since
-$(EE^\top)^\top = EE^\top$ by \cref{eq:ch03-transpose-product}. If each row
-of $E$ is first normalized to unit length, $EE^\top$ becomes the matrix of
-cosine similarities.
+对角线存放范数的平方，非对角元素则是我们在 \Cref{ex:ch03-cosine} 中逐个算出的内积。由 \cref{eq:ch03-transpose-product} 可得 $(EE^\top)^\top = EE^\top$，所以 Gram 矩阵总是对称的。如果先把 $E$ 的每一行归一化为单位长度，$EE^\top$ 就成了余弦相似度矩阵。
 
-\paragraph{Attention scores.}
-In a transformer, the queries of $N$ tokens form the rows of a matrix $Q$
-and the keys form the rows of $K$. The single product $QK^\top$ computes
-the score $\vect{q}_i^\top \vect{k}_j$ for every pair of tokens at once,
-an $N \times N$ matrix of the inner products described in
-\Cref{sec:ch03-inner-ai}. Because this matrix has $N^2$ entries, the cost
-of attention grows with the square of the sequence length, which is why
-long contexts are expensive.
+\paragraph{注意力分数}
+在 Transformer 中，$N$ 个词元的查询向量组成矩阵 $Q$ 的各行，键向量组成 $K$ 的各行。仅用一次乘法 $QK^\top$，即可求出每对词元的分数 $\vect{q}_i^\top \vect{k}_j$，得到 \Cref{sec:ch03-inner-ai} 中所述内积组成的 $N \times N$ 矩阵。由于这个矩阵有 $N^2$ 个元素，注意力的计算量随序列长度的平方增加，这就是长上下文计算开销大的原因。
 
 \begin{aibox}
-  When people measure the size of a training run in FLOPs (floating-point
-  operations), they are mostly counting the multiply-adds of matrix
-  products. A forward pass through a linear layer on a batch costs about
-  $2Nnm$ FLOPs for $X W^\top$, and the matching backward pass needs two
-  more products of the same size, one for the gradient with respect to the
-  weights and one for the gradient with respect to the inputs. This is the
-  source of the common rule of thumb that training a model with $P$
-  parameters on $T$ tokens takes about $6PT$ FLOPs.
+  用 FLOPs（浮点运算次数）衡量一次训练的规模时，主要在数矩阵乘法里的乘加运算。对于 $X W^\top$，线性层对一批数据做一次前向计算，大约需要 $2Nnm$ 次浮点运算。相应的反向传播还需要两次同样规模的乘法，分别求关于权重和输入的梯度。这就给出了一个常用的经验估算：用 $T$ 个词元训练含有 $P$ 个参数的模型，大约需要 $6PT$ FLOPs。
 \end{aibox}
 
-\subsection{In Code: Matrix Multiplication}
+\subsection{代码示例：矩阵乘法}
 \label{sec:ch03-matmul-code}
 
-The \texttt{@} operator multiplies matrices as well as vectors. Here are
-the four views of \Cref{sec:ch03-four-views} on the running example:
+\texttt{@} 运算符除了能乘向量，也能乘矩阵。下面用此前的例子演示计算 \Cref{sec:ch03-four-views} 的四种方法：
 
 \begin{lstlisting}
 A = np.array([[1, 2],
@@ -1322,8 +975,7 @@ np.vstack([A[i] @ B for i in range(2)])
 np.outer(A[:, 0], B[0]) + np.outer(A[:, 1], B[1])
 \end{lstlisting}
 
-All four produce the same matrix. Shapes must line up, and the order
-matters:
+四种方法都得到同一个矩阵。各矩阵的形状要匹配，而且相乘顺序不能调换：
 
 \begin{lstlisting}
 B @ A                     # ValueError: ... (size 2 is different from 3)
@@ -1337,15 +989,10 @@ np.array_equal((A @ B).T, B.T @ A.T)   # True
 \end{lstlisting}
 
 \begin{warning}
-  In NumPy and PyTorch, \texttt{A * B} is \emph{not} the matrix product. It
-  multiplies matching entries, giving the \emph{elementwise} (or
-  \emph{Hadamard}) product, written $A \odot B$. For two square matrices of
-  the same shape it runs without complaint and returns a wrong answer, so
-  this mistake can go unnoticed. Use \texttt{@} for matrix products.
+  在 NumPy 和 PyTorch 中，\texttt{A * B} \emph{不是}矩阵乘法。它把对应的元素相乘，得到\emph{逐元素}乘积（也叫\emph{哈达玛}积），记为 $A \odot B$。对于两个同形状的方阵，即使错用了这个运算，程序也不会报错，却会得到不同的结果，所以很难立刻发现这类错误。计算矩阵乘积应使用 \texttt{@}。
 \end{warning}
 
-The Gram matrix of the embeddings, and the cosine similarities after
-normalizing each row:
+下面计算嵌入向量的 Gram 矩阵，并在逐行归一化后求出余弦相似度：
 
 \begin{lstlisting}
 E = np.array([[0.8, 0.6, 0.1, 0.2],    # cat
@@ -1362,8 +1009,7 @@ U @ U.T                   # [[1.   , 0.981, 0.246],
                           #  [0.246, 0.289, 1.   ]]
 \end{lstlisting}
 
-A linear layer applied to the whole house dataset as one batch. NumPy
-\emph{broadcasts} the bias vector \texttt{b}, adding it to every row:
+用一个线性层一次处理全部住房数据。NumPy 通过\emph{广播}，把偏置向量 \texttt{b} 加到每一行：
 
 \begin{lstlisting}
 rng = np.random.default_rng(0)
@@ -1375,9 +1021,7 @@ H.shape                             # (4, 5): one row per house
 np.allclose(H[2], W @ X[2] + b)     # True: row 2 is house 3 alone
 \end{lstlisting}
 
-Finally, the order of evaluation in a chain of products. Both lines
-compute the same vector, but the first does two matrix--vector products
-and the second does a full matrix--matrix product first:
+最后，比较一串乘法采用不同计算顺序时的效果。两行代码得到同一个向量，但第一行做两次矩阵向量乘法，第二行先做一次完整的矩阵乘法：
 
 \begin{lstlisting}
 n = 2000
@@ -1389,45 +1033,29 @@ M1 @ (M2 @ v)             # about 1.5 ms on a laptop
 (M1 @ M2) @ v             # about 35 ms
 \end{lstlisting}
 
-The measured gap is smaller than the thousandfold difference in
-multiplications, because optimized libraries run large matrix products
-much more efficiently than matrix--vector products. It still pays to
-multiply in the cheap order, and the gap widens as the matrices grow.
+实测耗时的差距比乘法次数的千倍差距小，这是因为经过优化的库在计算大型矩阵乘法时，效率远高于矩阵向量乘法。即便如此，更省计算的相乘顺序仍然值得采用，而且矩阵越大，两种顺序的耗时差距越明显。
 
-\section{The Determinant}
+\section{行列式}
 \label{sec:ch03-det}
 
-\subsection{How Much a Matrix Scales Area}
+\subsection{矩阵如何缩放面积}
 \label{sec:ch03-det-area}
 
-Every matrix in \Cref{fig:ch03-transforms} turns the unit square into a
-parallelogram, and the parallelograms have different sizes. The scaling
-doubles the width and halves the height, so the area stays $1$. The shear
-slides the square sideways without changing its area. The projection
-flattens it onto a segment of area $0$. Because a linear transformation
-moves every small square of the grid in the same way, the factor by which
-it changes the area of the unit square is the factor by which it changes
-the area of \emph{every} region. That single number is the determinant.
+\Cref{fig:ch03-transforms} 中的矩阵将单位正方形变成大小不一的平行四边形，某些情形还会退化。第一种缩放把宽度加倍、高度减半，所以面积仍为 $1$。剪切让正方形发生侧移，但面积不变。投影则把它压成面积为 $0$ 的线段。线性变换对网格里每个小正方形的作用都相同，所以单位正方形的面积缩放倍数，也是\emph{任意}区域的面积缩放倍数。行列式用这个倍数和一个表示定向的正负号记录变换效果。
 
-\begin{definition}[Determinant of a $2 \times 2$ matrix]
+\begin{definition}[$2 \times 2$ 矩阵的行列式]
   \label{def:det-2x2}
-  The \emph{determinant} of a $2 \times 2$ matrix is
+  $2 \times 2$ 矩阵的\emph{行列式}为
   \[
     \det \begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc .
   \]
 \end{definition}
 
-To see that $ad - bc$ is an area, take the columns $(a, c) = (3, 1)$ and
-$(b, d) = (1, 2)$, as in \Cref{fig:ch03-det-box}. The parallelogram they
-span sits inside a rectangle of width $a + b = 4$ and height
-$c + d = 3$. Cutting away the two pairs of triangles, of areas
-$ac/2 = 3/2$ and $bd/2 = 1$, and the two small corner rectangles, of
-area $bc = 1$, leaves
+要理解为什么 $ad - bc$ 表示面积，可以取两列 $(a, c) = (3, 1)$ 与 $(b, d) = (1, 2)$，如 \Cref{fig:ch03-det-box} 所示。它们张成的平行四边形位于一个宽为 $a + b = 4$、高为 $c + d = 3$ 的矩形中。扣除面积分别为 $ac/2 = 3/2$ 和 $bd/2 = 1$ 的两对三角形，以及面积为 $bc = 1$ 的两个角落小矩形，剩下
 \[
   (a + b)(c + d) - ac - bd - 2bc = ad - bc = 6 - 1 = 5 .
 \]
-The same bookkeeping works for any columns in this arrangement, and
-the formula extends to all cases once we allow the area to carry a sign.
+只要两列的排列方式相同，就能用同样的方法计算。允许面积带正负号以后，这个公式可以推广到所有情况。
 
 \begin{figure}[ht]
   \centering
@@ -1453,28 +1081,15 @@ the formula extends to all cases once we allow the area to carry a sign.
     \node[font=\small, below] at (2,-0.4) {$a + b$};
     \node[font=\small, right] at (4.4,1.5) {$c + d$};
   \end{tikzpicture}
-  \caption{The area of the parallelogram spanned by $(a, c) = (3, 1)$
-    (blue) and $(b, d) = (1, 2)$ (orange). It fills the
-    $(a + b) \times (c + d)$ rectangle except for two triangles of
-    area $ac/2$, two of area $bd/2$, and two corner rectangles of area
-    $bc$. What remains has area $ad - bc = 5$.}
+  \caption{$(a, c) = (3, 1)$（蓝色）与 $(b, d) = (1, 2)$（橙色）张成的平行四边形。它的面积等于 $(a + b) \times (c + d)$ 矩形的面积，减去两个面积为 $ac/2$ 的三角形、两个面积为 $bd/2$ 的三角形，以及两个面积为 $bc$ 的角落小矩形。剩下的面积是 $ad - bc = 5$。}
   \label{fig:ch03-det-box}
 \end{figure}
 
-\paragraph{The sign is orientation.}
-The determinant can be negative. Going from the first column to the
-second is a counterclockwise turn when $\det A > 0$, as it is for
-$\vect{e}_1$ and $\vect{e}_2$, and a clockwise turn when $\det A < 0$. A
-negative determinant means that the transformation flips the plane over,
-like the reflection in \Cref{fig:ch03-transforms}(d), whose determinant
-is $(-1)(1) - 0 = -1$. The area scales by $|\det A|$ and the sign records
-whether the plane was flipped.
+\paragraph{正负号反映定向}
+行列式可以为负。当 $\det A > 0$ 时，从第一列转向第二列是逆时针的，$\vect{e}_1$ 和 $\vect{e}_2$ 就是这种情况；而当 $\det A < 0$ 时，从第一列转向第二列是顺时针的。负行列式表示这个变换翻转了平面的定向，比如 \Cref{fig:ch03-transforms}(d) 中的反射，行列式是 $(-1)(1) - 0 = -1$。面积的缩放倍数为 $|\det A|$，正负号则记录定向有没有被反转。
 
-\paragraph{Zero means flattened.}
-If $\det A = 0$, the unit square goes to a shape with no area: the two
-columns point along the same line (or one of them is zero), and the whole
-plane is squashed onto that line or onto the origin.
-\Cref{fig:ch03-det-signs} shows all three cases.
+\paragraph{行列式为零意味着空间被压扁}
+若 $\det A = 0$，单位正方形就会被映成没有面积的图形。矩阵的两列在同一直线上，或者其中一列为零，因此整个平面被压到那条直线或原点上。\Cref{fig:ch03-det-signs}展示了正、负、零三种情况。
 
 \begin{figure}[ht]
   \centering
@@ -1493,31 +1108,20 @@ plane is squashed onto that line or onto the origin.
       \draw[->, very thick, orange!85!black] (0,0) -- (#3,#4);
       \node[font=\small, align=center] at (1,-1.6)
         {#5\\[2pt] $#6$};
-    \end{tikzpicture}}
-  \detpanel{2}{1}{-1}{1}{(a) $\det = 3$}
+    \end{tikzpicture}} \detpanel{2}{1}{-1}{1}{(a) $\det = 3$}
     {\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}}\hfill
   \detpanel{1}{1}{1}{0}{(b) $\det = -1$}
     {\begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}}\hfill
   \detpanel{2}{1}{1}{0.5}{(c) $\det = 0$}
     {\begin{bmatrix} 2 & 1 \\ 1 & 0.5 \end{bmatrix}}
-  \caption{The determinant as signed area. The dashed square is the unit
-    square, and the blue and orange arrows are the two columns. (a) The
-    matrix of \Cref{ex:ch03-matvec} triples every area. (b) The area is
-    unchanged, but the second column is now clockwise from the first: the
-    plane has been flipped. (c) The second column is half the first, so
-    the square collapses onto a segment.}
+  \caption{行列式表示有向面积。虚线正方形为单位正方形，蓝色和橙色箭头表示矩阵的两列。(a) \Cref{ex:ch03-matvec} 中的矩阵把面积放大到原来的三倍。(b) 面积不变，但从第一列转向第二列变成了顺时针，平面的定向翻转了。(c) 第二列是第一列的一半，因此正方形被压成一条线段。}
   \label{fig:ch03-det-signs}
 \end{figure}
 
-\subsection{Determinants in Higher Dimensions}
+\subsection{高维行列式}
 \label{sec:ch03-det-nd}
 
-In $\R^3$, a $3 \times 3$ matrix sends the unit cube to a slanted box,
-and the determinant is the signed volume of that box. In $\R^n$ it is the
-signed $n$-dimensional volume of the image of the unit cube. For a
-$3 \times 3$ matrix it can be computed by \emph{expanding along the first
-row}: each entry of that row multiplies the $2 \times 2$ determinant left
-over after deleting its row and column, with alternating signs,
+在 $\R^3$ 中，$3 \times 3$ 矩阵把单位立方体映成一个倾斜的平行六面体，行列式就是这个图形的有向体积。在 $\R^n$ 中，行列式是单位立方体的像的 $n$ 维有向体积。对 $3 \times 3$ 矩阵，可以\emph{沿第一行展开}来算：将第一行的每个元素乘以删除该元素所在行与列后剩下的 $2 \times 2$ 行列式，按交替的正负号求和：
 \[
   \det \begin{bmatrix}
     a_{11} & a_{12} & a_{13} \\
@@ -1531,147 +1135,91 @@ over after deleting its row and column, with alternating signs,
   + a_{13} \det \begin{bmatrix} a_{21} & a_{22} \\ a_{31} & a_{32}
     \end{bmatrix}.
 \]
-For example,
+例如，
 \[
   \det \begin{bmatrix} 2 & 0 & 1 \\ 1 & 3 & 2 \\ 0 & 1 & 1 \end{bmatrix}
   = 2(3 - 2) - 0(1 - 0) + 1(1 - 0) = 3 .
 \]
-The same expansion works in any dimension, reducing an $n \times n$
-determinant to $n$ determinants of size $n - 1$. Carried all the way
-down, that takes about $n!$ operations, which is hopeless beyond tiny
-matrices. Libraries instead reduce the matrix to triangular form by
-elimination, in about $n^3$ operations, and use the fact below that a
-triangular determinant is the product of its diagonal.
+同样的展开方式适用于任意维数，可以把一个 $n \times n$ 行列式化成 $n$ 个大小为 $n - 1$ 的行列式。逐层展开到底，大约需要 $n!$ 次运算，只适合很小的矩阵。计算库改用消元法，把矩阵化为三角形，约需 $n^3$ 次运算，再用下文的性质：三角矩阵的行列式是其对角线元素的乘积。
 
-We will rarely compute a determinant by hand. What matters are its
-properties, each of which follows from the picture of volume scaling.
-For $n \times n$ matrices $A$ and $B$:
+我们很少手算行列式。重要的是下面几条性质，它们都可以从体积缩放来理解。对 $n \times n$ 矩阵 $A$ 和 $B$：
 \begin{itemize}
-  \item $\det I_n = 1$: doing nothing scales nothing.
-  \item $\det(AB) = \det A \cdot \det B$. Applying $B$ scales volumes by
-    $\det B$, and applying $A$ afterward scales them again by $\det A$.
-  \item $\det A^\top = \det A$, so everything said about columns holds
-    for rows too.
-  \item The determinant of a diagonal or triangular matrix is the product
-    of its diagonal entries. So $\det \operatorname{diag}(2, 0.5) = 1$,
-    and every shear $\bigl[\begin{smallmatrix} 1 & s \\ 0 & 1
-    \end{smallmatrix}\bigr]$ has determinant $1$.
-  \item Rotations have determinant $1$ and reflections have determinant
-    $-1$: neither changes volume, but a reflection reverses orientation.
-  \item Swapping two columns changes the sign, and if one column is a
-    combination of the others, the determinant is $0$.
-  \item $\det(cA) = c^n \det A$, not $c \det A$: scaling by $c$ stretches
-    each of the $n$ directions by $c$.
+  \item $\det I_n = 1$：单位变换不改变体积。
+  \item $\det(AB) = \det A \cdot \det B$。应用 $B$ 使有向体积乘以 $\det B$，接着应用 $A$，又乘以 $\det A$。
+  \item $\det A^\top = \det A$，因此关于列的结论也适用于行。
+  \item 对角矩阵或三角矩阵的行列式等于对角线元素的乘积。所以 $\det \operatorname{diag}(2, 0.5) = 1$，任意剪切矩阵 $\bigl[\begin{smallmatrix} 1 & s \\ 0 & 1
+    \end{smallmatrix}\bigr]$ 的行列式也都是 $1$。
+  \item 旋转的行列式为 $1$，反射的行列式为 $-1$。两者都不改变体积，但反射会翻转定向。
+  \item 交换两列会使行列式变号；如果某一列能表示成其他列的线性组合，行列式就是 $0$。
+  \item 正确的结果是 $\det(cA) = c^n \det A$，而不是 $c \det A$，因为乘以 $c$ 会让 $n$ 个独立方向各自缩放 $c$ 倍。
 \end{itemize}
 
-The product rule is the most useful of these. In
-\Cref{ex:ch03-noncommute}, $\det R = 1$ and $\det S = 2$, so both $SR$ and
-$RS$ have determinant $2$, even though they are different matrices. The
-order of a product matters, but not for how much it scales volume.
+其中最有用的是乘积法则。在 \Cref{ex:ch03-noncommute} 中，$\det R = 1$ 和 $\det S = 2$，因此尽管 $SR$ 与 $RS$ 是不同的矩阵，两者的行列式都是 $2$。矩阵相乘的顺序会改变结果，却不会改变总的体积缩放倍数。
 
 \begin{warning}
-  The determinant is \emph{not} additive: in general
-  $\det(A + B) \ne \det A + \det B$. With $A = I_2$ and $B = -I_2$, the
-  left side is $\det 0 = 0$ and the right side is $1 + 1 = 2$.
+  行列式\emph{不}具有可加性：一般来说 $\det(A + B) \ne \det A + \det B$。取 $A = I_2$ 和 $B = -I_2$，左边是 $\det 0 = 0$，右边是 $1 + 1 = 2$。
 \end{warning}
 
-\subsection{The Determinant and the Inverse}
+\subsection{行列式与逆矩阵}
 \label{sec:ch03-det-inverse}
 
-A transformation that flattens space cannot be undone: as the projection
-showed in \Cref{sec:ch03-plane-examples}, different inputs land on the
-same output, and nothing can tell them apart afterward. A transformation
-that does not flatten space can be undone. The matrix that undoes $A$ is
-its \emph{inverse} $A^{-1}$, defined by
+如果一个变换把空间压扁，就不能撤销这个变换。正如 \Cref{sec:ch03-plane-examples} 中的投影所示，不同的输入会落到同一个输出上，事后无法区分。这种压缩没有发生时，变换可以撤销。撤销 $A$ 的矩阵称为它的\emph{逆矩阵} $A^{-1}$，定义为
 \[
   A^{-1} A = A A^{-1} = I_n .
 \]
-A square matrix with an inverse is \emph{invertible}, and the
-determinant tells us which ones are.
+如果方阵有逆矩阵，就称它是\emph{可逆的}。行列式可以用来判别方阵是否可逆。
 
-\begin{proposition}[Invertibility]
+\begin{proposition}[可逆性]
   \label{prop:ch03-invertible}
-  A square matrix $A$ is invertible exactly when $\det A \ne 0$. In that
-  case $\det(A^{-1}) = 1 / \det A$.
+  方阵 $A$ 可逆，当且仅当 $\det A \ne 0$。此时，$\det(A^{-1}) = 1 / \det A$。
 \end{proposition}
 
-The second statement follows from the product rule:
-$\det A \cdot \det(A^{-1}) = \det(AA^{-1}) = \det I = 1$. This is also
-why a matrix with $\det A = 0$ cannot have an inverse, since no number
-times $0$ equals $1$. For a $2 \times 2$ matrix the inverse has a short
-formula, which you can check by multiplying out:
+后一个结论可以从乘积法则推出：$\det A \cdot \det(A^{-1}) = \det(AA^{-1}) = \det I = 1$。这也说明为什么满足 $\det A = 0$ 的矩阵不可能有逆：任何数乘以 $0$ 都不会等于 $1$。$2 \times 2$ 矩阵的逆有一个简短的公式，可以把两个矩阵乘起来核对：
 \begin{equation}
   \begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1}
   = \frac{1}{ad - bc}
     \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}.
   \label{eq:ch03-inverse-2x2}
 \end{equation}
-Swap the diagonal, negate the off-diagonal, and divide by the
-determinant. The division fails precisely when the determinant is zero.
+交换两个对角线元素，把两个非对角元素取负，再用整个矩阵除以行列式。只有在行列式为零时，最后一步无法进行。
 
 \begin{example}
   \label{ex:ch03-inverse}
-  The matrix of \Cref{ex:ch03-matvec} has $\det A = 2 \cdot 1 - (-1)
-  \cdot 1 = 3$, so
+  \Cref{ex:ch03-matvec} 中的矩阵满足 $\det A = 2 \cdot 1 - (-1)
+  \cdot 1 = 3$，因此
   \[
     A = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}, \qquad
     A^{-1} = \frac{1}{3} \begin{bmatrix} 1 & 1 \\ -1 & 2 \end{bmatrix}.
   \]
-  In \Cref{ex:ch03-matvec}, $A$ sent $\vect{x} = (1, 2)$ to $(0, 3)$, and
-  indeed $A^{-1}(0, 3) = \tfrac{1}{3}(3, 6) = (1, 2)$. The inverse shrinks
-  areas by a factor of $3$, undoing the tripling in
-  \Cref{fig:ch03-det-signs}(a).
+  在 \Cref{ex:ch03-matvec} 中，$A$ 把 $\vect{x} = (1, 2)$ 映为 $(0, 3)$，反过来计算也确实有 $A^{-1}(0, 3) = \tfrac{1}{3}(3, 6) = (1, 2)$。逆变换将面积缩为原来的 $3$，恰好抵消 \Cref{fig:ch03-det-signs}(a) 中把面积放大到三倍的作用。
 \end{example}
 
-Inverting a product reverses the order, $(AB)^{-1} = B^{-1} A^{-1}$, for
-the same reason as for the transpose: to undo ``apply $B$, then $A$,''
-first undo $A$, then undo $B$.
+对矩阵乘积求逆时，因子的顺序也要反过来，$(AB)^{-1} = B^{-1} A^{-1}$。其道理与转置公式类似：如果原来是先应用 $B$、再应用 $A$，撤销时就先撤销 $A$、再撤销 $B$。
 
 \begin{tip}
-  To solve $A\vect{x} = \vect{b}$, do not compute $A^{-1}$ and multiply.
-  Calling a solver, \texttt{np.linalg.solve(A, b)}, is faster and more
-  accurate. The inverse is a useful idea on paper and rarely the right
-  thing to compute.
+  要求解 $A\vect{x} = \vect{b}$，不必先计算 $A^{-1}$ 再相乘。调用线性方程组求解器 \texttt{np.linalg.solve(A, b)}，结果更快也更准确。逆矩阵有助于理论推导，但在数值计算中，很少需要把它显式算出来。
 \end{tip}
 
-\subsection{Determinants in AI}
+\subsection{行列式在 AI 中的用途}
 \label{sec:ch03-det-ai}
 
-Determinants seldom appear inside the forward pass of a network, but they
-appear wherever volumes and probability densities do.
+神经网络前向计算很少直接用到行列式，但只要涉及体积和概率密度，就会碰到它。
 
-\paragraph{Changing variables in a density.}
-If a random vector $\vect{z}$ has a probability density and we transform
-it to $\vect{x} = A\vect{z}$, the probability in a small region is
-preserved but the region's volume is multiplied by $|\det A|$. So the
-density must be divided by the same factor:
+\paragraph{概率密度的变量变换}
+设随机向量 $\vect{z}$ 有概率密度，将它变换为 $\vect{x} = A\vect{z}$。一个小区域所含的概率不变，但区域的体积变成原来的 $|\det A|$ 倍，所以概率密度要除以同一个倍数：
 \[
   p_{\vect{x}}(\vect{x}) = \frac{p_{\vect{z}}(A^{-1}\vect{x})}{|\det A|} .
 \]
-This is why the multivariate Gaussian density of \Cref{sec:ch05-mvn} has
-the determinant of its covariance matrix in its normalizing constant.
+因此，在 \Cref{sec:ch05-mvn} 的多元高斯密度中，归一化常数里含有协方差矩阵的行列式。
 
-\paragraph{Normalizing flows.}
-A \emph{normalizing flow}~\cite{rezende2015flows} is a generative model
-that pushes simple noise
-$\vect{z}$ through a chain of invertible layers to produce data
-$\vect{x}$. To train it by maximum likelihood, it needs the density of
-each $\vect{x}$, and by the formula above a layer with matrix $W$ contributes the term
-$-\log |\det W|$ (for a nonlinear layer, $W$ is replaced by its matrix
-of derivatives). Flows are designed so that these determinants are cheap,
-for instance by making each layer's matrix triangular, so that the
-determinant is the product of the diagonal.
+\paragraph{归一化流}
+\emph{归一化流}~\cite{rezende2015flows}是一类生成模型。它让简单噪声 $\vect{z}$ 经过一串可逆层，生成数据 $\vect{x}$。用最大似然法训练时，需要得到每个 $\vect{x}$ 的概率密度；由上式可知，矩阵为 $W$ 的一层会贡献一项 $-\log |\det W|$。若该层是非线性的，则把 $W$ 换成该层的导数组成的矩阵，也就是雅可比矩阵。归一化流会刻意让这些行列式容易计算，例如让每层对应的矩阵为三角矩阵，只需将对角线元素相乘。
 
 
-\paragraph{Detecting lost information.}
-A zero determinant means that a square matrix collapses at least
-one direction completely: distinct inputs can produce the same
-output. A small determinant, however, does not necessarily mean
-that the transformation is close to singular. The determinant
-measures the overall volume scaling, not how much each individual
-direction is stretched or compressed.
+\paragraph{判断信息是否丢失}
+行列式为零，说明方阵至少把一个方向完全压扁了，因而不同的输入可能得到相同的输出。但行列式很小，并不代表变换一定接近奇异。行列式衡量的是整体的体积缩放，不能反映各个方向分别被拉伸或压缩了多少。
 
-For example, consider
+例如，考虑
 \[
 A = \begin{bmatrix}
 0.001 & 0 \\
@@ -1683,34 +1231,19 @@ B = \begin{bmatrix}
 0 & 1
 \end{bmatrix}.
 \]
-Both have determinant $10^{-6}$, but their effects are different.
-Matrix $A$ shrinks every direction equally, whereas $B$ nearly
-flattens one direction while leaving the other unchanged.
+两者的行列式都是 $10^{-6}$，但实际效果不同。矩阵 $A$ 在所有方向上做同样的缩小，而 $B$ 几乎把一个方向压扁，却保持另一个方向不变。
 
-To understand these differences, we need the
-\emph{singular values} introduced in \Cref{chap:ch04}.
-The smallest singular value measures the least amount of
-stretching, while the condition number measures how unevenly
-the matrix scales different directions. These quantities are
-more informative than the determinant alone when studying
-invertibility and numerical sensitivity.
+要区分这些情况，需要用到 \Cref{chap:ch04} 将介绍的\emph{奇异值}。最小奇异值衡量所有方向中最小的缩放倍数，条件数则衡量各方向缩放得有多不均匀。研究可逆性或数值敏感性时，这些量比单看行列式更有用。
 
 
 \begin{aibox}
-  Libraries and papers almost always work with the \emph{log}-determinant
-  $\log |\det A|$ rather than $\det A$. The product rule becomes a sum,
-  $\log |\det(AB)| = \log |\det A| + \log |\det B|$, which fits naturally
-  into a log-likelihood, and for a triangular matrix it is just
-  $\sum_i \log |a_{ii}|$. It also avoids the overflow and underflow that
-  make raw determinants of large matrices useless.
+  程序库和论文几乎总是用绝对值取\emph{对数}后的行列式 $\log |\det A|$，而不是直接用 $\det A$。乘积法则此时变成求和 $\log |\det(AB)| = \log |\det A| + \log |\det B|$，正好可以写进对数似然；对三角矩阵，结果就是 $\sum_i \log |a_{ii}|$。这样也避免了直接计算大矩阵的行列式时容易遇到的上溢和下溢。
 \end{aibox}
 
-\subsection{In Code: Determinants and Inverses}
+\subsection{代码示例：行列式与逆矩阵}
 \label{sec:ch03-det-code}
 
-\texttt{np.linalg.det} computes the determinant and
-\texttt{np.linalg.inv} the inverse. Here they are on the examples of this
-section:
+\texttt{np.linalg.det} 用于算行列式，\texttt{np.linalg.inv} 用于算逆矩阵。下面把它们用在本节的例子上：
 
 \begin{lstlisting}
 A = np.array([[2.0, -1.0],
@@ -1727,10 +1260,7 @@ M = np.array([[2.0, 0.0, 1.0],
 np.linalg.det(M)                  # 2.9999999999999996
 \end{lstlisting}
 
-The results are off in the last digit because the library computes
-determinants by elimination in floating point, not by the exact formula.
-The properties of \Cref{sec:ch03-det-nd} are easy to check on random
-matrices:
+最后一位可能出现误差，因为库使用浮点消元计算行列式，并非按精确的代数公式计算。\Cref{sec:ch03-det-nd} 中的性质很容易用随机矩阵来检验：
 
 \begin{lstlisting}
 rng = np.random.default_rng(0)
@@ -1745,19 +1275,11 @@ np.linalg.solve(A, np.array([0.0, 3.0]))  # [1., 2.], without forming A_inv
 \end{lstlisting}
 
 \begin{warning}
-  A computed determinant is a poor test of whether a matrix is invertible.
-  The matrix $\bigl[\begin{smallmatrix} 1 & 2 \\ 3 & 6
-  \end{smallmatrix}\bigr]$ has a second column exactly twice the first,
-  but \texttt{np.linalg.det} returns about $-3.3 \times 10^{-16}$, not
-  $0$, because of rounding. In the other direction, $0.1 I_{400}$ is
-  perfectly invertible, yet its determinant $10^{-400}$ is too small for a
-  floating-point number and comes back as \texttt{0.0}. Size of the
-  determinant says nothing reliable about how close a matrix is to being
-  singular; \Cref{chap:ch04} gives a better measure, the condition number.
+  用数值计算得到的行列式判定可逆，并不可靠。对矩阵 $\bigl[\begin{smallmatrix} 1 & 2 \\ 3 & 6
+  \end{smallmatrix}\bigr]$，第二列恰好是第一列的两倍，但因为舍入误差，\texttt{np.linalg.det} 得到的是大约 $-3.3 \times 10^{-16}$，而不是 $0$。反过来，$0.1 I_{400}$ 完全可逆，但其行列式 $10^{-400}$ 小到浮点数无法表示，计算返回 \texttt{0.0}。单凭行列式的大小，不能可靠判断矩阵有多接近奇异。\Cref{chap:ch04} 会介绍更好的工具：条件数。
 \end{warning}
 
-For large matrices, use \texttt{np.linalg.slogdet}, which returns the
-sign and the log of the absolute value separately and never overflows:
+对于大矩阵，可以用 \texttt{np.linalg.slogdet}，它分别返回行列式的符号和绝对值的对数，不必生成可能溢出的行列式值：
 
 \begin{lstlisting}
 B = 0.1 * np.eye(400)
@@ -1766,67 +1288,27 @@ sign, logdet = np.linalg.slogdet(B)
 sign, logdet                      # 1.0, -921.03 = 400 * log(0.1)
 \end{lstlisting}
 
-PyTorch provides the same three functions under \texttt{torch.linalg},
-and all of them can be differentiated, which is what normalizing flows
-rely on.
+PyTorch 在 \texttt{torch.linalg} 中提供同样的三个函数，并且都能参与自动微分，而归一化流训练正依赖这一点。
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch03-summary}
 
 \begin{itemize}
-  \item Data points, images, embeddings, parameters, and gradients are all
-    vectors in $\R^n$. The order of the entries is a fixed convention, and
-    only vectors of the same length can be added or compared.
-  \item The \emph{inner product} $\vect{x}^\top \vect{y} = \sum_i x_i y_i$
-    is symmetric and linear, and $\vect{x}^\top \vect{x} =
-    \|\vect{x}\|^2$ is the squared length.
-  \item Geometrically, $\vect{x}^\top \vect{y} = \|\vect{x}\| \,
-    \|\vect{y}\| \cos \theta$. Its sign tells whether two vectors point
-    the same way, are orthogonal, or point opposite ways, and the
-    Cauchy--Schwarz inequality $|\vect{x}^\top \vect{y}| \le \|\vect{x}\|
-    \, \|\vect{y}\|$ follows. For a unit vector $\vect{u}$,
-    $\vect{u}^\top \vect{y}$ is how far $\vect{y}$ reaches in the
-    direction of $\vect{u}$.
-  \item In AI, inner products appear as weighted sums $\vect{w}^\top
-    \vect{x} + b$, as \emph{cosine similarity} between embeddings, and as
-    attention scores $\vect{q}^\top \vect{k}$.
-  \item An $m \times n$ matrix is $n$ column vectors in $\R^m$ or $m$ row
-    vectors in $\R^n$. A data matrix has one example per row and one
-    feature per column; a weight matrix has one output neuron per row.
-    The transpose swaps rows and columns.
-  \item The product $A\vect{x}$ can be read two ways: entry $i$ is the
-    inner product of row $i$ with $\vect{x}$, and the whole vector is the
-    combination $x_1 \vect{a}_1 + \dots + x_n \vect{a}_n$ of the columns.
-  \item The map $\vect{x} \mapsto A\vect{x}$ is a \emph{linear
-    transformation}, and every linear transformation is a matrix whose
-    columns are the images of $\vect{e}_1, \dots, \vect{e}_n$. In the
-    plane, matrices scale, rotate, shear, reflect, and project, but never
-    bend. Translations and ReLU are not linear.
-  \item The \emph{matrix product} $AB$ is the composition ``apply $B$,
-    then $A$,'' with $(AB)_{ij} = \vect{r}_i^\top \vect{b}_j$. It can be
-    read entry by entry, column by column, row by row, or as a sum of
-    outer products.
-  \item Matrix multiplication is associative and distributive but not
-    commutative, and $(AB)^\top = B^\top A^\top$. All orders of evaluation
-    in a chain give the same result, but not at the same cost: multiply
-    from the side of the vector.
-  \item A layer on a batch is $XW^\top + \vect{b}$, stacked linear layers
-    collapse into one matrix unless a nonlinearity separates them, and
-    $EE^\top$ and $QK^\top$ compute all pairwise inner products at once.
-    In code, use \texttt{@} for these products; \texttt{*} multiplies
-    entry by entry.
-  \item The \emph{determinant} is the factor by which a square matrix
-    scales areas and volumes, with a negative sign if it flips
-    orientation. For $2 \times 2$ matrices it is $ad - bc$. It satisfies
-    $\det(AB) = \det A \cdot \det B$ and $\det A^\top = \det A$, a
-    triangular matrix has the product of its diagonal as its determinant,
-    and $\det(cA) = c^n \det A$.
-  \item A matrix is \emph{invertible} exactly when $\det A \ne 0$, that
-    is, when it does not flatten space. Then $\det(A^{-1}) = 1 / \det A$
-    and $(AB)^{-1} = B^{-1} A^{-1}$. To solve $A\vect{x} = \vect{b}$, call
-    a solver instead of forming $A^{-1}$.
-  \item Determinants scale probability densities under a change of
-    variables, which is how normalizing flows compute likelihoods. In
-    code, work with \texttt{slogdet}, and do not judge how close a matrix
-    is to singular by the size of its determinant.
+  \item 数据点、图像、嵌入、参数和梯度，都可以表示为 $\R^n$ 中的向量。各分量的顺序是固定约定，只有长度相同的向量才能直接相加或比较。
+  \item \emph{内积} $\vect{x}^\top \vect{y} = \sum_i x_i y_i$ 具有对称性，对每个变量都是线性的。$\vect{x}^\top \vect{x} =
+    \|\vect{x}\|^2$ 是向量长度的平方。
+  \item 从几何上看，$\vect{x}^\top \vect{y} = \|\vect{x}\| \,
+    \|\vect{y}\| \cos \theta$。内积的正负可以判断方向大致同向、正交还是大致反向，也可以推出柯西–施瓦茨不等式 $|\vect{x}^\top \vect{y}| \le \|\vect{x}\|
+    \, \|\vect{y}\|$。对单位向量 $\vect{u}$，$\vect{u}^\top \vect{y}$ 给出 $\vect{y}$ 沿 $\vect{u}$ 方向的有符号投影长度。
+  \item 在 AI 中，内积的常见形式有加权和 $\vect{w}^\top
+    \vect{x} + b$、嵌入向量间的\emph{余弦相似度}，以及注意力分数 $\vect{q}^\top \vect{k}$。
+  \item $m \times n$ 矩阵可以看成 $\R^m$ 中的 $n$ 个列向量，也可以看成 $\R^n$ 中的 $m$ 个行向量。数据矩阵每行一个样本，每列一个特征；权重矩阵每行对应一个输出神经元。转置将行与列互换。
+  \item 乘积 $A\vect{x}$ 有两种读法：第 $i$ 个分量是第 $i$ 行与 $\vect{x}$ 的内积，整个结果向量是各列的线性组合 $x_1 \vect{a}_1 + \dots + x_n \vect{a}_n$。
+  \item 映射 $\vect{x} \mapsto A\vect{x}$ 是一个\emph{线性变换}。每个线性变换都可以表示为矩阵，该矩阵的列是 $\vect{e}_1, \dots, \vect{e}_n$ 的像。在平面上，矩阵可以缩放、旋转、剪切、反射和投影，却不会把直线弯成曲线。平移和 ReLU 不是线性变换。
+  \item \emph{矩阵乘积} $AB$ 对应先应用 $B$、再应用 $A$ 的复合变换，满足 $(AB)_{ij} = \vect{r}_i^\top \vect{b}_j$。它可以逐元素、逐列、逐行计算，也可以写成外积之和。
+  \item 矩阵乘法满足结合律和分配律，但不满足交换律，且 $(AB)^\top = B^\top A^\top$。不改变因子先后顺序时，改变括号的位置不影响连乘结果，却会改变计算量；若一端是向量，应从向量一端开始算。
+  \item 对一批输入应用线性层可写成 $XW^\top + \vect{b}$。叠加的线性层会合并成一个矩阵，除非层之间有非线性运算。$EE^\top$ 和 $QK^\top$ 能一次算出所有配对内积。代码中这些矩阵乘积用 \texttt{@} 计算；\texttt{*} 做的只是逐元素乘法。
+  \item \emph{行列式}的绝对值是方阵缩放面积或体积的倍数；变换翻转定向时，行列式为负。对 $2 \times 2$ 矩阵，该式为 $ad - bc$。行列式满足 $\det(AB) = \det A \cdot \det B$ 和 $\det A^\top = \det A$，三角矩阵的行列式等于对角线元素的乘积，且 $\det(cA) = c^n \det A$。
+  \item 当且仅当 $\det A \ne 0$ 时，矩阵\emph{可逆}，也就是它不会压扁空间。此时 $\det(A^{-1}) = 1 / \det A$ 和 $(AB)^{-1} = B^{-1} A^{-1}$。求解 $A\vect{x} = \vect{b}$ 应调用方程组求解器，而不是显式求 $A^{-1}$。
+  \item 变量变换时，行列式决定概率密度如何缩放，归一化流正是据此计算似然。代码中使用 \texttt{slogdet}，不要根据行列式的大小判断矩阵有多接近奇异。
 \end{itemize}

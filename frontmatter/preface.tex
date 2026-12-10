@@ -1,144 +1,54 @@
-\chapter{Preface}
+\chapter{前言}
 
-This book covers the mathematics behind modern machine learning and
-explains each idea through working code. Every chapter connects the
-notation and intuition to a specific place where the idea is used in real
-AI systems.
+本书讲解现代机器学习背后的数学，并用能实际运行的代码说明各个概念。每一章都把数学符号、直观理解和一个实际的 AI 应用联系起来。
 
-It is written for software engineers who want to work in AI. You may
-already call a model through an API, fine-tune one with a library, or
-read the code of a training loop, and keep running into the same wall:
-the papers, the documentation, and the error messages assume a language
-you were never taught or have long forgotten. A loss is ``the negative
-log-likelihood''; an initialization ``preserves the variance''; a layer
-is ``low rank''; an optimizer ``adapts to the curvature''. Each of these
-phrases is a small piece of mathematics, and each one is easy once
-someone shows you what it means and why it is there.
+本书写给想进入 AI 领域的软件工程师。你可能已经用 API 调用过模型，用某个库微调过模型，或读过训练循环的代码。可翻开论文、查阅文档，甚至只看一条报错，常常都会遇到同一个难题：它们默认你熟悉一套从未学过或早已忘记的说法。损失是什么？“负对数似然”。初始化要“保持方差”，某一层是“低秩的”，优化器能“适应曲率”。每种说法背后都有一点数学。只要有人把它是什么意思、为什么用在这里讲清楚，理解起来并不难。
 
-That is the job of this book. It collects the mathematics an AI engineer
-actually needs, and only that, and explains it the way engineers like
-to learn: with concrete examples, numbers you can check, and code you
-can run.
+本书就是为了做这件事。它只选取 AI 工程师用得到的数学，用工程师熟悉的方式讲解：有具体的例子、可以核算的数字，还有可以运行的代码。
 
-\section*{Who This Book Is For}
+\section*{适读人群}
 
-The intended reader writes software for a living and wants to
-understand the models they build, train, or deploy well enough to
-reason about them: to read a paper without skipping the equations, to
-see why training diverged, to choose a loss function or a learning rate
-on purpose rather than by copying it. Machine learning engineers moving
-deeper into the field, backend and data engineers moving into AI, and
-students who learned the mathematics once and want to see what it is
-for, should all find the level right.
+本书适合以编写软件为业，希望深入理解自己构建、训练或部署的模型的人。学过这些内容之后，你可以读论文时不再跳过公式，理解训练为什么会发散，也可以有根据地选择损失函数和学习率，而不是照搬别人的设置。无论你是想进一步钻研的机器学习工程师，正转向 AI 的后端或数据工程师，还是学过这些数学、想知道它们有什么用的学生，本书的难度都适合你。
 
-You do not need to be good at mathematics. You do need to be willing to
-read a formula slowly, work through a small example by hand, and run
-the code that goes with it.
+你不必擅长数学，但要肯慢一点读公式，动手算一遍小例子，再运行配套代码。
 
-\section*{What This Book Is Not}
+\section*{本书的取舍}
 
-This is not a mathematics textbook, and it does not teach mathematics
-from the beginning. There are excellent books that build calculus,
-linear algebra, and probability from first principles, with every
-theorem proved and every special case covered. This book makes a
-different trade. It selects the ideas that keep reappearing in machine
-learning (convexity, gradients, matrices and their decompositions,
-probability distributions, likelihood, entropy, and optimization) and
-develops each one only as far as AI needs it.
+本书不按传统数学教材的方式从头讲起。已有不少优秀教材从基本原理出发讲解微积分、线性代数和概率论，逐一证明定理，也不落下各种特殊情形。本书采取另一种取舍：只选机器学习中反复用到的概念，例如凸性、梯度、矩阵及其分解、概率分布、似然、熵和优化，讲到足以理解 AI 中的用法为止。
 
-In practice, that means:
+具体来说：
 \begin{itemize}
-  \item \emph{Intuition before rigor.} Definitions are stated precisely,
-    but they come after a picture or an example that shows why we
-    want them. Proofs appear only when they are short and they explain
-    something; otherwise we state the result and show it at work.
-  \item \emph{Every topic earns its place.} If an idea does not lead
-    somewhere in machine learning, it is not here. When a section
-    introduces something, it says where it will be used.
-  \item \emph{Examples you can check.} Worked examples use small numbers,
-    so that you can follow the arithmetic by hand, and the code then
-    confirms it.
+  \item \emph{先建立直觉，再给出严格定义。} 先用图示或例子说明为什么需要这个概念，再给出准确的定义。只有在证明简短而且有助于理解时才写出证明；在其他情况下，直接给出结论，并演示它怎么用。
+  \item \emph{每个主题都有明确的用途。} 对机器学习没有实际用处的概念不纳入本书。每节引入一个概念时，都会交代它能用在哪里。
+  \item \emph{例题可以动手核算。} 例题用小数值，让你能手算每一步，再通过代码核对结果。
 \end{itemize}
-It is also not a machine learning book. It does not survey models or
-teach a framework. Models appear as the places where the mathematics
-shows up: logistic regression for derivatives and likelihood, PCA for
-eigenvectors, language models for conditional probability, and
-attention in transformers for inner products and the softmax. Training
-itself (optimizers such as Adam, regularization and generalization,
-and architectures such as the transformer) belongs to machine learning
-and is left to books on that subject. This book gives you the
-mathematics they rely on.
+本书也不是一本机器学习教程，不罗列模型，也不教某个框架的用法。这里讲模型，是为了说明数学用在什么地方：通过逻辑回归认识导数和似然，通过主成分分析认识特征向量，通过语言模型认识条件概率，通过 Transformer 的注意力机制认识内积和 softmax。至于训练本身，例如 Adam 等优化器、正则化和泛化，以及 Transformer 等模型架构，可以另读机器学习教材。本书讲的是这些方法所依赖的数学。
 
-\section*{How to Read This Book}
+\section*{阅读顺序}
 
-The book has three parts, and later chapters build on earlier ones.
+全书分为三篇，后面的章节会用到前面讲过的内容。
 \begin{itemize}
-  \item \emph{Part I, Functions and Derivatives} (\Cref{chap:ch01,chap:ch02}),
-    introduces the functions that appear throughout AI, what makes a
-    function convex and why that makes it easy to minimize, and the
-    derivatives and gradients that tell an optimizer which way is
-    downhill.
-  \item \emph{Part II, Linear Algebra} (\Cref{chap:ch03,chap:ch04}), treats
-    vectors and matrices as the data and the transformations of a model,
-    and the eigenvalue and singular value decompositions behind PCA,
-    compression, and low-rank fine-tuning.
-  \item \emph{Part III, Probability and Statistics}
-    (\Cref{chap:ch05,chap:ch06,chap:ch07}), gives the language of
-    uncertainty: random variables, distributions, Bayes' rule,
-    and the estimation principles from which loss functions are
-    derived, followed by entropy, cross-entropy, and KL divergence.
+  \item \emph{第一篇 函数与导数}（\Cref{chap:ch01,chap:ch02}）介绍 AI 中常见的函数、凸函数的判定与凸性如何降低求最小值的难度，以及如何用导数和梯度确定下降方向。
+  \item \emph{第二篇 线性代数}（\Cref{chap:ch03,chap:ch04}）介绍模型如何用向量、矩阵表示数据和变换，以及主成分分析、压缩和低秩微调背后的特征值分解与奇异值分解。
+  \item \emph{第三篇 概率与统计}（\Cref{chap:ch05,chap:ch06,chap:ch07}）介绍描述不确定性的工具：随机变量、概率分布、贝叶斯公式，以及用于推导损失函数的估计原理。最后讲熵、交叉熵和 KL 散度。
 \end{itemize}
-Read the parts in order if the material is new to you. If you are
-comfortable with some of it, skim those chapters' summaries, which end
-every chapter, and go back only when a later chapter refers to something
-unfamiliar. Cross-references point to the exact section where each idea
-was introduced.
+如果这些内容对你来说都是新的，可以按顺序读。如果有些章节你已经熟悉，可以先浏览各章末尾的小结，等后文遇到不熟悉的概念再回头查。交叉引用会指向首次介绍该概念的小节。
 
-Within each chapter, the main text explains an idea, and a few kinds of
-boxes set off material with a particular purpose:
+各章正文用来讲解概念，另设几种用途不同的提示框：
 \begin{itemize}
-  \item \emph{In AI} boxes show where the idea is used in real systems,
-    such as an initialization scheme, a loss function, or a part of a
-    language model. If you read nothing else, read these.
-  \item \emph{Note} boxes add context or clarify a convention.
-  \item \emph{Tip} boxes give practical advice.
-  \item \emph{Warning} boxes point out common mistakes, especially
-    silent ones in code, such as a library that expects a standard
-    deviation where you passed a variance.
+  \item \emph{AI 应用}展示数学概念在实际系统中的用法，例如参数初始化、损失函数或语言模型中的某个环节。如果你只打算挑一类内容看，不妨先看这一类。
+  \item \emph{说明}补充背景，或说明这里采用的约定。
+  \item \emph{提示}给出实际操作建议。
+  \item \emph{注意}指出常见错误，尤其是代码不会报错、结果却不对的情况。例如，一个库要求传入标准差，你却传入了方差。
 \end{itemize}
-Most sections end with an \emph{In Code} subsection that turns the
-mathematics into running code, and every chapter ends with a summary of
-its main points.
+多数小节最后的\emph{代码示例}会把数学写成可运行的代码。每章最后都有小结，回顾本章的要点。
 
-\section*{Prerequisites}
+\section*{预备知识}
 
-You should be comfortable programming in Python and with high school
-algebra: manipulating equations, working with exponents and logarithms,
-and reading function notation such as $f(x)$. Some earlier exposure to
-calculus, the idea of a derivative or an integral as an area, makes the
-first chapters faster, but the book reviews what it uses. No linear
-algebra, probability, or statistics is assumed; each is built up from
-the start to the level that machine learning requires. No prior
-knowledge of machine learning is needed either, although readers who
-have trained a model will recognize more of the examples.
+你需要会用 Python 编程，熟悉高中代数，例如变换等式、运算指数和对数，以及读懂 $f(x)$ 这样的函数记号。如果接触过微积分，知道导数是什么，或知道定积分可以表示面积，读前几章会快一些；本书也会复习用到的内容。不要求提前掌握线性代数、概率论或统计学。这三部分都会从基础讲起，达到机器学习所需的程度。不要求有机器学习基础，不过，训练过模型的读者会对更多例子感到熟悉。
 
-\section*{Code}
+\section*{示例代码}
 
-The code is in Python and relies on a small, standard set of libraries:
-NumPy~\cite{harris2020numpy} for arrays and linear algebra,
-SciPy~\cite{virtanen2020scipy} for probability distributions and
-optimization, and, in a few places, scikit-learn~\cite{pedregosa2011sklearn}
-and PyTorch~\cite{paszke2019pytorch}, to
-show that the library functions you already use compute exactly what
-the mathematics says.
+示例用 Python 编写，只依赖几种常用库：用 NumPy~\cite{harris2020numpy} 进行数组运算和线性代数计算，用 SciPy~\cite{virtanen2020scipy} 处理概率分布和优化问题。有些例子也用 scikit-learn~\cite{pedregosa2011sklearn} 和 PyTorch~\cite{paszke2019pytorch}，借助你可能已经在用的库函数，演示数学公式究竟算出了什么。
 
-The listings are short and meant to be typed or pasted into a Python
-session or a notebook and run as you read. Most of them check a result
-from the text: they compute a formula, simulate an experiment many times
-and compare the frequencies with the predicted probabilities, or
-recover known parameters from generated data. Comments show the output
-you should see, rounded. Random examples fix a seed, so your numbers
-should match; if a library version changes the last digit, the point of
-the example still stands. Treat the code as a laboratory: change the
-numbers, break the assumptions, and see what happens. That is the
-fastest way to make the mathematics your own.
+所有代码都不长，可以边读边把代码敲进 Python 交互环境或 Notebook，也可以复制进去运行。多数代码用来核对正文中的结论：代入公式，反复模拟一个试验并比较实际频率和理论概率，或从生成的数据里反推已知参数。注释给出了四舍五入后的预期输出。用到随机数的例子都固定了种子，你的结果应当一致；换了库的版本，最后一位数字偶有出入，也不影响例子说明的问题。把代码当成实验台：改改数值，试着让某个假设不再成立，再观察会发生什么。这样最容易把书上的数学变成自己会用的东西。

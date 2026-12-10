@@ -1,59 +1,43 @@
-\chapter{Derivatives and Gradients}
+\chapter{导数与梯度}
 \label{chap:ch02}
 
 % Chapter goal: the derivative as the local slope of a function, the tool
 % that tells a learning algorithm which way to move each parameter.
 
-\section{Derivatives of Functions of One Variable}
+\section{一元函数的导数}
 \label{sec:ch02-single}
 
-Training a model means adjusting its parameters to make a loss smaller.
-To do that, we need to know, for each parameter, whether nudging it up
-makes the loss go up or down, and by how much. For a function of one
-variable, that information is a single number: the \emph{derivative}.
+训练模型就是调整参数，让损失减小。我们需要知道：把某个参数调大一点，损失会变大还是变小？会变多少？对一元函数，这些信息由一个数给出，也就是\emph{导数}。
 
-\subsection{Slope and Rate of Change}
+\subsection{斜率与变化率}
 \label{sec:ch02-slope}
 
-For a straight line $f(x) = ax + b$, the slope $a$ tells us how fast $f$
-changes: moving the input by $h$ changes the output by exactly $ah$. Curves
-have no single slope, but we can measure the average slope between two
-nearby points. Between $x$ and $x + h$, it is
+对直线 $f(x) = ax + b$，斜率 $a$ 表示 $f$ 变化的快慢。输入改变 $h$，输出就恰好改变 $ah$。曲线各处的斜率可以不同，但我们可以测量相邻两点之间的平均斜率。从 $x$ 到 $x + h$ 的平均斜率是
 \[
   \frac{f(x + h) - f(x)}{h},
 \]
-the slope of the \emph{secant line} through $(x, f(x))$ and
-$(x + h, f(x + h))$. As $h$ shrinks, the second point slides toward the
-first, and the secant settles into the line that just touches the curve at
-$x$ (\Cref{fig:ch02-secant}).
+也就是通过 $(x, f(x))$ 和 $(x + h, f(x + h))$ 两点的\emph{割线}的斜率。随着 $h$ 趋近于零，第二个点逐渐靠近第一个点，割线也逐渐趋近于曲线在 $x$ 处的切线（\Cref{fig:ch02-secant}）。
 
-\begin{definition}[Derivative]
+\begin{definition}[导数]
   \label{def:derivative}
-  The \emph{derivative} of $f$ at $x$ is
+  $f$ 在 $x$ 处的\emph{导数}定义为
   \[
     f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h},
   \]
-  provided the limit exists. When it does, $f$ is \emph{differentiable}
-  at $x$. We also write $f'(x)$ as $\dfrac{df}{dx}$ or
-  $\dfrac{d}{dx} f(x)$.
+  前提是这个极限存在。若极限存在，就说 $f$ 在 $x$ 处\emph{可导}。我们也把 $f'(x)$ 写成 $\dfrac{df}{dx}$ 或 $\dfrac{d}{dx} f(x)$。
 \end{definition}
 
-The derivative is itself a function of $x$: at each input it reports the
-slope of the graph there. A positive derivative means $f$ is increasing at
-that point, a negative one means it is decreasing, and a derivative of
-zero means the graph is momentarily flat.
+导数本身也是 $x$ 的函数，给出曲线在各个输入位置的斜率。导数为正，表明 $f$ 在该点沿横轴正方向上升；导数为负，表明它在该点下降；导数为零，表明该点的切线是水平的。
 
 \begin{example}
   \label{ex:ch02-square}
-  Let $f(x) = x^2$. Then
+  设 $f(x) = x^2$，则
   \[
     \frac{f(x + h) - f(x)}{h}
     = \frac{x^2 + 2xh + h^2 - x^2}{h}
     = 2x + h,
   \]
-  which approaches $2x$ as $h \to 0$. So $f'(x) = 2x$. At $x = 3$, the
-  secant slopes for $h = 1, 0.1, 0.01, 0.001$ are $7$, $6.1$, $6.01$, and
-  $6.001$, closing in on $f'(3) = 6$.
+  当 $h \to 0$ 时，上式趋近于 $2x$，所以 $f'(x) = 2x$。在 $x = 3$ 处，取 $h = 1, 0.1, 0.01, 0.001$，所得的割线斜率分别为 $7$、$6.1$、$6.01$ 和 $6.001$，逐渐接近 $f'(3) = 6$。
 \end{example}
 
 \begin{figure}[ht]
@@ -76,77 +60,57 @@ zero means the graph is momentarily flat.
         {x^2};
       \addlegendentry{$x^2$}
       \addplot[thick, gray!45, domain=0:3.3] {4*x - 3};
-      \addlegendentry{secant, $h = 2$ (slope $4$)}
+      \addlegendentry{割线，$h = 2$（斜率 $4$）}
       \addplot[thick, gray!70, domain=0:3.3] {3*x - 2};
-      \addlegendentry{secant, $h = 1$ (slope $3$)}
+      \addlegendentry{割线，$h = 1$（斜率 $3$）}
       \addplot[thick, gray!90!black, domain=0:3.3] {2.5*x - 1.5};
-      \addlegendentry{secant, $h = 0.5$ (slope $2.5$)}
+      \addlegendentry{割线，$h = 0.5$（斜率 $2.5$）}
       \addplot[very thick, orange!85!black, domain=-0.2:3.3] {2*x - 1};
-      \addlegendentry{tangent (slope $2$)}
+      \addlegendentry{切线（斜率 $2$）}
       \addplot[only marks, mark=*, mark size=1.8pt, gray!80!black]
         coordinates {(3,9) (2,4) (1.5,2.25)};
       \addplot[only marks, mark=*, mark size=2.2pt, orange!85!black]
         coordinates {(1,1)};
     \end{axis}
   \end{tikzpicture}
-  \caption{Secant lines of $x^2$ through $x = 1$ and $x = 1 + h$ for
-    $h = 2, 1, 0.5$ (gray). As $h$ shrinks, their slopes $4, 3, 2.5$
-    approach the slope $f'(1) = 2$ of the tangent line (orange).}
+  \caption{函数 $x^2$ 通过 $x = 1$ 和 $x = 1 + h$ 的割线（灰色），对应 $h = 2, 1, 0.5$。随着 $h$ 趋近于零，割线斜率 $4, 3, 2.5$ 逐渐趋近于切线（橙色）的斜率 $f'(1) = 2$。}
   \label{fig:ch02-secant}
 \end{figure}
 
-\subsection{The Tangent Line and Linear Approximation}
+\subsection{切线与线性近似}
 \label{sec:ch02-linear-approx}
 
-The line through $(x, f(x))$ with slope $f'(x)$ is the \emph{tangent line}.
-Close to $x$, it hugs the graph, which gives the most useful formula in
-this chapter:
+通过 $(x, f(x))$、斜率为 $f'(x)$ 的直线叫作\emph{切线}。在 $x$ 附近，切线紧贴函数图像。由此得到本章最有用的公式：
 \begin{equation}
   f(x + h) \approx f(x) + f'(x)\, h \qquad \text{for small } h.
   \label{eq:ch02-linear-approx}
 \end{equation}
-Near any point, a differentiable function behaves like a straight line,
-and the derivative is that line's slope. For $f(x) = x^2$ at $x = 3$, the
-approximation predicts $f(3.1) \approx 9 + 6 \cdot 0.1 = 9.6$; the true
-value is $9.61$.
+在可导点附近，可导函数的图像可以用一条直线近似，直线的斜率就是该点的导数。以 $f(x) = x^2$ 在 $x = 3$ 处为例，近似公式给出 $f(3.1) \approx 9 + 6 \cdot 0.1 = 9.6$，真实值为 $9.61$。
 
-Approximation~\eqref{eq:ch02-linear-approx} is exactly what an optimizer
-needs. Suppose we want to make $f$ smaller and we step from $x$ to
-$x - \eta f'(x)$ for a small \emph{step size} $\eta > 0$. Taking
-$h = -\eta f'(x)$,
+近似式~\eqref{eq:ch02-linear-approx}正是优化算法需要的。假设我们想减小 $f$，并从 $x$ 移动到 $x - \eta f'(x)$，其中\emph{步长} $\eta > 0$ 很小。取 $h = -\eta f'(x)$，则
 \[
   f\bigl(x - \eta f'(x)\bigr) \approx f(x) - \eta \, f'(x)^2 .
 \]
-Since $f'(x)^2 > 0$ whenever $f'(x) \ne 0$, the step lowers $f$. This is
-one step of \emph{gradient descent}, the loop we ran in
-\Cref{sec:ch01-local-global}: move against the derivative, and the
-function goes down. It stops making progress only where $f'(x) = 0$.
+只要 $f'(x) \ne 0$，就有 $f'(x)^2 > 0$，所以这一步会减小 $f$。这就是\emph{梯度下降}的一步，也就是 \Cref{sec:ch01-local-global} 中那个循环做的事：沿导数指示的上升方向反向移动，函数值就会下降。只有走到满足 $f'(x) = 0$ 的位置，这种更新才不会再推进。
 
 \begin{aibox}
-  A neural network's loss depends on millions or billions of parameters,
-  and training repeats this step for each one: compute how the loss
-  changes as that single parameter moves, then nudge the parameter the
-  other way. Collecting those one-parameter derivatives gives the
-  \emph{gradient}, the subject of the rest of this chapter. Frameworks such
-  as PyTorch compute them automatically, using the rules below.
+  神经网络的损失可能取决于数百万乃至数十亿个参数。训练时，对每个参数都做类似的计算：看单独移动这个参数，损失会怎样改变，再向相反方向移动一点。把每个参数的导数合在一起，就得到\emph{梯度}，这也是本章后续内容的主题。PyTorch 等框架可以用下文的规则自动计算这些导数。
 \end{aibox}
 
-\subsection{Rules for Computing Derivatives}
+\subsection{求导法则}
 \label{sec:ch02-rules}
 
-Working from the definition every time would be slow. In practice we
-memorize a handful of basic derivatives (\Cref{tab:ch02-derivatives}) and
-combine them with a few rules.
+如果每次都从极限定义开始计算，会很慢。实际求导时，记住一些基本函数的导数（\Cref{tab:ch02-derivatives}），再配合几条法则即可。
 
 \begin{table}[ht]
   \centering
-  \caption{Derivatives of some basic functions.}
+  \caption{部分基本函数的导数}
   \label{tab:ch02-derivatives}
   \begin{tabular}{@{}ll@{}}
     \toprule
     $f(x)$ & $f'(x)$ \\
     \midrule
-    $c$ (a constant) & $0$ \\
+    $c$（常数） & $0$ \\
     $x^n$ & $n x^{n-1}$ \\
     $e^x$ & $e^x$ \\
     $\log x$ & $1/x$ \quad ($x > 0$) \\
@@ -156,47 +120,32 @@ combine them with a few rules.
   \end{tabular}
 \end{table}
 
-For differentiable $f$ and $g$ and a constant $c$:
+对可导函数 $f$ 和 $g$，以及常数 $c$，有：
 \begin{itemize}
-  \item \emph{Sum and constant multiple:}
-    $(f + g)' = f' + g'$ and $(c f)' = c f'$.
-  \item \emph{Product rule:} $(f g)' = f' g + f g'$.
-  \item \emph{Quotient rule:} $\left(\dfrac{f}{g}\right)' =
-    \dfrac{f' g - f g'}{g^2}$ where $g \ne 0$.
-  \item \emph{Chain rule:} $\bigl(f(g(x))\bigr)' = f'\bigl(g(x)\bigr)\,
-    g'(x)$. The rate of change of a composition is the product of the
-    rates of change of its pieces. Backpropagation, the algorithm that
-    computes gradients in neural networks, is this rule applied layer by
-    layer.
+  \item \emph{和与常数倍的求导法则：} $(f + g)' = f' + g'$ 和 $(c f)' = c f'$。
+  \item \emph{乘积法则：} $(f g)' = f' g + f g'$。
+  \item \emph{商法则：} $\left(\dfrac{f}{g}\right)' =
+    \dfrac{f' g - f g'}{g^2}$，其中 $g \ne 0$。
+  \item \emph{链式法则：} $\bigl(f(g(x))\bigr)' = f'\bigl(g(x)\bigr)\,
+    g'(x)$。复合函数的变化率等于各个环节变化率的乘积。神经网络用反向传播计算梯度，就是把链式法则逐层应用。
 \end{itemize}
-For example, $\dfrac{d}{dx}\bigl(3x^2 + e^x\bigr) = 6x + e^x$, and by the
-chain rule $\dfrac{d}{dx} e^{-x} = e^{-x} \cdot (-1) = -e^{-x}$.
+例如，$\dfrac{d}{dx}\bigl(3x^2 + e^x\bigr) = 6x + e^x$，再根据链式法则可得 $\dfrac{d}{dx} e^{-x} = e^{-x} \cdot (-1) = -e^{-x}$。
 
-\begin{example}[The derivative of the sigmoid]
+\begin{example}[Sigmoid 函数求导]
   \label{ex:ch02-sigmoid}
-  Write the sigmoid as $\sigma(x) = (1 + e^{-x})^{-1}$. By the chain rule,
-  with outer function $u^{-1}$ and inner function $u = 1 + e^{-x}$,
+  把 Sigmoid 写成 $\sigma(x) = (1 + e^{-x})^{-1}$。外层函数为 $u^{-1}$，内层函数为 $u = 1 + e^{-x}$。由链式法则，
   \[
     \sigma'(x) = -(1 + e^{-x})^{-2} \cdot \bigl(-e^{-x}\bigr)
     = \frac{1}{1 + e^{-x}} \cdot \frac{e^{-x}}{1 + e^{-x}}.
   \]
-  The first factor is $\sigma(x)$, and the second is
-  $1 - \sigma(x)$. Hence
+  第一项因子是 $\sigma(x)$，第二项因子是 $1 - \sigma(x)$。因此，
   \[
     \sigma'(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr).
   \]
-  The derivative is built from the function's own output, so a network
-  that has already computed $\sigma(x)$ gets $\sigma'(x)$ almost for free.
+  这个导数可以用函数值本身算出来。对已经计算了 $\sigma(x)$ 的网络，求 $\sigma'(x)$ 几乎不需要额外开销。
 \end{example}
 
-The formula also explains a famous difficulty. Since $\sigma(x)$ and
-$1 - \sigma(x)$ add up to $1$, their product is at most $\tfrac14$,
-reached at $x = 0$. Far from $0$ it is tiny: $\sigma'(5) \approx 0.0066$.
-\Cref{fig:ch02-activation-derivatives}(a) shows this. When the input to a
-sigmoid is large in either direction, the derivative is nearly zero, and
-the gradient-descent step $-\eta f'(x)$ barely moves. Stacking many such
-layers multiplies these small factors together, the \emph{vanishing
-gradient} problem, which is one reason deep networks switched to ReLU.
+这个公式也解释了一个常见难题。由于 $\sigma(x)$ 与 $1 - \sigma(x)$ 相加等于 $1$，两者的乘积至多为 $\tfrac14$，且在 $x = 0$ 时达到该上限。离 $0$ 足够远，乘积就很小：$\sigma'(5) \approx 0.0066$。\Cref{fig:ch02-activation-derivatives}(a) 清楚地显示了这一点。Sigmoid 的输入无论是很大的正数还是很小的负数，导数都接近零，梯度下降的一步 $-\eta f'(x)$ 几乎走不动。若叠加许多这样的层，多个很小的因子相乘，就会出现\emph{梯度消失}。这也是深度网络改用 ReLU 的原因之一。
 
 \begin{figure}[ht]
   \centering
@@ -214,7 +163,7 @@ gradient} problem, which is one reason deep networks switched to ReLU.
       },
     }
     \begin{axis}[dv, name=sg, xmin=-6, xmax=6, ymin=-0.15, ymax=1.25,
-        xtick={-4,4}, ytick={1}, title={(a) sigmoid},
+        xtick={-4,4}, ytick={1}, title={(a) Sigmoid},
         legend style={at={(0.02,0.98)}, anchor=north west}]
       \addplot[very thick, blue!60!black, domain=-6:6, samples=100]
         {1/(1+exp(-x))};
@@ -240,50 +189,29 @@ gradient} problem, which is one reason deep networks switched to ReLU.
         mark options={fill=white}] coordinates {(0,0) (0,1)};
     \end{axis}
   \end{tikzpicture}
-  \caption{Two activation functions (blue) and their derivatives
-    (orange). (a) The sigmoid's derivative $\sigma(1 - \sigma)$ peaks at
-    $\tfrac14$ (dashed) and is nearly zero for large $|x|$. (b) ReLU's
-    derivative is $0$ for $x < 0$ and $1$ for $x > 0$; it is undefined at
-    $0$ (open circles), where the graph has a corner.}
+  \caption{两个激活函数（蓝色）及其导数（橙色）。(a) Sigmoid 的导数 $\sigma(1 - \sigma)$ 在 $\tfrac14$ 处取得最大值（虚线），当 $|x|$ 很大时几乎是零。(b) ReLU 的导数在 $x < 0$ 时为 $0$，在 $x > 0$ 时为 $1$；图像在 $0$ 处有个拐角，导数没有定义（空心圆）。}
   \label{fig:ch02-activation-derivatives}
 \end{figure}
 
-\subsection{Where Derivatives Fail: Corners and Jumps}
+\subsection{不可导的两种情形}
 \label{sec:ch02-nondiff}
 
-Not every function has a derivative everywhere. Two failures matter in AI.
+不是所有函数在每一点都有导数。AI 中尤其需要注意两种情况。
 
-\paragraph{Corners.}
-For $f(x) = |x|$ at $x = 0$, the secant slope is
-$\bigl(|h| - 0\bigr)/h$, which is $1$ for $h > 0$ and $-1$ for $h < 0$. The
-two sides disagree, so the limit does not exist and $|x|$ is not
-differentiable at $0$. ReLU has the same kind of corner
-(\Cref{fig:ch02-activation-derivatives}(b)): its slope is $0$ on the left
-and $1$ on the right. Away from the corner, both functions are perfectly
-differentiable. In practice an input lands exactly on $0$ so rarely that
-frameworks simply pick a value there, and PyTorch uses
-$\operatorname{ReLU}'(0) = 0$.
+\paragraph{拐角}
+对 $f(x) = |x|$，在 $x = 0$ 处考察割线斜率，得到 $\bigl(|h| - 0\bigr)/h$。当 $h > 0$ 时，斜率为 $1$；当 $h < 0$ 时，斜率为 $-1$。左右两边的极限不同，所以导数的极限不存在，$|x|$ 在 $0$ 处不可导。ReLU 也有类似的拐角（\Cref{fig:ch02-activation-derivatives}(b)）：左边的斜率是 $0$，右边的斜率是 $1$。只要不在拐角上，两者都能正常求导。在实践中，输入很少恰好等于 $0$，各框架通常会在这一点约定一个值，PyTorch 取 $\operatorname{ReLU}'(0) = 0$。
 
-\paragraph{Jumps.}
-The sign function of \Cref{sec:ch01-ai-functions} jumps from $-1$ to $1$
-at $0$, so it has no derivative there. Everywhere else its derivative
-exists but is $0$, because the function is flat. Either way, the derivative
-carries no information about which direction improves the output. This is
-the precise reason the perceptron's sign function cannot be trained by
-gradient descent, while its smooth replacement, the sigmoid, can.
+\paragraph{跳变}
+\Cref{sec:ch01-ai-functions} 中的符号函数在 $0$ 处从 $-1$ 跳变到 $1$，所以该点没有导数。其他地方虽然有导数，但因为函数是平的，导数恒为 $0$。这两种情况下，导数都不能指出往哪个方向走能改善输出。因此，感知机的符号函数不能直接用梯度下降训练，而换成平滑的 Sigmoid 却可以。
 
-\subsection{In Code: Numerical Derivatives}
+\subsection{代码示例：数值求导}
 \label{sec:ch02-numerical}
 
-The definition of the derivative suggests a way to compute it with no
-calculus at all: pick a small $h$ and evaluate the secant slope. The
-\emph{central difference}
+导数的定义给出了一个不必做解析推导的计算办法：取一个较小的 $h$，再算割线的斜率。\emph{中心差分}
 \[
   f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}
 \]
-averages a step to the right and a step to the left, and it is far more
-accurate than the one-sided version for the same $h$. Here we check the
-sigmoid formula of \Cref{ex:ch02-sigmoid} at $x = 1$:
+等于向右和向左两种单侧差分的平均。在同一个 $h$ 下，它的精度比单侧差分高得多。下面在 $x = 1$ 处检验 \Cref{ex:ch02-sigmoid} 给出的 Sigmoid 求导公式：
 
 \begin{lstlisting}
 import numpy as np
@@ -307,63 +235,44 @@ for h in [1e-1, 1e-3, 1e-5]:
 # 1e-05   4.5e-07  1.8e-12
 \end{lstlisting}
 
-Shrinking $h$ by a factor of $100$ cuts the forward-difference error by
-about $100$, but the central-difference error by about $10{,}000$.
+把 $h$ 缩小到原来的 $100$ 分之一，前向差分误差大约缩小 $100$ 倍，中心差分误差则大约缩小 $10{,}000$ 倍。
 
 \begin{aibox}
-  Numerical derivatives are too slow to train a network: they need two
-  function evaluations per parameter, and a model may have billions of
-  parameters. They are, however, the standard way to test a hand-written
-  derivative. This \emph{gradient check} compares the analytic derivative
-  with a central difference at a few random points; if they disagree
-  beyond about $10^{-6}$, the analytic formula has a bug.
-  \texttt{torch.autograd.gradcheck} does exactly this.
+  数值求导不适合用来训练网络，因为每个参数都需要计算两次函数值，而一个模型可能有数十亿个参数。但检查手写的求导公式时，它是常用方法。具体来说，\emph{梯度检查}会随机选取几个点，对比解析导数和中心差分。如果差异超过大约 $10^{-6}$，就要检查解析公式是否有误。\texttt{torch.autograd.gradcheck}采用的正是这种方法。
 \end{aibox}
 
-\section{Partial Derivatives and Gradients}
+\section{偏导数与梯度}
 \label{sec:ch02-gradients}
 
-A model has many parameters, and its loss is a function of all of them at
-once. This section extends the derivative to functions
-$f\colon \R^n \to \R$. The idea is simple: vary one input at a time.
+一个模型有多个参数，损失是这些参数共同决定的函数。本节把导数推广到函数 $f\colon \R^n \to \R$。做法很简单：每次只改变一个输入。
 
-\subsection{Partial Derivatives}
+\subsection{偏导数}
 \label{sec:ch02-partial}
 
-Take $f(x_1, x_2) = x_1^2 + 3x_2^2$, whose graph is the bowl in
-\Cref{fig:ch02-slices}. If we freeze $x_2$ at some value and let only $x_1$
-move, $f$ becomes an ordinary function of one variable, and we can
-differentiate it as in \Cref{sec:ch02-single}. Its derivative is the
-\emph{partial derivative} of $f$ with respect to $x_1$.
+以 $f(x_1, x_2) = x_1^2 + 3x_2^2$ 为例，它的图像是 \Cref{fig:ch02-slices} 中的碗状曲面。如果将 $x_2$ 固定为某个值，只让 $x_1$ 变化，$f$ 就成了普通的一元函数，可以按 \Cref{sec:ch02-single} 的方法求导。这样得到的导数，就是 $f$ 关于 $x_1$ 的\emph{偏导数}。
 
-\begin{definition}[Partial derivative]
+\begin{definition}[偏导数]
   \label{def:partial}
-  The \emph{partial derivative} of $f\colon \R^n \to \R$ with respect to
-  $x_i$ at $\vect{x}$ is
+  $f\colon \R^n \to \R$ 在 $\vect{x}$ 处关于 $x_i$ 的\emph{偏导数}是
   \[
     \frac{\partial f}{\partial x_i}(\vect{x})
     = \lim_{h \to 0}
       \frac{f(x_1, \dots, x_i + h, \dots, x_n) - f(x_1, \dots, x_n)}{h},
   \]
-  provided the limit exists. Only the $i$-th input moves; all the others
-  are held fixed.
+  前提是该极限存在。求极限时，只让第 $i$ 个输入改变，其余输入都固定。
 \end{definition}
 
-In practice, we compute $\partial f / \partial x_i$ by treating every other
-variable as a constant and applying the rules of \Cref{sec:ch02-rules}.
+实际计算 $\partial f / \partial x_i$ 时，把其他变量当成常数，再使用 \Cref{sec:ch02-rules} 的求导法则即可。
 
 \begin{example}
   \label{ex:ch02-partials}
-  For $f(x_1, x_2) = x_1^2 + 3x_2^2$,
+  对 $f(x_1, x_2) = x_1^2 + 3x_2^2$，有
   \[
     \frac{\partial f}{\partial x_1} = 2x_1,
     \qquad
     \frac{\partial f}{\partial x_2} = 6x_2 .
   \]
-  At $(1, 0.8)$ these are $2$ and $4.8$: moving $x_2$ changes $f$ more than
-  twice as fast as moving $x_1$. For a function in which the variables
-  interact, such as $g(x_1, x_2) = x_1^2 x_2 + e^{x_2}$, the frozen variable
-  stays in the answer:
+  在 $(1, 0.8)$ 处，两者分别为 $2$ 和 $4.8$。若改变相同的微小量，改变 $x_2$ 引起的 $f$ 变化大于改变 $x_1$ 的两倍。如果变量之间有相互作用，例如 $g(x_1, x_2) = x_1^2 x_2 + e^{x_2}$，那么固定的变量仍会出现在求导结果中：
   \[
     \frac{\partial g}{\partial x_1} = 2x_1 x_2,
     \qquad
@@ -371,10 +280,7 @@ variable as a constant and applying the rules of \Cref{sec:ch02-rules}.
   \]
 \end{example}
 
-Geometrically, freezing $x_2$ slices the surface with a vertical plane,
-leaving a curve, and $\partial f / \partial x_1$ is the slope of that curve
-(\Cref{fig:ch02-slices}). Each partial derivative measures the slope in one
-coordinate direction.
+从几何上看，固定 $x_2$ 相当于拿一个垂直平面去截曲面，得到一条曲线，$\partial f / \partial x_1$ 就是这条曲线的斜率（\Cref{fig:ch02-slices}）。每个偏导数衡量的是沿某一个坐标方向的斜率。
 
 \begin{figure}[ht]
   \centering
@@ -395,30 +301,26 @@ coordinate direction.
         {x^2 + 3*y^2};
       \addplot3[very thick, orange!85!black, domain=-2:2, samples=40,
         samples y=0] ({x}, {0.8}, {x^2 + 1.92});
-      \addlegendentry{slice $x_2 = 0.8$: slope $\partial f / \partial x_1$}
+      \addlegendentry{截线 $x_2 = 0.8$，斜率 $\partial f / \partial x_1$}
       \addplot3[very thick, red!70!black, domain=-1.5:1.5, samples=40,
         samples y=0] ({1}, {x}, {1 + 3*x^2});
-      \addlegendentry{slice $x_1 = 1$: slope $\partial f / \partial x_2$}
+      \addlegendentry{截线 $x_1 = 1$，斜率 $\partial f / \partial x_2$}
       \addplot3[only marks, mark=*, mark size=2.2pt, black]
         coordinates {(1, 0.8, 2.92)};
     \end{axis}
   \end{tikzpicture}
-  \caption{The surface $f(x_1, x_2) = x_1^2 + 3x_2^2$. Freezing one input
-    cuts out a curve through the point $(1, 0.8)$ (black dot). The slopes
-    of the two curves there are the partial derivatives
-    $\partial f / \partial x_1 = 2$ and $\partial f / \partial x_2 = 4.8$.}
+  \caption{曲面 $f(x_1, x_2) = x_1^2 + 3x_2^2$。固定一个输入，可以截出一条经过 $(1, 0.8)$（黑点）的曲线。以不同的输入为固定量，得到两条曲线，它们在黑点处的斜率就是偏导数 $\partial f / \partial x_1 = 2$ 和 $\partial f / \partial x_2 = 4.8$。}
   \label{fig:ch02-slices}
 \end{figure}
 
-\subsection{The Gradient}
+\subsection{梯度}
 \label{sec:ch02-gradient}
 
-Collect all the partial derivatives into one vector.
+把各个偏导数合在一起，组成一个向量。
 
-\begin{definition}[Gradient]
+\begin{definition}[梯度]
   \label{def:gradient}
-  The \emph{gradient} of $f\colon \R^n \to \R$ at $\vect{x}$ is the vector
-  of its partial derivatives:
+  $f\colon \R^n \to \R$ 在 $\vect{x}$ 处的\emph{梯度}是由所有偏导数组成的向量：
   \[
     \nabla f(\vect{x}) =
     \left( \frac{\partial f}{\partial x_1}(\vect{x}), \dots,
@@ -426,50 +328,30 @@ Collect all the partial derivatives into one vector.
   \]
 \end{definition}
 
-For $f(x_1, x_2) = x_1^2 + 3x_2^2$, the gradient is
-$\nabla f(x_1, x_2) = (2x_1, 6x_2)$, and at $(1, 0.8)$ it is $(2, 4.8)$. The
-gradient has one entry per input, so the gradient of a loss has exactly as
-many entries as the model has parameters.
+对 $f(x_1, x_2) = x_1^2 + 3x_2^2$，梯度是 $\nabla f(x_1, x_2) = (2x_1, 6x_2)$；在 $(1, 0.8)$ 处，梯度为 $(2, 4.8)$。梯度的每个分量对应一个输入，因此损失的梯度有多少个分量，模型就有多少个参数。
 
-The gradient plays the role that $f'(x)$ played in one variable. The linear
-approximation~\eqref{eq:ch02-linear-approx} becomes
+梯度在多元函数中的作用，就像 $f'(x)$ 在一元函数中的作用。线性近似~\eqref{eq:ch02-linear-approx}变为
 \begin{equation}
   f(\vect{x} + \vect{h}) \approx f(\vect{x}) + \nabla f(\vect{x})^\top \vect{h}
   = f(\vect{x}) + \sum_{i=1}^n \frac{\partial f}{\partial x_i}(\vect{x})\, h_i ,
   \label{eq:ch02-linear-approx-n}
 \end{equation}
-for a small step $\vect{h}$: each coordinate contributes its own slope
-times its own change. For example, from $(1, 0.8)$ the step
-$\vect{h} = (0.1, -0.1)$ gives
-$f \approx 2.92 + 2(0.1) + 4.8(-0.1) = 2.64$; the true value
-$f(1.1, 0.7) = 2.68$ is close.
+其中 $\vect{h}$ 是一个小步长向量。每个坐标都有自己的斜率和坐标变化量，两者相乘就是该坐标对函数值变化的贡献。例如，从 $(1, 0.8)$ 出发，走一步 $\vect{h} = (0.1, -0.1)$，近似值为 $f \approx 2.92 + 2(0.1) + 4.8(-0.1) = 2.64$，与真实值 $f(1.1, 0.7) = 2.68$ 相近。
 
-\paragraph{The direction of steepest ascent.}
-Approximation~\eqref{eq:ch02-linear-approx-n} says how fast $f$ changes
-when we move in any direction. Moving a small distance $t$ along a unit
-vector $\vect{u}$ changes $f$ by about $t\, \nabla f(\vect{x})^\top
-\vect{u}$, so the rate of change in direction $\vect{u}$ is
+\paragraph{上升最快的方向}
+近似式~\eqref{eq:ch02-linear-approx-n}给出了 $f$ 沿任意方向变化的快慢。沿单位向量 $\vect{u}$ 移动一小段距离 $t$，$f$ 的改变量约为 $t\, \nabla f(\vect{x})^\top
+\vect{u}$。因此，沿 $\vect{u}$ 方向的变化率为
 \[
   \nabla f(\vect{x})^\top \vect{u}
   = \|\nabla f(\vect{x})\| \cos \alpha ,
 \]
-where $\alpha$ is the angle between $\vect{u}$ and the gradient (the dot
-product formula of \Cref{chap:ch03}). Since $\cos \alpha$ ranges from $-1$
-to $1$, this gives the three facts that make the gradient useful.
+其中 $\alpha$ 是 $\vect{u}$ 与梯度之间的夹角（见 \Cref{chap:ch03} 的点积公式）。由于 $\cos \alpha$ 的取值范围为 $-1$ 到 $1$，可以推出梯度的三个重要性质。
 \begin{itemize}
-  \item $f$ increases fastest in the direction of $\nabla f(\vect{x})$
-    ($\alpha = 0$), at rate $\|\nabla f(\vect{x})\|$.
-  \item $f$ decreases fastest in the direction of $-\nabla f(\vect{x})$
-    ($\alpha = \pi$).
-  \item $f$ does not change, to first order, in directions perpendicular
-    to the gradient ($\alpha = \pi / 2$). These are the directions along a
-    \emph{level curve} $\{\vect{x} : f(\vect{x}) = c\}$, so the gradient is
-    perpendicular to the level curves.
+  \item $f$ 沿 $\nabla f(\vect{x})$（$\alpha = 0$）的方向上升最快，上升率为 $\|\nabla f(\vect{x})\|$。
+  \item $f$ 沿 $-\nabla f(\vect{x})$（$\alpha = \pi$）的方向下降最快。
+  \item 沿垂直于梯度的方向（$\alpha = \pi / 2$），$f$ 的一阶改变量为零。这些方向沿着\emph{等值线} $\{\vect{x} : f(\vect{x}) = c\}$ 的切线，所以梯度与等值线垂直。
 \end{itemize}
-\Cref{fig:ch02-gradient} draws the level curves of
-$x_1^2 + 3x_2^2$, which are ellipses, with gradient arrows crossing them at
-right angles and pointing uphill. Gradient descent, the subject of
-\Cref{sec:ch02-gd}, walks the opposite way.
+\Cref{fig:ch02-gradient}画出了 $x_1^2 + 3x_2^2$ 的等值线。这些线都是椭圆；梯度箭头与椭圆垂直，指向函数值增大的方向。\Cref{sec:ch02-gd} 介绍的梯度下降，就是沿相反的方向走。
 
 \begin{figure}[ht]
   \centering
@@ -497,21 +379,14 @@ right angles and pointing uphill. Gradient descent, the subject of
       }
     \end{axis}
   \end{tikzpicture}
-  \caption{Level curves (gray) of $f(x_1, x_2) = x_1^2 + 3x_2^2$, the
-    ellipses $f = 1, 3, 6, 10$, with gradient arrows (orange) at points on
-    the level curve $f = 3$. Each arrow is perpendicular to the curve and
-    points uphill.}
+  \caption{$f(x_1, x_2) = x_1^2 + 3x_2^2$ 的等值线（灰色），即椭圆 $f = 1, 3, 6, 10$。橙色箭头表示等值线 $f = 3$ 上若干点的梯度。每个箭头都与曲线垂直，指向函数值增大的方向。}
   \label{fig:ch02-gradient}
 \end{figure}
 
-\subsection{In Code: Checking a Gradient}
+\subsection{代码示例：梯度检查}
 \label{sec:ch02-gradient-code}
 
-The central difference of \Cref{sec:ch02-numerical} extends to gradients
-one coordinate at a time: nudge $x_j$ up and down by $h$, leave every other
-coordinate fixed, and take the slope. Here we check the partial derivatives
-of $g(x_1, x_2) = x_1^2 x_2 + e^{x_2}$ from \Cref{ex:ch02-partials} at the
-point $(1, 0.5)$:
+将 \Cref{sec:ch02-numerical} 中的中心差分逐个用在各坐标上，就能近似计算梯度。让 $x_j$ 分别增减 $h$，其余坐标保持不变，然后算斜率。下面检查 \Cref{ex:ch02-partials} 中的 $g(x_1, x_2) = x_1^2 x_2 + e^{x_2}$ 在 $(1, 0.5)$ 处的偏导数：
 
 \begin{lstlisting}
 import numpy as np
@@ -536,75 +411,50 @@ numerical_grad(g, x)                  # [1.0, 2.6487]
 np.abs(grad_g(x) - numerical_grad(g, x)).max()   # about 1e-11
 \end{lstlisting}
 
-The same function works for any $f\colon \R^n \to \R$, at the cost of two
-evaluations of $f$ per coordinate.
+同一个函数适用于任意 $f\colon \R^n \to \R$，代价是每个坐标都要计算两次 $f$。
 
 \begin{aibox}
-  In PyTorch, calling \texttt{loss.backward()} computes the gradient of the
-  loss with respect to every parameter and stores it in each parameter's
-  \texttt{.grad} field. An optimizer step is then exactly
-  $\vect{w} \leftarrow \vect{w} - \eta \nabla L$, applied to every tensor of
-  parameters at once. Unlike the loop above, \texttt{backward} does not
-  nudge parameters one at a time: it applies the chain rule through the
-  network and gets all the partial derivatives in a single pass.
+  在 PyTorch 中，调用 \texttt{loss.backward()} 会计算损失对各个参数的梯度，并存到对应参数的 \texttt{.grad} 字段。优化器更新一步，正是把 $\vect{w} \leftarrow \vect{w} - \eta \nabla L$ 同时应用到所有的参数张量上。与前面的循环不同，\texttt{backward} 并不会逐个扰动参数；它沿网络应用链式法则，一次反向计算就得到全部偏导数。
 \end{aibox}
 
-\section{Gradient Descent}
+\section{梯度下降}
 \label{sec:ch02-gd}
 
-At the bottom of a smooth valley the ground is flat, so a minimum of a
-differentiable function is a point where the gradient is zero. For
-$f(x) = x^2$ we can solve $f'(x) = 2x = 0$ by hand. For most functions,
-including the loss of every neural network, the equation
-$\nabla f(\vect{x}) = \vect{0}$ has no formula for its solution. Gradient
-descent finds a minimum anyway, by starting somewhere and repeatedly
-walking downhill.
+光滑山谷的底部是平的，因此可导函数的一个内部最小点，梯度必为零。对 $f(x) = x^2$，可以手算求解 $f'(x) = 2x = 0$。对多数函数，包括神经网络的损失，通常不能直接写出方程 $\nabla f(\vect{x}) = \vect{0}$ 的解。梯度下降绕开了直接求解：任选一个起点，再反复往低处走，寻找最小点。
 
-\subsection{The Algorithm}
+\subsection{梯度下降的步骤}
 \label{sec:ch02-gd-algorithm}
 
-To minimize a differentiable function $f\colon \R^n \to \R$:
+要最小化可导函数 $f\colon \R^n \to \R$，可以这样做：
 \begin{enumerate}
-  \item Choose a starting point $\vect{x}_0$, a \emph{step size} (or
-    \emph{learning rate}) $\eta > 0$, and a tolerance $\varepsilon > 0$.
-  \item For $k = 0, 1, 2, \dots$:
+  \item 选取起点 $\vect{x}_0$、\emph{步长}（也称\emph{学习率}）$\eta > 0$，以及容差 $\varepsilon > 0$。
+  \item 对 $k = 0, 1, 2, \dots$，重复下列步骤：
     \begin{enumerate}
-      \item compute the gradient $\vect{g} = \nabla f(\vect{x}_k)$;
-      \item if $\|\vect{g}\| < \varepsilon$, stop and return $\vect{x}_k$;
-      \item otherwise step downhill: $\vect{x}_{k+1} = \vect{x}_k - \eta\,
-        \vect{g}$.
+      \item 计算梯度 $\vect{g} = \nabla f(\vect{x}_k)$；
+      \item 如果 $\|\vect{g}\| < \varepsilon$，就停止并返回 $\vect{x}_k$；
+      \item 否则，沿下降方向更新：$\vect{x}_{k+1} = \vect{x}_k - \eta\,
+        \vect{g}$。
     \end{enumerate}
 \end{enumerate}
 
-Each step moves in the direction of steepest descent,
-$-\nabla f(\vect{x}_k)$ (\Cref{sec:ch02-gradient}). By the linear
-approximation~\eqref{eq:ch02-linear-approx-n} with
-$\vect{h} = -\eta \nabla f(\vect{x}_k)$,
+每一步都沿下降最快的方向 $-\nabla f(\vect{x}_k)$ 移动（\Cref{sec:ch02-gradient}）。在近似式~\eqref{eq:ch02-linear-approx-n}中代入 $\vect{h} = -\eta \nabla f(\vect{x}_k)$，得到
 \[
   f(\vect{x}_{k+1}) \approx f(\vect{x}_k) - \eta \, \|\nabla f(\vect{x}_k)\|^2 ,
 \]
-so for a small enough $\eta$ every step lowers $f$ until the gradient
-vanishes. The step length is $\eta \|\nabla f(\vect{x}_k)\|$, so the steps
-shorten automatically as the ground flattens near the minimum, even though
-$\eta$ stays fixed. In practice, the loop also stops after a maximum number
-of iterations, in case it never converges.
+所以，如果 $\eta$ 足够小，每次更新都会降低 $f$，直到梯度为零。实际走出的距离是 $\eta \|\nabla f(\vect{x}_k)\|$。即使 $\eta$ 固定，靠近最小点后，地形逐渐变平，步子也会自动变短。实践中还要设置迭代次数上限，以免不收敛时循环一直运行。
 
-\subsection{A First Example}
+\subsection{一元函数的例子}
 \label{sec:ch02-gd-example}
 
-Let $f(x) = (x - 3)^2 + 1$, whose minimum is $f(3) = 1$. Its derivative is
-$f'(x) = 2(x - 3)$. Start at $x_0 = 0$ with $\eta = 0.25$. The update is
+设 $f(x) = (x - 3)^2 + 1$，最小点为 $f(3) = 1$，导数为 $f'(x) = 2(x - 3)$。取起点 $x_0 = 0$、步长 $\eta = 0.25$，更新式为
 \[
   x_{k+1} = x_k - 0.25 \cdot 2(x_k - 3) = x_k - 0.5\,(x_k - 3),
 \]
-which can be rewritten as $x_{k+1} - 3 = 0.5\,(x_k - 3)$: each step halves
-the distance to the minimum. \Cref{tab:ch02-gd-steps} lists the first
-steps, and \Cref{fig:ch02-step-sizes}(a) draws them.
+可将更新式改写为 $x_{k+1} - 3 = 0.5\,(x_k - 3)$：每走一步，到最小点的距离就减半。\Cref{tab:ch02-gd-steps}列出了前几步，\Cref{fig:ch02-step-sizes}(a) 则把它们画在图上。
 
 \begin{table}[ht]
   \centering
-  \caption{Gradient descent on $f(x) = (x - 3)^2 + 1$ from $x_0 = 0$ with
-    $\eta = 0.25$.}
+  \caption{对 $f(x) = (x - 3)^2 + 1$，从 $x_0 = 0$ 出发，以 $\eta = 0.25$ 进行梯度下降。}
   \label{tab:ch02-gd-steps}
   \begin{tabular}{@{}cccc@{}}
     \toprule
@@ -620,42 +470,28 @@ steps, and \Cref{fig:ch02-step-sizes}(a) draws them.
   \end{tabular}
 \end{table}
 
-The derivative is negative at every step, meaning $f$ decreases to the
-right, so each step moves right. As $x_k$ nears $3$ the derivative
-shrinks and so do the steps. Reaching $|f'(x_k)| < 10^{-6}$ takes $23$
-steps.
+每一步的导数都为负，表明 $f$ 朝右减小，所以每一步都向右走。随着 $x_k$ 接近 $3$，导数的绝对值和实际步长都越来越小。达到 $|f'(x_k)| < 10^{-6}$ 需要 $23$ 步。
 
-\subsection{Choosing the Step Size}
+\subsection{步长的选择}
 \label{sec:ch02-step-size}
 
-The step size is the one number gradient descent asks us to choose, and it
-matters a great deal. Repeating the computation above with a general
-$\eta$ gives
+梯度下降最重要的设置之一就是步长。对一般的 $\eta$，重复前面的计算可得
 \[
   x_{k+1} - 3 = (1 - 2\eta)(x_k - 3),
 \]
-so every step multiplies the distance to the minimum by $r = 1 - 2\eta$.
-Four behaviors follow (\Cref{fig:ch02-step-sizes}(c)):
+因此，每走一步，到最小点的距离都乘以 $r = 1 - 2\eta$。由此可以分成四种情况（\Cref{fig:ch02-step-sizes}(c)）：
 \begin{itemize}
-  \item \emph{Too small} ($\eta = 0.05$, $r = 0.9$): steady but slow
-    progress. After $20$ steps, $x \approx 2.64$.
-  \item \emph{Well chosen} ($\eta = 0.25$, $r = 0.5$): fast, steady
-    convergence.
-  \item \emph{Large} ($\eta = 0.9$, $r = -0.8$): every step overshoots the
-    minimum and lands on the other side, but a little closer. The iterates
-    zig-zag inward (\Cref{fig:ch02-step-sizes}(b)).
-  \item \emph{Too large} ($\eta = 1.05$, $r = -1.1$): every step overshoots
-    by more than it gained, and the iterates fly off to infinity. Gradient
-    descent \emph{diverges}.
+  \item \emph{步长过小}（$\eta = 0.05$，$r = 0.9$）：过程稳定，但很慢。走了 $20$ 步以后，$x \approx 2.64$。
+  \item \emph{步长合适}（$\eta = 0.25$，$r = 0.5$）：收敛快速、平稳。
+  \item \emph{步长较大}（$\eta = 0.9$，$r = -0.8$）：每一步都会越过最小点，落到另一侧，不过离最小点更近一点。迭代点在两侧来回交替，逐渐靠拢（\Cref{fig:ch02-step-sizes}(b)）。
+  \item \emph{步长过大}（$\eta = 1.05$，$r = -1.1$）：每一次越过最小点后，比之前离得还远。迭代点越来越远，梯度下降\emph{发散}。
 \end{itemize}
-Here gradient descent converges exactly when $|1 - 2\eta| < 1$, that is,
-$0 < \eta < 1$. A steeper function needs a smaller step: for
-$f(x) = c\,(x - 3)^2$ the factor is $1 - 2c\eta$, so the safe range
-shrinks to $\eta < 1/c$.
+这个例子中，梯度下降收敛的充要条件是 $|1 - 2\eta| < 1$，也就是 $0 < \eta < 1$。函数越陡，所需的步长越小：对 $f(x) = c\,(x - 3)^2$，乘数变成 $1 - 2c\eta$，所以可收敛的步长范围缩小到 $\eta < 1/c$。
 
 \begin{figure}[ht]
   \centering
-  \begin{tikzpicture}
+  \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}
     \pgfplotsset{
       par/.style={
         width=0.44\textwidth, height=0.34\textwidth,
@@ -689,9 +525,9 @@ shrinks to $\eta < 1/c$.
       width=0.94\textwidth, height=0.36\textwidth,
       axis lines=left, xmin=0, xmax=12.5, ymin=-7, ymax=12,
       xtick={0,2,...,12}, ytick={-5,0,5,10},
-      xlabel={step $k$}, ylabel={$x_k$},
+      xlabel={迭代步 $k$}, ylabel={$x_k$},
       tick label style={font=\footnotesize},
-      title={(c) $x_k$ for four step sizes},
+      title={(c) 四种步长下的 $x_k$},
       title style={yshift=0.5ex},
       legend style={at={(1.02,0.5)}, anchor=west, draw=none,
         font=\footnotesize},
@@ -701,63 +537,40 @@ shrinks to $\eta < 1/c$.
       \addplot[thick, gray!70!black, mark=*, mark size=1.2pt] coordinates {
         (0,0) (1,0.3) (2,0.57) (3,0.813) (4,1.0317) (5,1.2285) (6,1.4057)
         (7,1.5651) (8,1.7086) (9,1.8377) (10,1.954) (11,2.0586) (12,2.1527)};
-      \addlegendentry{$\eta = 0.05$ (slow)}
+      \addlegendentry{$\eta = 0.05$（慢）}
       \addplot[thick, blue!60!black, mark=*, mark size=1.2pt] coordinates {
         (0,0) (1,1.5) (2,2.25) (3,2.625) (4,2.8125) (5,2.9062) (6,2.9531)
         (7,2.9766) (8,2.9883) (9,2.9941) (10,2.9971) (11,2.9985) (12,2.9993)};
-      \addlegendentry{$\eta = 0.25$ (good)}
+      \addlegendentry{$\eta = 0.25$（合适）}
       \addplot[thick, orange!85!black, mark=*, mark size=1.2pt] coordinates {
         (0,0) (1,5.4) (2,1.08) (3,4.536) (4,1.7712) (5,3.983) (6,2.2136)
         (7,3.6291) (8,2.4967) (9,3.4027) (10,2.6779) (11,3.2577) (12,2.7938)};
-      \addlegendentry{$\eta = 0.9$ (oscillates)}
+      \addlegendentry{$\eta = 0.9$（振荡）}
       \addplot[thick, red!70!black, mark=*, mark size=1.2pt] coordinates {
         (0,0) (1,6.3) (2,-0.63) (3,6.993) (4,-1.3923) (5,7.8315) (6,-2.3147)
         (7,8.8462) (8,-3.4308) (9,10.0738) (10,-4.7812) (11,11.5594)
         (12,-6.4153)};
-      \addlegendentry{$\eta = 1.05$ (diverges)}
+      \addlegendentry{$\eta = 1.05$（发散）}
     \end{axis}
   \end{tikzpicture}
-  \caption{Gradient descent on $f(x) = (x - 3)^2 + 1$ from $x_0 = 0$.
-    (a) With $\eta = 0.25$, the iterates (orange) slide down to the minimum
-    at $x = 3$. (b) With $\eta = 0.9$, each step overshoots to the other
-    side, but the iterates still close in. (c) The iterates $x_k$ for four
-    step sizes; the dashed line is the minimizer $x = 3$.}
+  }
+  \caption{对 $f(x) = (x - 3)^2 + 1$ 从 $x_0 = 0$ 开始进行梯度下降。(a) 当 $\eta = 0.25$ 时，迭代点（橙色）沿曲线逐渐下降，趋近最小点 $x = 3$。(b) 当 $\eta = 0.9$ 时，每步都越过最小点，但仍逐渐靠拢。(c) 四种步长对应的迭代点 $x_k$；虚线表示最小点 $x = 3$。}
   \label{fig:ch02-step-sizes}
 \end{figure}
 
-In practice we cannot compute the safe range, because we do not know how
-steep the loss is everywhere. The usual approach is to try step sizes a
-factor of ten apart, such as $10^{-1}$, $10^{-2}$, and $10^{-3}$, and
-watch the value of $f$: if it rises or becomes \texttt{nan}, the step is too
-large; if it falls very slowly, the step is too small.
+实践中，我们无法知道损失函数各处究竟有多陡，往往算不出安全的步长范围。常见做法是试用相差十倍的步长，例如 $10^{-1}$、$10^{-2}$ 和 $10^{-3}$，再观察 $f$ 的变化。如果它上升或变成 \texttt{nan}，步长就太大；如果降得很慢，步长就太小。
 
-\subsection{Gradient Descent in Several Variables}
+\subsection{多元函数的梯度下降}
 \label{sec:ch02-gd-multi}
 
-Nothing changes in the algorithm when there are many variables, but a new
-difficulty appears. Take $f(x_1, x_2) = x_1^2 + 3x_2^2$, with gradient
-$(2x_1, 6x_2)$ and minimum at the origin. The update acts on each
-coordinate separately:
+变量增多时，算法本身不变，但会遇到一个新的难点。以 $f(x_1, x_2) = x_1^2 + 3x_2^2$ 为例，其梯度为 $(2x_1, 6x_2)$，最小点在原点。每个坐标分别按下式更新：
 \[
   x_1 \leftarrow (1 - 2\eta)\, x_1, \qquad
   x_2 \leftarrow (1 - 6\eta)\, x_2 .
 \]
-Each coordinate has its own factor, as if we were running two
-one-variable problems with one shared step size. Both converge only if
-$|1 - 2\eta| < 1$ and $|1 - 6\eta| < 1$, which requires $\eta < 1/3$. The
-steepest direction sets the limit on the step size, and the flattest
-direction then determines how slowly we converge.
+每个坐标都有自己的乘数，就像在用同一个步长解两个一元问题。只有当 $|1 - 2\eta| < 1$ 且 $|1 - 6\eta| < 1$ 时，两个坐标才都收敛，这要求 $\eta < 1/3$。最陡的方向决定步长上限，最平的方向则决定收敛有多慢。
 
-\Cref{fig:ch02-gd-paths} shows two runs from $(-2.5, 1.2)$. With
-$\eta = 0.1$ the factors are $0.8$ and $0.4$: $x_2$ collapses quickly and
-the path then creeps along the flat $x_1$ direction. With $\eta = 0.25$
-the factors are $0.5$ and $-0.5$: both coordinates halve each step, but
-$x_2$ flips sign every time and the path zig-zags across the valley. At
-$\eta = 0.35$, which would be a fine step for $x_1$ alone, the $x_2$
-factor is $-1.1$ and the iteration diverges. When a loss is much steeper
-in some directions than in others, plain gradient descent is forced into
-this trade-off. Momentum and Adam~\cite{kingma2015adam}, the optimizers
-used in practice, are designed to escape it.
+\Cref{fig:ch02-gd-paths}给出了从 $(-2.5, 1.2)$ 出发的两次运行。当 $\eta = 0.1$ 时，两个乘数是 $0.8$ 和 $0.4$，$x_2$ 很快衰减，之后轨迹沿较平的 $x_1$ 方向缓慢移动。当 $\eta = 0.25$ 时，两个乘数变成 $0.5$ 和 $-0.5$，两个坐标的绝对值每步都减半，但 $x_2$ 每步都变号，因此轨迹会在山谷两侧交替。选 $\eta = 0.35$ 时，若只看 $x_1$，这个步长并不大，但是 $x_2$ 方向的乘数为 $-1.1$，导致迭代发散。如果损失函数在某些方向明显比其他方向陡，普通梯度下降便不得不在速度和稳定性之间取舍。实践中常用的动量法和 Adam ~\cite{kingma2015adam}，正是为了解决这类问题而设计的。
 
 \begin{figure}[ht]
   \centering
@@ -798,49 +611,27 @@ used in practice, are designed to escape it.
       \fill[red!70!black] (axis cs:0,0) circle (1.8pt);
     \end{axis}
   \end{tikzpicture}
-  \caption{Gradient descent on $f(x_1, x_2) = x_1^2 + 3x_2^2$ from
-    $(-2.5, 1.2)$, drawn over its level curves. (a) A small step settles
-    the steep $x_2$ direction at once, then creeps along the flat $x_1$
-    direction. (b) A larger step converges faster but zig-zags across the
-    steep direction. The minimum is marked in red.}
+  \caption{从 $(-2.5, 1.2)$ 出发，对 $f(x_1, x_2) = x_1^2 + 3x_2^2$ 做梯度下降，轨迹叠加在等值线上。(a) 小步长使较陡的 $x_2$ 方向很快稳定，随后沿较平的 $x_1$ 方向缓慢移动。(b) 较大步长收敛更快，但在较陡方向的两侧反复来回。红点表示最小点。}
   \label{fig:ch02-gd-paths}
 \end{figure}
 
-\subsection{What Gradient Descent Finds}
+\subsection{梯度下降会停在哪里}
 \label{sec:ch02-gd-finds}
 
-Gradient descent stops where the gradient is zero. Such a point is called
-a \emph{stationary point}, and there are three kinds.
+梯度为零时，梯度下降就停止。这种点叫作\emph{驻点}，可以分成三类。
 \begin{itemize}
-  \item A \emph{minimum}, which is what we want.
-  \item A \emph{maximum}. Gradient descent essentially never stops here:
-    every nearby point is lower, so any step away from the top runs
-    downhill.
-  \item A \emph{saddle point}, where $f$ curves up in some directions and
-    down in others. For $f(x_1, x_2) = x_1^2 - x_2^2$, the origin is
-    a minimum along $x_1$ but a maximum along $x_2$. Started from $(1, 0)$,
-    gradient descent never moves $x_2$ and converges to the saddle.
-    Started from $(1, 10^{-6})$, the tiny $x_2$ grows by a factor of
-    $1 + 2\eta$ every step and the iterates escape downhill.
+  \item \emph{最小点}，这是我们想找的点。
+  \item \emph{最大点}。梯度下降一般不会停在这里：在严格的最大点附近，偏离顶点的一小步都会落到更低的位置。
+  \item \emph{鞍点}。在鞍点处，$f$ 沿某些方向向上弯，沿另一些方向向下弯。以 $f(x_1, x_2) = x_1^2 - x_2^2$ 为例，原点沿 $x_1$ 方向是最小点，沿 $x_2$ 方向却是最大点。如果从 $(1, 0)$ 出发，梯度下降不会改变 $x_2$，最终收敛到鞍点。如果从 $(1, 10^{-6})$ 出发，原本很小的 $x_2$ 每步都会乘以 $1 + 2\eta$，迭代点就会沿下降方向离开鞍点。
 \end{itemize}
-Saddle points are therefore unstable, and a little noise is enough to leave
-them. Local minima are not: as \Cref{sec:ch01-local-global} showed, a
-non-convex function can trap gradient descent in a valley that is not the
-lowest one, and which valley it reaches depends on the starting point.
+所以鞍点不稳定，一点扰动就可能让迭代离开它。局部最小点则不同。\Cref{sec:ch01-local-global} 已经说明，非凸函数可以把梯度下降困在一个并非最深的山谷里。迭代落到哪个山谷，取决于从哪里出发。
 
-For convex functions none of these problems arise. A convex
-differentiable function has no maxima or saddle points to stop at, and by
-\Cref{thm:ch01-local-global} its local minima are global. For convex 
-differentiable functions, every stationary point is a global minimizer. 
-Under suitable smoothness conditions and with an appropriate step size, 
-gradient descent converges toward a global minimum.
+凸函数没有这些问题。对于可导凸函数，不会在不是最小点的最大点或鞍点上停下来，而且由 \Cref{thm:ch01-local-global} 可知，局部最小点都是全局最小点。换句话说，可导凸函数的每个驻点都是全局最小点。在满足适当的光滑性条件并选择合适的步长时，梯度下降会趋近于全局最小值。
 
-\subsection{In Code: Minimizing Functions}
+\subsection{代码示例：用梯度下降求最小值}
 \label{sec:ch02-gd-code}
 
-The algorithm of \Cref{sec:ch02-gd-algorithm} fits in a few lines. The
-function takes the gradient as a Python function, so the same code
-minimizes any differentiable $f$ whose gradient we can write down:
+\Cref{sec:ch02-gd-algorithm} 中的算法只需几行代码。它把梯度作为 Python 函数传入；只要能写出所用的梯度，这段代码就可用来最小化任意可导函数 $f$：
 
 \begin{lstlisting}
 import numpy as np
@@ -855,19 +646,16 @@ def gradient_descent(grad, x0, lr, tol=1e-6, max_iters=10_000):
     return x, max_iters
 \end{lstlisting}
 
-\paragraph{One variable.}
-The example of \Cref{sec:ch02-gd-example} reproduces the $23$ steps
-found there:
+\paragraph{一个变量}
+下面复现 \Cref{sec:ch02-gd-example} 的例子，得到相同的前 $23$ 步：
 
 \begin{lstlisting}
 grad = lambda x: 2 * (x - 3)            # f(x) = (x - 3)^2 + 1
 gradient_descent(grad, [0.0], lr=0.25)  # x = 2.9999996, after 23 steps
 \end{lstlisting}
 
-\paragraph{Comparing step sizes.}
-Setting \texttt{tol=0} turns off the stopping test, so the loop runs
-exactly \texttt{max\_iters} steps. After $20$ steps, the four step sizes of
-\Cref{sec:ch02-step-size} give:
+\paragraph{比较不同步长}
+把 \texttt{tol=0} 设好后，程序不再根据梯度提前停止，因此恰好执行 \texttt{max\_iters} 步。走过 $20$ 步后，\Cref{sec:ch02-step-size} 中的四种步长给出如下结果：
 
 \begin{lstlisting}
 for lr in [0.05, 0.25, 0.9, 1.05]:
@@ -879,9 +667,8 @@ for lr in [0.05, 0.25, 0.9, 1.05]:
 # 1.05  [-17.18]      diverging
 \end{lstlisting}
 
-\paragraph{Two variables.}
-On the bowl $x_1^2 + 3x_2^2$ of \Cref{sec:ch02-gd-multi}, the step size
-must stay below $1/3$:
+\paragraph{两个变量}
+对于 \Cref{sec:ch02-gd-multi} 中的碗状函数 $x_1^2 + 3x_2^2$，步长必须小于 $1/3$：
 
 \begin{lstlisting}
 grad = lambda x: np.array([2 * x[0], 6 * x[1]])
@@ -892,15 +679,12 @@ gradient_descent(grad, [-2.5, 1.2], lr=0.35, max_iters=50)
                                                # x2 = 140.9: diverged
 \end{lstlisting}
 
-\paragraph{A narrow, curved valley.}
-Real loss functions are rarely tidy bowls. A standard test is the
-\emph{Rosenbrock function}, here in the form
+\paragraph{狭窄而弯曲的山谷}
+实际的损失曲面很少像规整的碗。一个标准的测试函数是\emph{Rosenbrock 函数}，这里写成
 \[
   f(x_1, x_2) = (1 - x_1)^2 + 10\,(x_2 - x_1^2)^2 ,
 \]
-whose minimum $f = 0$ lies at $(1, 1)$ at the bottom of a curved valley
-with steep walls. Its gradient follows from the rules of
-\Cref{sec:ch02-rules}:
+其最小值 $f = 0$ 位于 $(1, 1)$，也就是两侧陡峭、底部弯曲的山谷底部。用 \Cref{sec:ch02-rules} 中的求导法则可得梯度：
 
 \begin{lstlisting}
 def rosenbrock_grad(x):
@@ -912,54 +696,23 @@ gradient_descent(rosenbrock_grad, [-1.0, 1.0], lr=0.01)
 # ~[1, 1] after 3241 steps
 \end{lstlisting}
 
-The bowl took $24$ steps; this valley takes over $3000$. The steep walls
-force a small step size, and with that step, progress along the gently
-sloping valley floor is slow. This is the multi-variable trade-off of
-\Cref{sec:ch02-gd-multi} in a harder form, and it is the everyday
-situation when training neural networks.
+对碗状函数，只用了 $24$ 步；这个山谷却需要超过 $3000$ 步。陡峭的谷壁迫使我们选小步长，而用这么小的步长，沿较平缓的谷底前进就会很慢。这是 \Cref{sec:ch02-gd-multi} 所述多变量取舍的一种更难的情形，也是训练神经网络时经常碰到的情况。
 
 \begin{aibox}
-  Training a neural network is gradient descent on its loss, with two
-  changes. The gradient is computed by backpropagation instead of by
-  hand, and it is estimated from a small random batch of
-  training examples rather than the whole dataset, which makes each step
-  cheap but noisy. This \emph{stochastic gradient descent} and its
-  refinements, momentum and Adam, are the optimizers used in practice;
-  their details belong to machine learning rather than to this book. The
-  learning rate remains one of the most important setting to tune, for exactly
-  the reasons shown in \Cref{fig:ch02-step-sizes}.
+  神经网络训练是对损失做梯度下降，但有两点变化：一是用反向传播而非手算得到梯度；二是随机抽取一小批训练样本估计梯度，而不是用整个数据集。这样每次更新的计算量较小，但也更有随机波动。这就是\emph{随机梯度下降}。实践中还会用动量法和 Adam 等改进方法，其细节属于机器学习的内容，不在本书展开。正因为 \Cref{fig:ch02-step-sizes} 展示的现象，学习率仍是最值得调整的参数之一。
 \end{aibox}
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch02-summary}
 
 \begin{itemize}
-  \item The \emph{derivative} $f'(x) = \lim_{h \to 0} \bigl(f(x + h) -
-    f(x)\bigr)/h$ is the slope of the graph at $x$. Near $x$, a
-    differentiable function is approximately a line:
-    $f(x + h) \approx f(x) + f'(x)\, h$.
-  \item Derivatives are computed from a short table of basic functions and
-    the sum, product, quotient, and chain rules. The sigmoid satisfies
-    $\sigma' = \sigma(1 - \sigma)$, which is at most $\tfrac14$ and nearly
-    zero for large inputs.
-  \item Derivatives fail at corners, such as ReLU at $0$, and at jumps, such
-    as the sign function. Frameworks pick a value at a corner; a jump or
-    a flat function gives gradient descent nothing to follow.
-  \item A \emph{partial derivative} $\partial f / \partial x_i$ varies one
-    input and holds the others fixed. The \emph{gradient} $\nabla f$
-    collects all of them, has one entry per input, and points in the
-    direction of steepest ascent, perpendicular to the level curves.
-  \item The central difference $\bigl(f(x + h) - f(x - h)\bigr)/(2h)$
-    approximates a derivative without calculus; comparing it with a
-    formula is a \emph{gradient check}.
-  \item \emph{Gradient descent} minimizes $f$ by repeating
-    $\vect{x} \leftarrow \vect{x} - \eta \nabla f(\vect{x})$ until the
-    gradient is nearly zero. Each small step lowers $f$ by about
-    $\eta \|\nabla f\|^2$.
-  \item The step size $\eta$ decides everything: too small is slow, too
-    large oscillates or diverges. With several variables, the steepest
-    direction limits $\eta$ and the flattest direction limits the speed.
-  \item Gradient descent stops at stationary points. It escapes maxima and
-    saddle points easily but can be trapped in a local minimum; for convex
-    functions, it reaches the global minimum.
+  \item \emph{导数} $f'(x) = \lim_{h \to 0} \bigl(f(x + h) -
+    f(x)\bigr)/h$ 是函数图像在 $x$ 处的斜率。在 $x$ 附近，可导函数可近似为一条直线：$f(x + h) \approx f(x) + f'(x)\, h$。
+  \item 只要掌握基本函数的导数，并结合和、积、商与链式法则，就能计算常见函数的导数。Sigmoid 满足 $\sigma' = \sigma(1 - \sigma)$，导数至多为 $\tfrac14$，当输入的绝对值很大时接近零。
+  \item 在拐角处，例如 ReLU 在 $0$ 处，以及在跳变处，例如符号函数的跳变点，导数不存在。计算框架会为拐角约定一个值；跳变和水平部分则都无法给梯度下降提供可用的下降方向。
+  \item 求\emph{偏导数} $\partial f / \partial x_i$ 时，只改变一个输入，其他输入固定。\emph{梯度} $\nabla f$ 把它们组成一个向量，每个输入对应一个分量。梯度指向上升最快的方向，并垂直于等值线。
+  \item 中心差分 $\bigl(f(x + h) - f(x - h)\bigr)/(2h)$ 无须解析求导就能近似得到导数。把该近似与解析公式的结果作比较，就是\emph{梯度检查}。
+  \item \emph{梯度下降}通过反复执行 $\vect{x} \leftarrow \vect{x} - \eta \nabla f(\vect{x})$ 来最小化 $f$，直到梯度接近零。每个足够小的更新步都会让 $f$ 减小约 $\eta \|\nabla f\|^2$。
+  \item 步长 $\eta$ 决定迭代走势：太小则收敛慢，太大则可能振荡甚至发散。在多变量问题中，最陡的方向限制 $\eta$，最平的方向限制收敛速度。
+  \item 梯度下降停在驻点附近。通常，一点扰动就能让它离开最大点和鞍点，却可能让它一直困在某个局部最小点。对凸函数，在合适条件下，它可以找到全局最小值。
 \end{itemize}

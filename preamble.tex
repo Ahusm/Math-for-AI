@@ -1,15 +1,14 @@
 % ---------------------------------------------------------------
 % Packages
 % ---------------------------------------------------------------
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage[UTF8,scheme=chinese,fontset=fandol]{ctex}
 
 % Fonts: a serif text face, a humanist sans for headings and callouts,
 % and a clean monospace.
 \usepackage{amsmath, amsthm}
-\usepackage{newtxtext}
-\usepackage[semibold]{sourcesans}
-\usepackage[scale=0.88]{sourcecodepro}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
 \usepackage[varbb]{newtxmath}
 \usepackage{microtype}
 \usepackage[margin=1in, headheight=14pt]{geometry}
@@ -49,7 +48,7 @@
   linkcolor=blue!50!black,
   citecolor=green!40!black,
   urlcolor=blue!60!black,
-  pdftitle={Practical Math for AI},
+  pdftitle={人工智能实用数学},
 }
 
 % ---------------------------------------------------------------
@@ -59,7 +58,7 @@
 % title under a rule.
 \titleformat{\chapter}[display]
   {\sffamily\color{ink}}
-  {\filleft\large\scshape\MakeLowercase{\chaptertitlename}~\thechapter}
+  {\filleft\large 第\thechapter 章}
   {1.5ex}
   {\color{accent}\titlerule[1.5pt]\vspace{2ex}\color{ink}\filleft\Huge\bfseries}
   [\vspace{1ex}]
@@ -83,7 +82,7 @@
 % Part pages: plain sans, centered.
 \titleformat{\part}[display]
   {\centering\sffamily\color{ink}}
-  {\large\scshape\MakeLowercase{\partname}~\thepart}
+  {\large 第\thepart 篇}
   {2ex}
   {\Huge\bfseries}
 
@@ -94,7 +93,7 @@
 \newcommand{\headbar}{\enspace\textcolor{rule}{|}\enspace}
 \makeatletter
 \renewcommand{\chaptermark}[1]{%
-  \markboth{\if@mainmatter\chaptertitlename~\thechapter: \fi#1}{#1}}
+  \markboth{\if@mainmatter 第\thechapter 章：\fi#1}{#1}}
 \makeatother
 \renewcommand{\sectionmark}[1]{\markright{#1}}
 \pagestyle{fancy}
@@ -129,15 +128,15 @@
   {1.5ex}{1.5ex}{\normalfont}{}{\sffamily\itshape}{.}{0.5em}{}
 
 \theoremstyle{bookdef}
-\newtheorem{definition}{Definition}[chapter]
-\newtheorem{example}{Example}[chapter]
-\newtheorem{exercise}{Exercise}[chapter]
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{example}{例}[chapter]
+\newtheorem{exercise}{练习}[chapter]
 
 \theoremstyle{bookplain}
-\newtheorem{theorem}{Theorem}[chapter]
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
 
 % cleveref names shared-counter theorems after the counter ("Theorem");
 % alias each one back to its own name.
@@ -146,7 +145,38 @@
 \AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
 
 \theoremstyle{bookremark}
-\newtheorem*{remark}{Remark}
+\newtheorem*{remark}{注}
+\renewcommand{\proofname}{证明}
+\crefname{part}{篇}{篇}
+\Crefname{part}{篇}{篇}
+\crefname{chapter}{章}{章}
+\Crefname{chapter}{章}{章}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\crefname{subsection}{节}{节}
+\Crefname{subsection}{节}{节}
+\crefname{subsubsection}{节}{节}
+\Crefname{subsubsection}{节}{节}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\crefname{example}{例}{例}
+\Crefname{example}{例}{例}
+\crefname{exercise}{练习}{练习}
+\Crefname{exercise}{练习}{练习}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
 
 % ---------------------------------------------------------------
 % Callouts: an icon in the left margin of
@@ -165,10 +195,10 @@
       \node[anchor=north, text=#4, font=\Large]
         at ([xshift=1.7em, yshift=-1.3ex]frame.north west) {#3};},
     ##1}}
-\calloutbox{aibox}{In AI}{\faRobot}{accent}
-\calloutbox{note}{Note}{\faInfoCircle}{blue!55!black}
-\calloutbox{tip}{Tip}{\faLightbulb[regular]}{green!45!black}
-\calloutbox{warning}{Warning}{\faExclamationTriangle}{orange!80!black}
+\calloutbox{aibox}{AI 应用}{\faRobot}{accent}
+\calloutbox{note}{说明}{\faInfoCircle}{blue!55!black}
+\calloutbox{tip}{提示}{\faLightbulb[regular]}{green!45!black}
+\calloutbox{warning}{注意}{\faExclamationTriangle}{orange!80!black}
 
 % ---------------------------------------------------------------
 % Code listings (Python)

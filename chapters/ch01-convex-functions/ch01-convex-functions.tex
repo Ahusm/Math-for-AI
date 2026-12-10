@@ -1,65 +1,25 @@
-\chapter{Convex Functions}
+\chapter{凸函数}
 \label{chap:ch01}
 
 % Chapter goal: build intuition for convexity (a bowl with no false
 % bottoms) and show why it is the dividing line between optimization
 % problems that are easy and those that are hard.
 
-\section{Why Convexity Matters for AI}
+\section{凸性为什么对 AI 重要}
 \label{sec:ch01-why}
 
-In Machine learning, training a model means minimizing a \emph{loss} $L(\vect{\theta})$, a
-single number that measures how badly the model with parameters
-$\vect{\theta} \in \R^d$ fits the data. The graph of $L$ is often called
-the \emph{loss landscape}: a surface over parameter space whose valleys
-are good models. Gradient descent explores this landscape the way a hiker
-in fog would, by feeling the slope underfoot and stepping downhill. That
-strategy uses only local information, so in general it can stop at the
-bottom of a small dip with a much deeper valley out of sight, and where it
-stops depends on where it started. Convex functions are exactly the ones
-for which this cannot happen. A convex landscape is a single bowl with no
-false bottoms: every local minimum is a global minimum. Under suitable 
-conditions, any point where the slope is zero is optimal, and gradient 
-descent reaches the best model from any starting point. For convex problems we can prove how fast
-training converges, certify that an answer is optimal, and expect the same
-result on every run.
+在机器学习中，训练模型就是让\emph{损失} $L(\vect{\theta})$ 尽可能小。损失是一个数，衡量参数为 $\vect{\theta} \in \R^d$ 的模型与数据有多不吻合。$L$ 的图像称为\emph{损失曲面}：它定义在参数空间上，曲面的低处对应拟合较好的模型。梯度下降在这片地形里找路，就像徒步者在雾中只能凭脚下的坡度往低处走。由于只使用局部信息，它可能停在一个小洼地里，看不到更深的山谷。最后走到哪里也取决于从哪里出发。凸函数恰好不会出现这种情况。凸函数的曲面像一只没有假谷底的碗：任意局部最小点都是全局最小点。在适当的条件下，斜率为零的点就是最优点，梯度下降从任意起点出发都能找到最优模型。对凸优化问题，我们可以证明训练收敛得有多快，验证某个解是否最优，并预期不同运行得到一致的最优值。
 
-Deep networks give up this guarantee. Their losses are not convex in the
-weights, and their landscapes contain saddle points, plateaus, and many
-distinct minima. Convexity still matters for them, in three ways. First,
-the losses themselves, such as squared error and cross-entropy, are convex
-in the model's \emph{outputs}; the nonconvexity comes from the network that
-produces those outputs, and seeing this split tells us where the
-difficulty lies. Second, near a good minimum a smooth loss looks like a
-convex bowl, so convex analysis explains how training behaves in its final
-phase and guides choices such as the learning rate. Third, many standard
-techniques, including careful initialization, momentum, adaptive step
-sizes, and normalization layers, can be understood as ways of making a
-nonconvex landscape behave more like a convex one. Convex functions are
-the benchmark against which every harder problem is measured, and this
-chapter builds the intuition for recognizing them.
+深度网络通常没有这种保证，因为损失关于网络权重不是凸函数。它的损失曲面上可能有鞍点、平坦区域以及许多不同的极小点。凸性仍有三个用处。第一，平方误差、交叉熵等损失关于模型的\emph{输出}是凸的；非凸性来自生成这些输出的网络。分清这点，就知道优化的难处在哪里。第二，在一个较好的极小点附近，平滑损失的曲面往往像一个凸的碗。凸分析可以帮助解释训练后期的表现，也为选择学习率等参数提供参考。第三，仔细选择初始化、使用动量和自适应步长、加入归一化层等做法，都可以从同一个角度理解：让非凸问题的某些行为更接近凸问题。凸函数为理解更难的优化问题提供了参照。本章先讲怎样识别凸函数。
 
 \begin{aibox}
-  Linear regression, logistic regression, and support vector machines
-  (SVMs)~\cite{cortes1995svm} lead to convex optimization problems under
-  their standard formulations. For convex objectives, every local minimum
-  is global. With appropriate optimization methods and conditions, we can
-  therefore find globally optimal solutions without worrying about
-  suboptimal local minima. Deep neural networks generally lack this
-  guarantee.
+  在线性回归、逻辑回归和支持向量机（SVM）~\cite{cortes1995svm}的标准形式下，训练属于凸优化。凸目标函数的任意局部最小点都是全局最小点。因此，在条件适当、方法选对时，我们可以求得全局最优解，不用担心停在次优的局部最小点。深度神经网络一般没有这种保证。
 \end{aibox}
 
-\section{Functions You Will See Everywhere in AI}
+\section{AI 中的常用函数}
 \label{sec:ch01-ai-functions}
 
-A neural network is assembled from a small number of building blocks.
-Most of the work is done by linear maps, which multiply inputs by weights
-and add them up. Between those maps sit a few fixed nonlinear functions
-that turn raw scores into decisions, probabilities, or features. This
-section introduces four of them: the sign function, the sigmoid, the
-rectified linear unit (ReLU), and the softmax. The first three take one
-number and return one number, and \Cref{fig:ch01-activations} shows them
-side by side. The softmax takes a whole vector of scores.
+神经网络由少数几种基本运算组成。大部分计算由线性映射完成：将输入与权重相乘，再把乘积相加。线性映射之间还有一些固定的非线性函数，用来把原始分数变成判定结果、概率或特征。本节介绍符号函数、Sigmoid 函数、修正线性单元（ReLU）和 softmax 函数。前三种接受一个数，也返回一个数，\Cref{fig:ch01-activations}将它们并排画出。softmax 的输入则是整个分数向量。
 
 \begin{figure}[ht]
   \centering
@@ -76,7 +36,7 @@ side by side. The softmax takes a whole vector of scores.
     \begin{axis}[
       act, name=sgn, xmin=-3, xmax=3, ymin=-1.5, ymax=1.5,
       xtick={-2,2}, ytick={-1,1}, xlabel={$x$}, ylabel={$\operatorname{sign} x$},
-      title={(a) sign},
+      title={(a) 符号函数},
     ]
       \addplot[very thick, blue!60!black, domain=-3:0] {-1};
       \addplot[very thick, blue!60!black, domain=0:3] {1};
@@ -88,7 +48,7 @@ side by side. The softmax takes a whole vector of scores.
       act, name=sig, at={(sgn.east)}, anchor=west, xshift=0.6cm,
       xmin=-6, xmax=6, ymin=-0.3, ymax=1.4,
       xtick={-4,4}, ytick={0.5,1}, xlabel={$x$}, ylabel={$\sigma(x)$},
-      title={(b) sigmoid},
+      title={(b) Sigmoid},
     ]
       \addplot[dashed, gray, domain=-6:6] {1};
       \addplot[thick, dashed, orange!80!black, domain=-6:6, samples=200]
@@ -106,17 +66,12 @@ side by side. The softmax takes a whole vector of scores.
         {max(0,x)};
     \end{axis}
   \end{tikzpicture}
-  \caption{Three scalar functions used throughout AI. (a) The sign function
-    jumps from $-1$ to $1$ at the origin; the filled dot marks
-    $\operatorname{sign} 0 = 0$. (b) The sigmoid (solid) is a smooth version
-    of a step. The dashed curve $\sigma(4x)$ shows that scaling the input
-    makes it steeper and more step-like. (c) ReLU is zero for negative
-    inputs and the identity for positive ones.}
+  \caption{AI 中常用的三个标量函数。(a) 符号函数在原点处从 $-1$ 跳到 $1$，实心点表示 $\operatorname{sign} 0 = 0$。(b) 实线为 Sigmoid，可以看作阶跃函数的平滑版本。虚线 $\sigma(4x)$ 表明，放大输入后，曲线变得更陡，更接近阶跃。(c) ReLU 对负值输出零，对正值原样输出。}
   \label{fig:ch01-activations}
 \end{figure}
 
-\paragraph{The sign function.}
-The simplest way to turn a score into a decision is to look at its sign:
+\paragraph{符号函数}
+要把分数变成判定结果，最简单的做法是看它的符号：
 \[
   \operatorname{sign} x =
   \begin{cases}
@@ -125,72 +80,39 @@ The simplest way to turn a score into a decision is to look at its sign:
     -1 & x < 0.
   \end{cases}
 \]
-Its domain is $\R$ and its range is the three-point set $\{-1, 0, 1\}$.
-The \emph{perceptron}, one of the earliest learning algorithms, is a sign
-function applied to a weighted sum of the inputs: given a feature vector
-$\vect{x}$, weights $\vect{w}$, and an offset $b$, it predicts the class
+它的定义域是 $\R$，值域是包含三个元素的集合 $\{-1, 0, 1\}$。\emph{感知机}是最早的学习算法之一，做法是对输入的加权和取符号。给定特征向量 $\vect{x}$、权重 $\vect{w}$ 和偏置 $b$，它预测的类别为
 \[
   \hat{y} = \operatorname{sign}(\vect{w}^\top \vect{x} + b).
 \]
-The sign function also appears inside optimizers. The Lion optimizer, for
-example, moves each parameter by a fixed step size in the direction given
-by the sign of its update.
+优化器中也用到符号函数。例如，Lion 优化器根据各参数更新量的符号确定移动方向，再沿该方向走一个固定步长。
 
-The graph in \Cref{fig:ch01-activations}(a) shows why the sign function is
-rarely used inside the layers of a trained network. It is flat everywhere
-except at $0$, where it jumps. A small change to the weights almost never
-changes the output, so the function gives no signal about which direction
-would improve the model. Learning by gradient descent
-(\Cref{sec:ch02-gd}) needs functions whose outputs respond smoothly to their
-inputs. The next function is the standard way to get one.
+看 \Cref{fig:ch01-activations}(a) 就能明白，为什么符号函数很少用作网络层内部的激活函数。它除了在 $0$ 处跳变，其他地方都是平的。把权重微调一点，输出几乎总是不变，因而无法据此判断往哪个方向调能让模型变好。梯度下降（\Cref{sec:ch02-gd}）需要输出随输入平滑变化的函数。接下来要讲的就是一种常见选择。
 
-\paragraph{The sigmoid.}
-The \emph{sigmoid}, also called the \emph{logistic function}, is
+\paragraph{Sigmoid 函数}
+\emph{Sigmoid 函数}也叫\emph{逻辑函数}，定义为
 \[
   \sigma(x) = \frac{1}{1 + e^{-x}}.
 \]
-Its domain is $\R$ and its range is $(0, 1)$. Large positive inputs give
-outputs close to $1$, large negative inputs give outputs close to $0$, and
-$\sigma(0) = \tfrac12$. The graph in \Cref{fig:ch01-activations}(b) is an
-S-shaped curve that looks like a sign function with the jump smoothed out.
-The two are closely related: as $k \to \infty$, the steeper sigmoid
-$\sigma(kx)$ approaches a step from $0$ to $1$. Another useful property follows directly from the
-definition:
+它的定义域是 $\R$，值域是 $(0, 1)$。输入为很大的正数时，输出接近 $1$；输入为很小的负数时，输出接近 $0$；并且 $\sigma(0) = \tfrac12$。\Cref{fig:ch01-activations}(b) 中的 S 形曲线，看起来就像把符号函数的跳变处抹平了。两者确有关联：当 $k \to \infty$ 时，越来越陡的 Sigmoid $\sigma(kx)$ 逼近一个从 $0$ 跳到 $1$ 的阶跃函数。由定义还能直接得到一个有用的性质：
 \[
   \sigma(-x) = 1 - \sigma(x).
 \]
 
-Because its outputs lie strictly between $0$ and $1$, the sigmoid turns any
-real-valued score into a probability. \emph{Logistic regression} models the
-probability that an example belongs to the positive class as
+Sigmoid 的输出严格介于 $0$ 和 $1$ 之间，因此可以把任意实数分数转换为概率。\emph{逻辑回归}把样本属于正类的概率表示为
 \[
   P(y = 1 \mid \vect{x}) = \sigma(\vect{w}^\top \vect{x} + b),
 \]
-and by the symmetry above, $P(y = 0 \mid \vect{x}) = \sigma(-(\vect{w}^\top
-\vect{x} + b))$. Inverting the sigmoid gives the \emph{logit} function
-$\sigma^{-1}(p) = \log\bigl(p / (1 - p)\bigr)$, which maps a probability
-back to a score. This is why the raw scores a model produces before any
-sigmoid or softmax are called \emph{logits}.
+由上面的对称性可知，$P(y = 0 \mid \vect{x}) = \sigma(-(\vect{w}^\top
+\vect{x} + b))$。对 Sigmoid 求反函数，得到\emph{对数几率（logit）}函数 $\sigma^{-1}(p) = \log\bigl(p / (1 - p)\bigr)$，它把概率映射回原始分数。这也解释了为什么通常把模型经过 Sigmoid 或 softmax 之前产生的原始分数叫作 \emph{logits}。
 
-\paragraph{The rectified linear unit.}
-The \emph{ReLU} keeps positive inputs and replaces negative ones with zero:
+\paragraph{修正线性单元}
+\emph{ReLU}对正输入原样输出，对负输入则输出零：
 \[
   \operatorname{ReLU}(x) = \max(0, x).
 \]
-Its domain is $\R$ and its range is $[0, \infty)$. The graph in
-\Cref{fig:ch01-activations}(c) consists of two straight pieces that meet at
-a corner at the origin. ReLU is the default activation function in the
-hidden layers of deep networks, for two reasons. It is cheap to compute,
-and for positive inputs its slope is always $1$, whereas the sigmoid
-flattens out at both ends. In a deep network, signals must pass through
-many layers, and flat regions in each layer combine to stop learning.
-ReLU's flat region on the negative side has the same effect on a single
-unit: a unit whose input is negative for every training example outputs
-$0$ for all of them and stops learning, a failure known as a \emph{dead
-neuron}.
+它的定义域是 $\R$，值域是 $[0, \infty)$。\Cref{fig:ch01-activations}(c) 中的图像由两段直线组成，在原点相接并形成一个拐角。深度网络的隐藏层常用 ReLU 作为默认激活函数，有两个原因：一是计算量小，二是输入为正时斜率始终为 $1$，而 Sigmoid 的两端都会变平。在深度网络中，信号要经过许多层；如果层层遇到平坦区域，学习就可能停下来。ReLU 在负半轴上的平坦区域也会使单个单元停止学习。如果该单元对所有训练样本的输入都是负的，它就始终输出 $0$，无法继续学习。这就是\emph{神经元死亡}。
 
-The \emph{leaky ReLU}~\cite{maas2013rectifier} fixes this by giving the
-negative side a small slope instead of a flat one:
+\emph{带泄漏的 ReLU（Leaky ReLU）}~\cite{maas2013rectifier}用一小段非零斜率替代负半轴上的水平线，避免了这个问题：
 \[
   \operatorname{LeakyReLU}_\alpha(x) = \max(\alpha x, x)
   = \begin{cases}
@@ -198,14 +120,7 @@ negative side a small slope instead of a flat one:
     \alpha x & x < 0,
   \end{cases}
 \]
-where $\alpha$ is a small constant, typically $0.01$.
-\Cref{fig:ch01-leaky-relu} compares it with ReLU for $\alpha = 0.1$. Its range is
-all of $\R$, and its slope is never zero: it is $1$ for positive inputs and
-$\alpha$ for negative ones. A unit whose input is negative still passes a
-small signal back, so it can recover instead of dying. Setting $\alpha = 0$
-gives back the ordinary ReLU. Smooth variants such as
-GELU~\cite{hendrycks2016gelu}, used in most transformers, take a different
-route: they bend the corner slightly and let small negative inputs through.
+其中 $\alpha$ 是一个很小的常数，通常取 $0.01$。\Cref{fig:ch01-leaky-relu}对比了 $\alpha = 0.1$ 时的 Leaky ReLU 和普通 ReLU。其值域为整个 $\R$。除拐点外，斜率始终非零：输入为正时是 $1$，为负时是 $\alpha$。即使单元的输入为负，梯度仍能以较小的幅度传回去，因而有机会恢复，不会成为死神经元。令 $\alpha = 0$ 就得到普通 ReLU。多数 Transformer 使用的 GELU ~\cite{hendrycks2016gelu} 等平滑变体则采取另一种做法：把拐角变得圆滑，也让一部分较小的负值通过。
 
 \begin{figure}[ht]
   \centering
@@ -223,62 +138,40 @@ route: they bend the corner slightly and let small negative inputs through.
       \addplot[very thick, blue!60!black, domain=-3:3, samples=61]
         {max(0.1*x,x)};
       \node[anchor=north west, font=\small] at (axis cs:-2.9,-0.45)
-        {slope $\alpha$};
+        {斜率 $\alpha$};
       \node[anchor=south east, font=\small] at (axis cs:1.9,2)
-        {slope $1$};
+        {斜率 $1$};
     \end{axis}
   \end{tikzpicture}
-  \caption{The leaky ReLU with $\alpha = 0.1$ (solid). For negative inputs
-    it keeps a small slope $\alpha$ instead of the flat zero of ReLU
-    (dashed), so its slope is never zero.}
+  \caption{实线是在 $\alpha = 0.1$ 时的 Leaky ReLU。输入为负时，它保留一个小斜率 $\alpha$，不像虚线所示的普通 ReLU 那样保持水平，因此在负输入区域斜率也不为零。}
   \label{fig:ch01-leaky-relu}
 \end{figure}
 
-ReLU is also our first example of a convex function that is not smooth.
-It is convex because it is the maximum of two linear functions, $0$ and
-$x$. For $0 \le \alpha \le 1$, the same argument shows that the leaky ReLU,
-the maximum of $\alpha x$ and $x$, is convex too.
+ReLU 也是我们遇到的第一个不光滑的凸函数。它是两个线性函数 $0$ 和 $x$ 的逐点最大值，所以是凸函数。当 $0 \le \alpha \le 1$ 时，同理，Leaky ReLU 是 $\alpha x$ 与 $x$ 的逐点最大值，也是凸函数。
 
-\paragraph{The softmax.}
-A classifier with $n$ classes produces a vector of $n$ logits
-$\vect{z} = (z_1, \dots, z_n)$, one score per class, and needs to turn them
-into a probability distribution. The \emph{softmax} does this:
+\paragraph{softmax 函数}
+一个有 $n$ 个类别的分类器会输出由 $n$ 个原始分数组成的向量 $\vect{z} = (z_1, \dots, z_n)$，每一项对应一个类别。要把它们变成概率分布，可以使用\emph{softmax 函数}：
 \[
   \operatorname{softmax}(\vect{z})_i = \frac{e^{z_i}}{\sum_{j=1}^n e^{z_j}},
   \qquad i = 1, \dots, n.
 \]
-Exponentiating makes every entry positive, and dividing by the sum makes
-the entries add up to $1$. The softmax is therefore a function from $\R^n$
-into the \emph{probability simplex}
+先对每一项取指数，结果都大于零。再除以它们的总和，各项之和就等于 $1$。因此，softmax 是一个把 $\R^n$ 映射到\emph{概率单纯形}的函数：
 \[
   \Delta_n = \Bigl\{\, \vect{p} \in \R^n : p_i \ge 0 \text{ for all } i,\
   \textstyle\sum_{i=1}^n p_i = 1 \,\Bigr\},
 \]
-the set of all probability distributions over $n$ outcomes.
-Its outputs are never exactly $0$, so its range is the part of $\Delta_n$
-where every $p_i > 0$. Larger logits get larger probabilities, and the
-ordering of the classes is preserved.
+这个单纯形包含 $n$ 种结果上的所有概率分布。softmax 的输出分量不会恰好等于 $0$，因此值域只是 $\Delta_n$ 中满足各分量 $p_i > 0$ 的部分。分数越高，得到的概率越大，类别的排序保持不变。
 
-Three properties of the softmax come up repeatedly.
+下面三个性质会反复用到。
 \begin{itemize}
-  \item \emph{Shift invariance.} Adding the same constant $c$ to every
-    logit does not change the output, because the factor $e^c$ cancels
-    between numerator and denominator:
-    $\operatorname{softmax}(\vect{z} + c\vect{1}) =
-    \operatorname{softmax}(\vect{z})$. Only differences between logits
-    matter.
-  \item \emph{It generalizes the sigmoid.} With two classes,
+  \item \emph{平移不变性。}所有分数同时加上同一个常数 $c$，输出不会改变，因为公因子 $e^c$ 在分子、分母中相消：$\operatorname{softmax}(\vect{z} + c\vect{1}) =
+    \operatorname{softmax}(\vect{z})$。真正起作用的是各分数之间的差。
+  \item \emph{它是 Sigmoid 的推广。}当类别数为二时，
     \[
       \operatorname{softmax}(z_1, z_2)_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}}
       = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2).
     \]
-  \item \emph{Temperature.} Dividing the logits by a temperature $T > 0$
-    before applying the softmax controls how peaked the result is. As
-    $T \to 0$, the output approaches a one-hot vector with all its mass on
-    the largest logit, the same answer as $\argmax$. As $T \to \infty$, it
-    approaches the uniform distribution. \Cref{fig:ch01-softmax} shows an
-    example. The name ``softmax'' comes from this behavior: it is a soft,
-    smooth version of picking the maximum.
+  \item \emph{温度。}先用温度参数 $T > 0$ 除各项原始分数，再取 softmax，可以控制所得分布有多集中。当 $T \to 0$ 且最高分只有一个时，输出趋近于独热向量，全部概率都集中在最高分所在的位置，效果与 $\argmax$ 相同。当 $T \to \infty$ 时，输出趋近于均匀分布。\Cref{fig:ch01-softmax}给出了一个例子。softmax 的名字正由此而来：它以平滑的方式近似选择最大值的操作。
 \end{itemize}
 
 \begin{figure}[ht]
@@ -289,7 +182,7 @@ Three properties of the softmax come up repeatedly.
       ymin=0, ymax=1, enlarge x limits=0.18,
       symbolic x coords={1,2,3,4}, xtick=data,
       xticklabels={{$z_1 = 2$}, {$z_2 = 1$}, {$z_3 = 0.5$}, {$z_4 = -1$}},
-      ylabel={probability}, ytick={0,0.5,1},
+      ylabel={概率}, ytick={0,0.5,1},
       legend style={at={(0.98,0.95)}, anchor=north east, draw=none},
       legend cell align=left,
     ]
@@ -302,26 +195,15 @@ Three properties of the softmax come up repeatedly.
       \legend{$T = 0.5$, $T = 1$, $T = 5$}
     \end{axis}
   \end{tikzpicture}
-  \caption{The softmax of the logits $\vect{z} = (2, 1, 0.5, -1)$ at three
-    temperatures. A low temperature concentrates the probability on the
-    largest logit; a high temperature spreads it out.}
+  \caption{同一组原始分数 $\vect{z} = (2, 1, 0.5, -1)$ 在三种温度下的 softmax 输出。温度低时，概率集中在最高分上；温度高时，概率分布更均匀。}
   \label{fig:ch01-softmax}
 \end{figure}
 
 \begin{aibox}
-  The softmax appears in three central places. It is the final layer of
-  almost every classifier, turning logits into class probabilities. It is
-  the heart of the attention mechanism in transformers
-  \cite{vaswani2017attention}, where it turns similarity scores into
-  weights that sum to one. And when a language model generates text, it samples each
-  next token from a softmax over its vocabulary; the ``temperature''
-  setting in a chatbot is exactly the $T$ above.
+  softmax 有三种核心用途。分类器几乎都在输出端用它把原始分数转换成类别概率。在 Transformer 的注意力机制中 \cite{vaswani2017attention}，它把相似度分数转换成总和为一的权重。语言模型生成文本时，用它在整个词表上定义概率分布，再抽取下一个词元；聊天机器人设置里的“温度”，就是上面的 $T$。
 \end{aibox}
 
-The shift invariance has a practical use. Computing $e^{z_i}$ directly
-overflows for logits as small as $1000$, but subtracting the largest logit
-first leaves the answer unchanged and keeps every exponent at most $0$.
-Every deep learning library computes the softmax this way:
+平移不变性还有一个实用用途。直接算 $e^{z_i}$，分数为 $1000$ 时也可能溢出。先从各项减去最大的分数，既不改变答案，也能让指数运算的指数不超过 $0$。深度学习库都是这样计算 softmax 的：
 
 \begin{lstlisting}
 import numpy as np
@@ -339,141 +221,103 @@ softmax_naive(z)   # array([nan, nan, nan])  (exp overflows to inf)
 softmax(z)         # about [0.665, 0.245, 0.090]
 \end{lstlisting}
 
-\Cref{tab:ch01-ai-functions} summarizes the four functions.
+\Cref{tab:ch01-ai-functions}汇总了这四种函数。
 
 \begin{table}[ht]
   \centering
-  \caption{Four functions used throughout AI.}
+  \caption{AI 中常用的四种函数}
   \label{tab:ch01-ai-functions}
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Function & Domain & Range & Typical use \\
+    函数 & 定义域 & 值域 & 典型用途 \\
     \midrule
-    $\operatorname{sign} x$ & $\R$ & $\{-1, 0, 1\}$ & perceptron, sign-based optimizers \\
-    $\sigma(x)$ & $\R$ & $(0, 1)$ & binary classification, gates \\
-    $\operatorname{ReLU}(x)$ & $\R$ & $[0, \infty)$ & hidden-layer activation \\
-    $\operatorname{softmax}(\vect{z})$ & $\R^n$ & $\{\vect{p} \in \Delta_n : p_i > 0\}$ & multiclass output, attention \\
+    $\operatorname{sign} x$ & $\R$ & $\{-1, 0, 1\}$ & 感知机、利用符号更新的优化器 \\
+    $\sigma(x)$ & $\R$ & $(0, 1)$ & 二分类、门控 \\
+    $\operatorname{ReLU}(x)$ & $\R$ & $[0, \infty)$ & 隐藏层激活 \\
+    $\operatorname{softmax}(\vect{z})$ & $\R^n$ & $\{\vect{p} \in \Delta_n : p_i > 0\}$ & 多分类输出、注意力机制 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Definition of a Convex Function}
+\section{凸函数的定义}
 \label{sec:ch01-definition}
 
-Informally, a convex function is shaped like a bowl: it curves upward
-everywhere and has no false bottoms. The definition turns this picture
-into an inequality about averages.
+直观上，凸函数的图像像一只向上开的碗，中间不会出现与全局最低处隔开的谷底。严格定义把这个图像转化成关于加权平均的不等式。
 
-\begin{definition}[Convex function]
+\begin{definition}[凸函数]
   \label{def:convex}
-  A function $f\colon \dom f \to \R$, where $\dom f$ is a convex set, is
-  \emph{convex} if for all $x, y \in \dom f$ and all $\theta \in [0,1]$,
+  设函数 $f\colon \dom f \to \R$，其中 $\dom f$ 是凸集。如果对任意 $x, y \in \dom f$ 和任意 $\theta \in [0,1]$ 都有下式成立，就称该函数是\emph{凸的}：
   \begin{equation}
     f\bigl(\theta x + (1-\theta) y\bigr) \le \theta f(x) + (1-\theta) f(y).
     \label{eq:convex}
   \end{equation}
 \end{definition}
 
-The number $\theta x + (1 - \theta) y$ is a weighted average of the two
-inputs: it equals $y$ when $\theta = 0$, $x$ when $\theta = 1$, and lies
-between them otherwise. The left side of~\eqref{eq:convex} evaluates $f$ at
-this averaged input. The right side takes the same weighted average of the
-two outputs. So the definition says:
+$\theta x + (1 - \theta) y$ 是两个输入的加权平均值。当 $\theta = 0$ 时，它等于 $y$；当 $\theta = 1$ 时，它等于 $x$；其他情况下，它介于两者之间。不等式~\eqref{eq:convex}的左边是把这个平均值代入 $f$ 后得到的函数值。右边是分别求出两个函数值，再按同样的权重求平均。因此，定义可以读成：
 \begin{center}
-  \emph{$f$ of an average is at most the average of $f$.}
+  \emph{先取平均再算 $f$，结果不超过先算 $f$ 再取平均。}
 \end{center}
-Here $\dom f$ denotes the \emph{domain} of $f$, its set of allowed inputs,
-and a set is \emph{convex} if it contains the straight line segment
-between any two of its points; on the real line, the convex sets are the
-intervals. The requirement that $\dom f$ be convex guarantees that the
-averaged input is still in the domain, so the left side makes sense. The definition reads
-the same for $f\colon \R^n \to \R$, with $x$ and $y$ vectors; loss
-functions of many parameters are judged by exactly this inequality.
+这里的 $\dom f$ 表示函数 $f$ 的\emph{定义域}，也就是可以作为输入的值组成的集合。如果任取集合中两点，连接它们的整条线段都在该集合内，就说这个集合是\emph{凸的}。在实数轴上，凸集就是区间。要求 $\dom f$ 是凸集，可以保证输入的加权平均仍在定义域内，因而左边有定义。对 $f\colon \R^n \to \R$，定义不变，只是 $x$ 与 $y$ 变成向量。判断多参数的损失函数是否为凸函数，也用这个不等式。
 
-As a quick check, take $f(x) = x^2$, $x = -1$, $y = 3$, and
-$\theta = \tfrac12$. The averaged input is $1$, so the left side is
-$f(1) = 1$, while the right side is $\tfrac12 \bigl(f(-1) + f(3)\bigr) =
-\tfrac12 (1 + 9) = 5$. Indeed $1 \le 5$. One check proves nothing, of
-course; convexity requires the inequality for \emph{every} choice of $x$,
-$y$, and $\theta$. The following examples prove it in general.
-\Cref{fig:ch01-convex-examples} shows their graphs.
+先代入一组数看看。取 $f(x) = x^2$、$x = -1$、$y = 3$ 和 $\theta = \tfrac12$。输入的加权平均值是 $1$，左边是 $f(1) = 1$，右边是 $\tfrac12 \bigl(f(-1) + f(3)\bigr) =
+\tfrac12 (1 + 9) = 5$，确有 $1 \le 5$。当然，检验一组输入不能证明凸性。要成为凸函数，上面的不等式必须对\emph{所有}允许的 $x$、$y$ 和 $\theta$ 都成立。下面的例子会给出一般证明，\Cref{fig:ch01-convex-examples}展示了它们的图像。
 
-\begin{example}[Affine functions]
+\begin{example}[仿射函数]
   \label{ex:ch01-affine}
-  Let $f(x) = ax + b$. Since $\theta b + (1 - \theta) b = b$,
+  设 $f(x) = ax + b$。由于 $\theta b + (1 - \theta) b = b$，
   \[
     f\bigl(\theta x + (1 - \theta) y\bigr)
     = a\bigl(\theta x + (1 - \theta) y\bigr) + b
     = \theta (a x + b) + (1 - \theta)(a y + b)
     = \theta f(x) + (1 - \theta) f(y).
   \]
-  The inequality holds with equality, so every affine function is convex.
-  The same computation works for $f(\vect{x}) = \vect{w}^\top \vect{x} + b$
-  on $\R^n$, the score of a linear model.
+  此时不等式取等号，因此任一仿射函数都是凸函数。对 $\R^n$ 上的 $f(\vect{x}) = \vect{w}^\top \vect{x} + b$，即线性模型的打分函数，可以使用同样的计算。
 \end{example}
 
-\begin{example}[The square]
+\begin{example}[平方函数]
   \label{ex:ch01-square}
-  Let $f(x) = x^2$. Subtract the left side of~\eqref{eq:convex} from the
-  right side and expand:
+  设 $f(x) = x^2$。用不等式~\eqref{eq:convex}的右边减去左边，再展开：
   \begin{align*}
     \theta x^2 + (1 - \theta) y^2 - \bigl(\theta x + (1 - \theta) y\bigr)^2
     &= \theta (1 - \theta) x^2 + \theta (1 - \theta) y^2
        - 2 \theta (1 - \theta) x y \\
     &= \theta (1 - \theta) (x - y)^2 .
   \end{align*}
-  Both $\theta (1 - \theta)$ and $(x - y)^2$ are nonnegative, so the
-  difference is nonnegative and $x^2$ is convex. This is the reason the
-  squared error $(y - \hat{y})^2$ is a convex loss.
+  $\theta (1 - \theta)$ 与 $(x - y)^2$ 都非负，所以这个差也非负，$x^2$ 是凸函数。这正是平方误差 $(y - \hat{y})^2$ 是凸损失的原因。
 \end{example}
 
-\begin{example}[Absolute value]
+\begin{example}[绝对值函数]
   \label{ex:ch01-abs}
-  Let $f(x) = |x|$. By the triangle inequality, and because $\theta$ and
-  $1 - \theta$ are nonnegative,
+  设 $f(x) = |x|$。由三角不等式，以及 $\theta$ 与 $1 - \theta$ 都非负，可得
   \[
     \bigl|\theta x + (1 - \theta) y\bigr|
     \le |\theta x| + |(1 - \theta) y|
     = \theta |x| + (1 - \theta) |y|.
   \]
-  So $|x|$ is convex, despite the corner at $0$. It is the building block of
-  the $L_1$ penalty $\sum_i |w_i|$.
+  所以 $|x|$ 是凸函数，尽管它在 $0$ 有个拐角。$L_1$ 惩罚项 $\sum_i |w_i|$ 就由绝对值构成。
 \end{example}
 
-\begin{example}[Exponential]
+\begin{example}[指数函数]
   \label{ex:ch01-exp}
-  Let $f(x) = e^x$. The proof rests on the inequality $e^t \ge 1 + t$ for
-  all real $t$, which follows from $e^t = \lim_{n \to \infty} (1 + t/n)^n$
-  and Bernoulli's inequality $(1 + t/n)^n \ge 1 + t$, valid once
-  $n \ge |t|$. Write $m = \theta x + (1 - \theta) y$ for the averaged
-  input. Then
+  设 $f(x) = e^x$。证明依赖于对任意实数 $t$ 成立的不等式 $e^t \ge 1 + t$。它可以从 $e^t = \lim_{n \to \infty} (1 + t/n)^n$ 和伯努利不等式 $(1 + t/n)^n \ge 1 + t$ 推出，只要 $n \ge |t|$ 就可应用后一个不等式。记加权平均后的输入为 $m = \theta x + (1 - \theta) y$，则
   \[
     e^x = e^m e^{x - m} \ge e^m (1 + x - m)
     \qquad\text{and}\qquad
     e^y = e^m e^{y - m} \ge e^m (1 + y - m).
   \]
-  Multiply the first inequality by $\theta$ and the second by $1 - \theta$;
-  both are nonnegative, so the inequalities are preserved. Adding gives
+  第一个不等式乘以 $\theta$，第二个不等式乘以 $1 - \theta$。两者都非负，所以不等号的方向不变。将结果相加，得到
   \[
     \theta e^x + (1 - \theta) e^y
     \ge e^m \bigl(1 + \theta x + (1 - \theta) y - m\bigr)
     = e^m
     = e^{\theta x + (1 - \theta) y},
   \]
-  since $\theta x + (1 - \theta) y - m = 0$. So $e^x$ is convex. For
-  instance, with $x = 0$, $y = 2$, and $\theta = \tfrac12$, the left side
-  of~\eqref{eq:convex} is $e^1 \approx 2.72$ and the right side is
-  $\tfrac12(1 + e^2) \approx 4.19$.
+  这是因为 $\theta x + (1 - \theta) y - m = 0$。所以 $e^x$ 是凸函数。例如，取 $x = 0$、$y = 2$ 与 $\theta = \tfrac12$，不等式~\eqref{eq:convex}的左边是 $e^1 \approx 2.72$，右边是 $\tfrac12(1 + e^2) \approx 4.19$。
 \end{example}
 
-\begin{example}[A function that is not convex]
+\begin{example}[非凸函数]
   \label{ex:ch01-cubic}
-  To show a function is \emph{not} convex, one failure is enough. Let
-  $f(x) = x^3$, $x = -2$, $y = 0$, and $\theta = \tfrac12$. The left side is
-  $f(-1) = -1$, and the right side is $\tfrac12(-8 + 0) = -4$. Since
-  $-1 > -4$, inequality~\eqref{eq:convex} fails. Restricted to the domain
-  $[0, \infty)$, however, $x^3$ is convex; the domain is part of the
-  question.
+  要证明函数\emph{不是}凸函数，一个反例就够了。取 $f(x) = x^3$、$x = -2$、$y = 0$ 和 $\theta = \tfrac12$。左边是 $f(-1) = -1$，右边是 $\tfrac12(-8 + 0) = -4$。由于 $-1 > -4$，不等式~\eqref{eq:convex}不成立。不过，如果将定义域限制为 $[0, \infty)$，$x^3$ 就是凸函数。判断凸性时，不能忽略定义域。
 \end{example}
 
 \begin{figure}[ht]
@@ -514,7 +358,7 @@ $y$, and $\theta$. The following examples prove it in general.
     \end{axis}
     \begin{axis}[fn, at={(ex.east)}, anchor=west, xshift=1.2cm,
         xmin=-2.5, xmax=2, ymin=-10, ymax=6,
-        xtick={-2,1}, ytick={-8,-4,4}, title={(d) $x^3$: not convex}]
+        xtick={-2,1}, ytick={-8,-4,4}, title={(d) $x^3$：非凸}]
       \addplot[graph, domain=-2.2:1.75] {x^3};
       \addplot[thick, red!70!black] coordinates {(-2,-8) (0,0)};
       \addplot[red!70!black, mark=*, mark size=1.8pt, only marks]
@@ -522,36 +366,22 @@ $y$, and $\theta$. The following examples prove it in general.
       \draw[dashed, red!70!black] (axis cs:-1,-4) -- (axis cs:-1,-1);
     \end{axis}
   \end{tikzpicture}
-  \caption{Graphs (blue) of the functions in
-    \Cref{ex:ch01-square,ex:ch01-abs,ex:ch01-exp,ex:ch01-cubic}, each with a
-    chord joining two points on the graph. (a)--(c) The functions are
-    convex, and every chord lies on or above the graph. (d) For $x^3$, the
-    chord from $x = -2$ to $x = 0$ lies \emph{below} the graph; the dashed
-    gap at $x = -1$ is the failure computed in \Cref{ex:ch01-cubic}.}
+  \caption{\Cref{ex:ch01-square,ex:ch01-abs,ex:ch01-exp,ex:ch01-cubic} 所列函数的图像用蓝线表示，每幅图都用一条弦连接图像上的两点。(a) 至 (c) 的函数都是凸函数，任意一条弦都在图像上或上方。(d) 对 $x^3$ 而言，从 $x = -2$ 到 $x = 0$ 的弦在图像的\emph{下方}；$x = -1$ 处的虚线表示 \Cref{ex:ch01-cubic} 所算出的差值，也就是不等式不成立的幅度。}
   \label{fig:ch01-convex-examples}
 \end{figure}
 
-\subsection{Geometric Picture: The Chord Lies Above the Graph}
+\subsection{凸性的几何意义}
 \label{sec:ch01-chord}
 
-Inequality~\eqref{eq:convex} has a picture. For $f\colon \R \to \R$, mark
-two points on the graph, $(x, f(x))$ and $(y, f(y))$, and join them with a
-straight line segment, called a \emph{chord}. As $\theta$ runs from $0$ to
-$1$, the point
+不等式~\eqref{eq:convex}也可以用图说明。对 $f\colon \R \to \R$，在图像上标出两点 $(x, f(x))$ 和 $(y, f(y))$，并用一条直线段连接它们。这条线段叫作\emph{弦}。当 $\theta$ 从 $0$ 变到 $1$ 时，点
 \[
   \bigl(\theta x + (1 - \theta) y,\ \theta f(x) + (1 - \theta) f(y)\bigr)
 \]
-runs along the chord from one end to the other, because both coordinates
-are the same weighted average. At the input
-$z = \theta x + (1 - \theta) y$, the right side of~\eqref{eq:convex} is
-therefore the height of the chord, and the left side, $f(z)$, is the
-height of the graph (\Cref{fig:ch01-chord}). The definition says:
+会沿弦从一端移动到另一端，因为它的两个坐标都是按同一权重取的平均值。因此，当输入为 $z = \theta x + (1 - \theta) y$ 时，不等式~\eqref{eq:convex}的右边是弦的高度，左边 $f(z)$ 则是函数图像的高度（\Cref{fig:ch01-chord}）。也就是说：
 \begin{center}
-  \emph{$f$ is convex exactly when every chord lies on or above the graph.}
+  \emph{当且仅当任意一条弦都在图像上或上方时，$f$ 才是凸函数。}
 \end{center}
-This is the test to apply by eye. In \Cref{fig:ch01-convex-examples}, every
-chord of $x^2$, $|x|$, and $e^x$ stays above the graph, while for $x^3$ a
-chord over the negative numbers dips below it.
+这给出了一个看图判断的方法。在 \Cref{fig:ch01-convex-examples} 中，$x^2$、$|x|$ 和 $e^x$ 的弦都在各自图像的上方。对 $x^3$，如果两个端点的横坐标均为负，弦就会落到图像下方。
 
 \begin{figure}[ht]
   \centering
@@ -579,130 +409,92 @@ chord over the negative numbers dips below it.
         {$f(z)$};
       \node[blue!60!black, anchor=west] at (axis cs:4.6,4.0) {$f$};
       \node[orange!85!black, anchor=north west, font=\small]
-        at (axis cs:3.2,2.55) {chord};
+        at (axis cs:3.2,2.55) {弦};
     \end{axis}
   \end{tikzpicture}
-  \caption{The chord picture of convexity. At the input
-    $z = \theta x + (1 - \theta) y$ (here $\theta = 0.6$), the chord's
-    height is $\theta f(x) + (1 - \theta) f(y)$ and the graph's height is
-    $f(z)$. Inequality~\eqref{eq:convex} says the graph is never above the
-    chord.}
+  \caption{凸性的几何示意。输入为 $z = \theta x + (1 - \theta) y$（这里 $\theta = 0.6$）时，弦的高度为 $\theta f(x) + (1 - \theta) f(y)$，函数图像的高度为 $f(z)$。不等式~\eqref{eq:convex}表明，图像不会高过弦。}
   \label{fig:ch01-chord}
 \end{figure}
 
-\subsection{Strict and Strong Convexity}
+\subsection{严格凸性与强凸性}
 \label{sec:ch01-strict-strong}
 
-Convexity allows the chord to touch the graph along its whole length; an
-affine function satisfies~\eqref{eq:convex} with equality. Two stronger
-conditions rule this out.
+凸函数的一条弦可以和图像整段重合；仿射函数就使不等式~\eqref{eq:convex}恒取等号。下面两个更强的条件都排除了这种情况。
 
-\begin{definition}[Strictly convex]
+\begin{definition}[严格凸]
   \label{def:strictly-convex}
-  A function $f$ is \emph{strictly convex} if
+  如果下式成立，就称函数 $f$ 是\emph{严格凸的}：
   \[
     f\bigl(\theta x + (1 - \theta) y\bigr) < \theta f(x) + (1 - \theta) f(y)
   \]
-  for all $x \ne y$ in $\dom f$ and all $\theta \in (0, 1)$.
+  这里要求对 $\dom f$ 中任意 $x \ne y$，以及任意 $\theta \in (0, 1)$ 都成立。
 \end{definition}
 
-Geometrically, every chord lies strictly above the graph except at its
-endpoints: the graph has no straight pieces. By \Cref{ex:ch01-square}, the
-gap for $x^2$ is $\theta (1 - \theta)(x - y)^2$, which is positive when
-$x \ne y$ and $0 < \theta < 1$, so $x^2$ is strictly convex. So is $e^x$.
-Affine functions are not, and neither is $|x|$: for two positive inputs the
-chord lies along the graph (\Cref{fig:ch01-convex-examples}(b)).
+从几何上看，除去两个端点，任意一条弦都严格位于函数图像上方，所以图像不含直线段。由 \Cref{ex:ch01-square} 可知，$x^2$ 的弦与图像之间的高度差为 $\theta (1 - \theta)(x - y)^2$；当 $x \ne y$ 且 $0 < \theta < 1$ 时，这个差为正，所以 $x^2$ 是严格凸函数。$e^x$ 也是。仿射函数不是严格凸函数，$|x|$ 也不是：如果选两个正输入，弦就与图像重合（\Cref{fig:ch01-convex-examples}(b)）。
 
-Strict convexity matters for learning because it pins down the answer.
+严格凸性之所以对训练有用，是因为它能保证最优解不会有多个。
 
 \begin{proposition}
   \label{prop:ch01-unique-min}
-  A strictly convex function has at most one minimizer.
+  严格凸函数至多有一个最小点。
 \end{proposition}
 
 \begin{proof}
-  Suppose $x \ne y$ are both minimizers, with $f(x) = f(y) = m$, the
-  smallest value of $f$. Strict convexity at $\theta = \tfrac12$ gives
-  $f\bigl(\tfrac12 (x + y)\bigr) < \tfrac12 m + \tfrac12 m = m$, a value
-  below the minimum, which is impossible.
+  假设 $x \ne y$ 都是最小点，且 $f(x) = f(y) = m$，是 $f$ 的最小值。由 $\theta = \tfrac12$ 处的严格凸性可得 $f\bigl(\tfrac12 (x + y)\bigr) < \tfrac12 m + \tfrac12 m = m$。这个值比最小值还小，产生矛盾。
 \end{proof}
 
-Strict convexity can still be weak in practice. The gap between chord and
-graph for $e^x$ is positive, but over very negative inputs the graph is
-nearly flat, and so is every chord there. Strong convexity asks for a gap
-that does not fade.
+严格凸在实践中仍可能不够强。以 $e^x$ 为例，弦与图像的间隙为正，但输入为绝对值很大的负数时，图像几乎是平的，弦也一样。强凸要求这个间隙有一个不会随位置消失的下界。
 
-\begin{definition}[Strongly convex]
+\begin{definition}[强凸]
   \label{def:strongly-convex}
-  Let $m > 0$. A function $f$ is \emph{$m$-strongly convex} if for all
-  $x, y \in \dom f$ and all $\theta \in [0, 1]$,
+  设 $m > 0$。若对任意 $x, y \in \dom f$ 和任意 $\theta \in [0, 1]$ 都有下式成立，就称函数 $f$ 是\emph{$m$-强凸的}：
   \[
     f\bigl(\theta x + (1 - \theta) y\bigr)
     \le \theta f(x) + (1 - \theta) f(y)
       - \frac{m}{2}\, \theta (1 - \theta) (x - y)^2 .
   \]
-  For $f\colon \R^n \to \R$, replace $(x - y)^2$ by
-  $\|\vect{x} - \vect{y}\|^2$.
+  对 $f\colon \R^n \to \R$，把 $(x - y)^2$ 换成 $\|\vect{x} - \vect{y}\|^2$。
 \end{definition}
 
-The chord now sits above the graph by at least a fixed multiple of the
-squared distance between the endpoints, everywhere. \Cref{ex:ch01-square}
-shows that $x^2$ meets this with $m = 2$, and in the same way
-$\tfrac{m}{2} x^2$ is $m$-strongly convex. The function $e^x$ is strictly
-but not strongly convex, because its gap shrinks to zero as the inputs
-move left. \Cref{tab:ch01-strict-strong} sorts the examples; each column
-implies the one before it.
+现在，无论端点在哪里，弦比图像高出的幅度都有一个与两端距离平方成固定比例的下界。由 \Cref{ex:ch01-square} 可知，$x^2$ 在 $m = 2$ 时满足强凸条件。同理，$\tfrac{m}{2} x^2$ 是 $m$-强凸的。$e^x$ 是严格凸的，但并不强凸，因为当输入向左移动时，高度差趋近于零。\Cref{tab:ch01-strict-strong}列出了这些例子，每一列的性质都蕴含它前一列的性质。
 
 \begin{table}[ht]
   \centering
-  \caption{Which examples are convex, strictly convex, and strongly
-    convex on $\R$.}
+  \caption{各示例函数在 $\R$ 上的凸性、严格凸性与强凸性}
   \label{tab:ch01-strict-strong}
   \begin{tabular}{@{}lccc@{}}
     \toprule
-    Function & Convex & Strictly convex & Strongly convex \\
+    函数 & 凸 & 严格凸 & 强凸 \\
     \midrule
-    $ax + b$ & yes & no & no \\
-    $|x|$ & yes & no & no \\
-    $e^x$ & yes & yes & no \\
-    $x^2$ & yes & yes & yes ($m = 2$) \\
-    $x^3$ & no & no & no \\
+    $ax + b$ & 是 & 否 & 否 \\
+    $|x|$ & 是 & 否 & 否 \\
+    $e^x$ & 是 & 是 & 否 \\
+    $x^2$ & 是 & 是 & 是（$m = 2$） \\
+    $x^3$ & 否 & 否 & 否 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{aibox}
-  Adding the $L_2$ penalty $\tfrac{\lambda}{2} \|\vect{w}\|^2$ to a convex
-  loss makes the total $\lambda$-strongly convex, because the penalty
-  contributes its own gap of $\tfrac{\lambda}{2} \theta (1 - \theta)
-  \|\vect{x} - \vect{y}\|^2$. This is why ridge regression always has a
-  single best solution, and why gradient descent converges quickly on
-  it.
+  在凸损失中加入 $L_2$ 惩罚项 $\tfrac{\lambda}{2} \|\vect{w}\|^2$，总目标就成为 $\lambda$-强凸函数，因为惩罚项带来了 $\tfrac{\lambda}{2} \theta (1 - \theta)
+  \|\vect{x} - \vect{y}\|^2$ 的额外间隙。这解释了为什么岭回归有唯一的最优解，也解释了为什么梯度下降能较快地收敛。
 \end{aibox}
 
-\subsection{Concave Functions}
+\subsection{凹函数}
 \label{sec:ch01-concave}
 
-Flip a convex function upside down and you get a concave one.
+把凸函数的图像上下翻转，就得到一个凹函数的图像。
 
-\begin{definition}[Concave function]
+\begin{definition}[凹函数]
   \label{def:concave}
-  A function $f$ is \emph{concave} if $-f$ is convex. Equivalently, for all
-  $x, y \in \dom f$ and all $\theta \in [0, 1]$,
+  如果 $-f$ 是凸函数，那么 $f$ 就是\emph{凹函数}。等价地，对任意 $x, y \in \dom f$ 和任意 $\theta \in [0, 1]$，都有
   \[
     f\bigl(\theta x + (1 - \theta) y\bigr) \ge \theta f(x) + (1 - \theta) f(y).
   \]
 \end{definition}
 
-The inequality is reversed: $f$ of an average is \emph{at least} the
-average of $f$, and every chord lies on or below the graph
-(\Cref{fig:ch01-concave}). A concave function is a dome rather than a bowl.
-Standard examples are $\log x$ on $(0, \infty)$, $\sqrt{x}$ on
-$[0, \infty)$, and $-x^2$ on $\R$. For instance, with $x = 1$, $y = 9$, and
-$\theta = \tfrac12$, we get $\sqrt{5} \approx 2.24 \ge \tfrac12 (1 + 3) =
-2$. Affine functions are both convex and concave, and they are the only
-functions that are both. Most functions, such as $x^3$ and $\sin x$, are
-neither.
+不等号的方向反过来了：先取平均再算 $f$，结果\emph{不小于}先算 $f$ 再取平均的结果。任意一条弦都在函数图像上或下方（\Cref{fig:ch01-concave}）。凹函数的图像像向上鼓起的穹顶，不像碗。典型例子有 $(0, \infty)$ 上的 $\log x$、$[0, \infty)$ 上的 $\sqrt{x}$，以及 $\R$ 上的 $-x^2$。例如，取 $x = 1$、$y = 9$ 和 $\theta = \tfrac12$，可得到 $\sqrt{5} \approx 2.24 \ge \tfrac12 (1 + 3) =
+2$。仿射函数既凸又凹，也只有仿射函数同时具备这两种性质。多数函数，例如 $x^3$ 和 $\sin x$，既不凸也不凹。
 
 \begin{figure}[ht]
   \centering
@@ -724,89 +516,49 @@ neither.
         coordinates {(0.5,-0.693) (5,1.609)};
     \end{axis}
   \end{tikzpicture}
-  \caption{The logarithm is concave: the chord (orange) between any two
-    points of its graph lies below the graph.}
+  \caption{对数函数是凹函数：连接图像上任意两点的弦（橙色）都在图像下方。}
   \label{fig:ch01-concave}
 \end{figure}
 
-Concavity is the natural notion for quantities we want to make
-\emph{large}. Maximizing a concave function $f$ is the same problem as
-minimizing the convex function $-f$, so everything this chapter says about
-minimizing convex functions applies. Machine learning uses this constantly.
-The log-likelihood of logistic regression is concave in the weights, and
-training maximizes it; in practice, libraries minimize its negative, the
-cross-entropy loss, which is convex.
+如果我们想让一个量尽可能\emph{大}，自然会关注它的凹性。最大化凹函数 $f$，等价于最小化凸函数 $-f$，因此本章关于凸函数最小化的讨论都适用。这在机器学习中很常见。例如，逻辑回归的对数似然关于权重是凹函数，训练的目标是最大化它。实际使用的库通常最小化它的相反数，即凸的交叉熵损失。
 
-\subsection{Why Convex Problems Are Easy: Local Minima Are Global}
+\subsection{凸函数的局部最小点都是全局最小点}
 \label{sec:ch01-local-global}
 
-Training a model means minimizing a loss. The algorithms that do this,
-gradient descent and its relatives, are \emph{local}: at each step they look
-only at the shape of the function near the current point and move
-downhill. When they stop, all they can promise is that no nearby point is
-lower. Whether that is good enough depends on the shape of the whole
-function, and this is where convexity pays off.
+训练模型要尽量降低损失。梯度下降及其相关算法是\emph{局部}方法：每一步只根据当前位置附近的函数形状往低处走。即便最终找到了一个点，附近没有更低的点，也还要看整个函数的形状，才能判断这个点是不是真的最优。凸性的价值就在这里。
 
-\begin{definition}[Global and local minimizers]
+\begin{definition}[全局最小点与局部最小点]
   \label{def:minimizers}
-  Let $f\colon \dom f \to \R$ and $x^\star \in \dom f$.
+  设 $f\colon \dom f \to \R$，且 $x^\star \in \dom f$。
   \begin{itemize}
-    \item $x^\star$ is a \emph{global minimizer} if $f(x^\star) \le f(x)$
-      for all $x \in \dom f$.
-    \item $x^\star$ is a \emph{local minimizer} if there is a radius
-      $r > 0$ such that $f(x^\star) \le f(x)$ for all $x \in \dom f$ with
-      $|x - x^\star| \le r$. For $f\colon \R^n \to \R$, use
-      $\|\vect{x} - \vect{x}^\star\|$ in place of $|x - x^\star|$.
+    \item 如果对任意 $x \in \dom f$ 都有 $f(x^\star) \le f(x)$，那么 $x^\star$ 就是一个\emph{全局最小点}。
+    \item 如果存在半径 $r > 0$，使所有满足 $|x - x^\star| \le r$ 的 $x \in \dom f$ 都有 $f(x^\star) \le f(x)$，那么 $x^\star$ 就是一个\emph{局部最小点}。对 $f\colon \R^n \to \R$，将 $|x - x^\star|$ 换成 $\|\vect{x} - \vect{x}^\star\|$。
   \end{itemize}
 \end{definition}
 
-Every global minimizer is local, but not the other way around. The
-function $f(x) = x^4 - 4x^2 + x$ in \Cref{fig:ch01-local-global}(b) has two
-valleys. The bottom of the left one, near $x = -1.47$, is the global
-minimizer, with $f \approx -5.44$. The bottom of the right one, near
-$x = 1.35$, is only a local minimizer, with $f \approx -2.62$. An algorithm
-that walks downhill from $x = 2$ settles in the right valley and has no way
-of knowing that a better one exists. For convex functions this cannot
-happen.
+全局最小点一定也是局部最小点，反过来却不一定。\Cref{fig:ch01-local-global}(b) 中的函数 $f(x) = x^4 - 4x^2 + x$ 有两个山谷。左边山谷靠近 $x = -1.47$，其谷底是全局最小点，$f \approx -5.44$。右边山谷靠近 $x = 1.35$，其谷底只是局部最小点，$f \approx -2.62$。从 $x = 2$ 出发一路往低处走，算法会停在右边谷底，不会知道还有更低的地方。凸函数不会出现这种情况。
 
 \begin{theorem}
   \label{thm:ch01-local-global}
-  If $f$ is convex, every local minimizer of $f$ is a global minimizer.
+  如果 $f$ 是凸函数，那么 $f$ 的任意局部最小点都是全局最小点。
 \end{theorem}
 
 \begin{proof}
-  Let $x^\star$ be a local minimizer with radius $r$, and suppose, to reach
-  a contradiction, that some $y$ has $f(y) < f(x^\star)$. Walk from
-  $x^\star$ toward $y$: for $\theta \in (0, 1]$, let
-  $z = \theta y + (1 - \theta) x^\star$. By convexity,
+  设 $x^\star$ 是局部最小点，对应的邻域半径为 $r$。为反证，假设存在某个 $y$，满足 $f(y) < f(x^\star)$。从 $x^\star$ 朝 $y$ 的方向走：对 $\theta \in (0, 1]$，令 $z = \theta y + (1 - \theta) x^\star$。由凸性，
   \[
     f(z) \le \theta f(y) + (1 - \theta) f(x^\star)
     < \theta f(x^\star) + (1 - \theta) f(x^\star) = f(x^\star).
   \]
-  So every point on the segment from $x^\star$ to $y$, other than
-  $x^\star$ itself, is strictly lower than $x^\star$. The distance from $z$
-  to $x^\star$ is $\theta |y - x^\star|$, so choosing $\theta$ small enough
-  puts $z$ within distance $r$ of $x^\star$. That contradicts $x^\star$
-  being a local minimizer. Hence no such $y$ exists.
+  因此，连接 $x^\star$ 和 $y$ 的线段上，除 $x^\star$ 本身以外，每一点的函数值都严格小于 $x^\star$。$z$ 到 $x^\star$ 的距离为 $\theta |y - x^\star|$，因此可以把 $\theta$ 选得足够小，使 $z$ 到 $x^\star$ 的距离小于 $r$。这与 $x^\star$ 是局部最小点矛盾。所以不存在这样的 $y$。
 \end{proof}
 
-The proof is the chord picture again. If a lower point $y$ existed, the
-chord from $x^\star$ to $y$ would slope downward, and since the graph lies
-on or below the chord, the graph would also go down immediately next to
-$x^\star$. A convex function has no isolated valleys: from any point that is
-not a global minimizer, some direction leads downhill.
+这个证明也可以用弦来理解。要是真有一个更低的点 $y$，从 $x^\star$ 连到 $y$ 的弦就会向下倾斜。函数图像在弦上或下方，因此在紧邻 $x^\star$ 的地方，图像就已经向下走了。凸函数没有孤立的山谷：只要当前位置不是全局最小点，总能找到一个往下走的方向。
 
-Two more facts follow quickly.
+由此还能很快推出两个结论。
 \begin{itemize}
-  \item \emph{The minimizers form a convex set.} If $x$ and $y$ are both
-    global minimizers with value $m$, then
-    $f\bigl(\theta x + (1 - \theta) y\bigr) \le \theta m + (1 - \theta) m
-    = m$, so every point between them is a minimizer too. A convex function
-    can have a flat bottom (\Cref{fig:ch01-local-global}(a)), but it cannot
-    have two separate ones.
-  \item \emph{Strict convexity gives uniqueness.} By
-    \Cref{prop:ch01-unique-min}, a strictly convex function has at most one
-    minimizer, so the flat bottom shrinks to a single point.
+  \item \emph{最小点构成凸集。}如果 $x$ 和 $y$ 都是全局最小点，函数值均为 $m$，那么 $f\bigl(\theta x + (1 - \theta) y\bigr) \le \theta m + (1 - \theta) m
+    = m$，因而两点之间的每个点也是最小点。凸函数的底部可以有一段是平的（\Cref{fig:ch01-local-global}(a)），却不能有两段分离的底部。
+  \item \emph{严格凸性保证最小点至多有一个。}由 \Cref{prop:ch01-unique-min} 可知，严格凸函数至多有一个最小点，所以平坦的底部收缩成一个点。
 \end{itemize}
 
 \begin{figure}[ht]
@@ -823,7 +575,7 @@ Two more facts follow quickly.
       },
     }
     \begin{axis}[lg, name=cvx, xmin=-2.7, xmax=2.7, ymin=-0.4, ymax=2.5,
-        xtick={-1,1}, ytick={1,2}, title={(a) convex: one flat bottom}]
+        xtick={-1,1}, ytick={1,2}, title={(a) 凸函数：一段平底}]
       \addplot[very thick, blue!60!black, domain=-2.5:2.5, samples=101]
         {max(0, abs(x) - 1)^2};
       \addplot[line width=3pt, green!50!black, opacity=0.6]
@@ -832,32 +584,25 @@ Two more facts follow quickly.
     \begin{axis}[lg, at={(cvx.east)}, anchor=west, xshift=1.2cm,
         xmin=-2.4, xmax=2.4, ymin=-8, ymax=7,
         xtick={-1,1}, ytick={-4,4},
-        title={(b) not convex: two valleys}]
+        title={(b) 非凸函数：两个谷底}]
       \addplot[very thick, blue!60!black, domain=-2.2:2.2, samples=100]
         {x^4 - 4*x^2 + x};
       \fill[green!50!black] (axis cs:-1.473,-5.444) circle (2.5pt);
       \fill[red!70!black] (axis cs:1.347,-2.619) circle (2.5pt);
       \node[anchor=north, font=\footnotesize, green!40!black]
-        at (axis cs:-1.473,-5.6) {global};
+        at (axis cs:-1.473,-5.6) {全局最小点};
       \node[anchor=north, font=\footnotesize, red!70!black]
-        at (axis cs:1.5,-2.8) {local};
+        at (axis cs:1.5,-2.8) {局部最小点};
       \fill[orange!85!black] (axis cs:2,2) circle (2pt);
       \draw[->, thick, orange!85!black] (axis cs:1.75,2.8)
         to[bend right=15] (axis cs:1.3,-1.3);
     \end{axis}
   \end{tikzpicture}
-  \caption{(a) The convex function $\max(0, |x| - 1)^2$ has a whole
-    interval of minimizers (green), $[-1, 1]$, all with the same value
-    $0$. (b) The non-convex function $x^4 - 4x^2 + x$ has a global
-    minimizer (green) and a worse local minimizer (red). Walking downhill
-    from $x = 2$ (arrow) ends in the local one.}
+  \caption{(a) 凸函数 $\max(0, |x| - 1)^2$ 的最小点构成整个区间 $[-1, 1]$（绿色），函数值都是 $0$。(b) 非凸函数 $x^4 - 4x^2 + x$ 有一个全局最小点（绿色），还有一个值更大的局部最小点（红色）。从 $x = 2$ 沿下降方向移动（箭头），最终停在红色点处。}
   \label{fig:ch01-local-global}
 \end{figure}
 
-The difference shows up as soon as we run an optimizer. The code below
-applies gradient descent, which repeatedly takes a small step against the
-slope (the derivative, \Cref{chap:ch02}), to a convex function and to the
-non-convex function above, from three starting points:
+运行优化器时，差别立刻就能看出来。梯度下降反复沿斜率（导数 \Cref{chap:ch02}）的反方向迈出一小步。下面的代码分别从三个起点，对一个凸函数和刚才的非凸函数应用梯度下降：
 
 \begin{lstlisting}
 def gradient_descent(slope, x, lr=0.01, steps=1000):
@@ -876,42 +621,21 @@ for x0 in [-2.0, 0.5, 2.0]:
 #  2.0  1.0   1.347   (stuck in the local minimum)
 \end{lstlisting}
 
-On the convex function, every start reaches the same answer. On the
-non-convex one, the answer depends on where we begin, and two of the three
-runs end in the worse valley.
+对凸函数，三个起点给出相同的答案。对非凸函数，最后的结果取决于起点，三次运行中有两次落到较浅的山谷。
 
 \begin{aibox}
-  This theorem is the reason classical models are reliable. Linear
-  regression, logistic regression, and SVMs have convex losses, so any
-  solver that reaches a local minimum has found the best possible model,
-  regardless of initialization. Deep network losses are not convex: two
-  training runs with different random seeds end at different parameters,
-  and nothing guarantees either is globally optimal. Remarkably, large
-  networks still tend to reach local minima that are almost as good as
-  the best, a phenomenon that is still an active topic of research.
+  这条定理解释了为什么经典模型的训练比较可靠。标准的线性回归、逻辑回归和支持向量机使用凸目标，所以无论从哪里初始化，只要求解器找到局部最小点，就找到了全局最优模型。深度网络的损失函数不是凸的，使用不同随机种子训练两次，可能得到不同的参数，得到的任一组参数也不保证是全局最优。值得注意的是，大型网络往往仍能到达表现接近最优的局部最小点。为什么会这样，至今仍是研究课题。
 \end{aibox}
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch01-summary}
 
 \begin{itemize}
-  \item A function is \emph{convex} if $f$ of a weighted average of inputs
-    is at most the same weighted average of outputs,
-    $f\bigl(\theta x + (1 - \theta) y\bigr) \le \theta f(x) + (1 - \theta) f(y)$.
-    Geometrically, every chord lies on or above the graph.
-  \item Affine functions, $x^2$, $|x|$, and $e^x$ are convex; $x^3$ is not.
-    One failed instance of the inequality is enough to show a function is
-    not convex.
-  \item \emph{Strict} convexity rules out straight pieces and gives at most
-    one minimizer. \emph{Strong} convexity guarantees a gap between chord
-    and graph that grows with distance; adding an $L_2$ penalty creates it.
-  \item A function is \emph{concave} if $-f$ is convex. Maximizing a
-    concave function is the same as minimizing a convex one.
-  \item For a convex function, every local minimizer is global. This is why
-    convex models train reliably from any starting point, while deep
-    networks, whose losses are not convex, do not come with that
-    guarantee.
+  \item 先对输入求加权平均再算 $f$，所得结果不超过先求各输入的函数值再按同样的权重求平均，即 $f\bigl(\theta x + (1 - \theta) y\bigr) \le \theta f(x) + (1 - \theta) f(y)$，那么这个函数就是\emph{凸的}。在图像上，任意一条弦都在曲线上或上方。
+  \item 仿射函数、$x^2$、$|x|$ 和 $e^x$ 都是凸函数；$x^3$ 不是。只需找到一组使不等式不成立的输入，就能证明函数非凸。
+  \item \emph{严格}凸性排除了图像中的直线段，保证至多有一个最小点。\emph{强}凸性给弦与图像的间隙提供了一个随端点距离增大的下界，加入 $L_2$ 惩罚项可以得到这种性质。
+  \item 若 $-f$ 为凸函数，那么原函数就是\emph{凹函数}。最大化一个凹函数，等价于最小化其相反数。
+  \item 凸函数的每个局部最小点都是全局最小点。这就是凸模型可以从不同起点可靠训练的原因。深度网络的损失函数不是凸的，因此没有这种保证。
 \end{itemize}
 
-Boyd and Vandenberghe~\cite{boyd2004convex} is the standard reference for
-going further with convex functions and convex optimization.
+若想深入学习凸函数与凸优化，Boyd 和 Vandenberghe 的著作~\cite{boyd2004convex}是经典参考书。

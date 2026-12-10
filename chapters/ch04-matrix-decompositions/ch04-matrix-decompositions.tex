@@ -1,32 +1,23 @@
-\chapter{Matrix Decompositions: Eigenvalues, SVD, and PCA}
+\chapter{矩阵分解：特征值、奇异值分解与主成分分析}
 \label{chap:ch04}
 
 % Chapter goal: break a matrix into simple pieces (directions and
 % stretch factors) and use them to understand what the matrix does,
 % from gradient descent to PCA.
 
-A general matrix mixes its inputs in a way that is hard to read off from
-its entries. The matrix of \Cref{ex:ch03-matvec} stretched, turned, and
-skewed the unit square all at once (\Cref{fig:ch03-transforms}). This
-chapter finds the special directions in which a matrix acts simply, and
-uses them to take the matrix apart. The pieces explain why gradient
-descent slows down in narrow valleys, how far a deep network's signals
-can grow, and how to compress a dataset to its most important directions.
+一般矩阵会以复杂的方式混合输入分量，光看矩阵的元素，往往看不出它做了什么。\Cref{ex:ch03-matvec} 中的矩阵就同时拉伸、旋转并偏斜了单位正方形（\Cref{fig:ch03-transforms}）。本章要找到一些特殊方向，矩阵沿这些方向的作用很简单；有了它们，就可以把矩阵拆开来看。这些分解可以解释梯度下降为什么会在狭窄的山谷里变慢、深度网络中的信号可能放大多少，以及怎样把数据压缩到最重要的几个方向上。
 
-\section{Eigenvalues and Eigenvectors}
+\section{特征值与特征向量}
 \label{sec:ch04-eigen}
 
-\subsection{Directions a Matrix Does Not Turn}
+\subsection{矩阵不会转出原直线的方向}
 \label{sec:ch04-eigen-def}
 
-Apply the symmetric matrix
+将对称矩阵
 \[
   A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}
 \]
-to a few vectors. The basis vector $\vect{e}_1 = (1, 0)$ goes to
-$(2, 1)$, which points in a different direction. So does
-$\vect{e}_2 = (0, 1)$, which goes to $(1, 2)$. But two directions are
-special:
+作用于几个向量。基向量 $\vect{e}_1 = (1, 0)$ 被映成 $(2, 1)$，方向变了。$\vect{e}_2 = (0, 1)$ 也一样，它被映成 $(1, 2)$。不过，有两个特殊的方向：
 \[
   A \begin{bmatrix} 1 \\ 1 \end{bmatrix}
   = \begin{bmatrix} 3 \\ 3 \end{bmatrix}
@@ -36,45 +27,28 @@ special:
   = \begin{bmatrix} -1 \\ 1 \end{bmatrix}
   = 1 \begin{bmatrix} -1 \\ 1 \end{bmatrix}.
 \]
-Along the diagonal $(1, 1)$, the matrix only stretches, by a factor of
-$3$. Along the other diagonal $(-1, 1)$, it does nothing at all. In these
-two directions, multiplying by a matrix reduces to multiplying by a
-number.
+沿对角方向 $(1, 1)$，矩阵只把长度放大 $3$ 倍；沿另一条对角线 $(-1, 1)$，它什么也不改变。在这两个方向上，乘一个矩阵等价于乘一个数。
 
-\begin{definition}[Eigenvalue and eigenvector]
+\begin{definition}[特征值与特征向量]
   \label{def:eigen}
-  Let $A$ be an $n \times n$ matrix. A nonzero vector $\vect{v}$ is an
-  \emph{eigenvector} of $A$ with \emph{eigenvalue} $\lambda$ if
+  设 $A$ 为 $n \times n$ 矩阵。若下式成立，则非零向量 $\vect{v}$ 是 $A$ 的一个\emph{特征向量}，对应的\emph{特征值}为 $\lambda$：
   \[
     A\vect{v} = \lambda \vect{v} .
   \]
 \end{definition}
 
-The prefix \emph{eigen} is German for ``own'': an eigenvector is a
-direction that belongs to the matrix. A few remarks on the definition:
+英文前缀\emph{eigen}源于德语，意思是“自身的”。可以把特征向量理解为矩阵自身的一条特殊方向。这个定义有几点需要注意：
 \begin{itemize}
-  \item Only square matrices have eigenvectors, since $A\vect{v}$ must
-    live in the same space as $\vect{v}$ for the two to be compared.
-  \item The vector $\vect{0}$ is excluded, because $A\vect{0} =
-    \lambda\vect{0}$ holds for every $\lambda$ and says nothing. The
-    eigenvalue, however, may be $0$.
-  \item Eigenvectors are really directions. If $\vect{v}$ is an
-    eigenvector, so is $c\vect{v}$ for any $c \ne 0$, with the same
-    eigenvalue, since $A(c\vect{v}) = cA\vect{v} = \lambda (c\vect{v})$.
-    We usually report the unit eigenvector, here
-    $\tfrac{1}{\sqrt2}(1, 1)$ and $\tfrac{1}{\sqrt2}(-1, 1)$, and its sign
-    is arbitrary.
+  \item 只有方阵才谈得上特征向量，因为 $A\vect{v}$ 必须与 $\vect{v}$ 属于同一个空间，才能比较二者。
+  \item 不允许取向量 $\vect{0}$，因为这时对任意 $\lambda$ 都有 $A\vect{0} =
+    \lambda\vect{0}$，不能说明任何问题。但特征值可以等于 $0$。
+  \item 特征向量的关键在于它所在的方向。若 $\vect{v}$ 是特征向量，那么对任意 $c \ne 0$，$c\vect{v}$ 也是对应同一个特征值的特征向量，因为 $A(c\vect{v}) = cA\vect{v} = \lambda (c\vect{v})$。通常将特征向量归一化，例如这里的 $\tfrac{1}{\sqrt2}(1, 1)$ 和 $\tfrac{1}{\sqrt2}(-1, 1)$；取相反的符号仍然成立。
 \end{itemize}
 
-\subsection{Geometric Interpretation}
+\subsection{几何解释}
 \label{sec:ch04-eigen-geometry}
 
-\Cref{fig:ch04-eigen} shows what $A$ does to the unit circle. Every
-vector on the circle is sent somewhere on an ellipse. Most vectors are
-both stretched and turned, as $\vect{e}_1$ is. The eigenvectors are the
-two directions that are not turned, and they are the axes of the ellipse:
-the long axis, of half-length $3$, lies along $(1, 1)$, and the short
-axis, of half-length $1$, along $(-1, 1)$.
+\Cref{fig:ch04-eigen}画出了 $A$ 对单位圆的作用。圆上的每个向量都映到一个椭圆上。大多数向量既被拉伸又改变了方向，例如 $\vect{e}_1$。这两个没有偏离原来方向的特征向量沿椭圆的两条主轴：半长轴长 $3$，沿 $(1, 1)$；半短轴长 $1$，沿 $(-1, 1)$。
 
 \begin{figure}[ht]
   \centering
@@ -105,155 +79,92 @@ axis, of half-length $1$, along $(-1, 1)$.
       node[left=4pt, font=\small, fill=white, inner sep=1pt]
       {$A\vect{v}_2 = \vect{v}_2$};
   \end{tikzpicture}
-  \caption{The matrix $A = \bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2
-    \end{smallmatrix}\bigr]$ maps the unit circle (dashed) onto an ellipse
-    (blue). A typical vector such as $\vect{e}_1$ is turned as well as
-    stretched. The eigenvectors $\vect{v}_1 = \tfrac{1}{\sqrt2}(1, 1)$ and
-    $\vect{v}_2 = \tfrac{1}{\sqrt2}(-1, 1)$ (green) keep their direction and
-    are scaled by their eigenvalues $3$ and $1$; they point along the axes
-    of the ellipse.}
+  \caption{矩阵 $A = \bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2
+    \end{smallmatrix}\bigr]$ 将单位圆（虚线）映为椭圆（蓝色）。像 $\vect{e}_1$ 这样的一般向量既被拉伸又被旋转。绿色的两个特征向量 $\vect{v}_1 = \tfrac{1}{\sqrt2}(1, 1)$ 与 $\vect{v}_2 = \tfrac{1}{\sqrt2}(-1, 1)$ 保持方向，分别按特征值 $3$ 与 $1$ 缩放，指向椭圆的两条主轴。}
   \label{fig:ch04-eigen}
 \end{figure}
 
-The eigenvalue says what happens along its eigenvector:
+特征值说明对应特征向量所在方向上发生了什么：
 \begin{itemize}
-  \item $\lambda > 1$: vectors in that direction are stretched;
-  \item $0 < \lambda < 1$: they shrink;
-  \item $\lambda < 0$: they flip to point the opposite way, and are
-    stretched or shrunk by $|\lambda|$;
-  \item $\lambda = 0$: they are crushed to $\vect{0}$. A matrix with a zero
-    eigenvalue loses information, because $A\vect{v} = \vect{0} =
-    A\vect{0}$ means two different inputs give the same output.
+  \item $\lambda > 1$：沿该方向的向量被拉长；
+  \item $0 < \lambda < 1$：沿该方向的向量被缩短；
+  \item $\lambda < 0$：向量翻到相反方向，长度变为原来的 $|\lambda|$ 倍；
+  \item $\lambda = 0$：沿该方向的向量全部变成 $\vect{0}$。矩阵若有零特征值就会丢失信息，因为 $A\vect{v} = \vect{0} =
+    A\vect{0}$ 意味着两个不同的输入产生相同的输出。
 \end{itemize}
 
-\paragraph{Eigenvectors of familiar transformations.}
-The transformations of \Cref{sec:ch03-plane-examples} show the range of
-possibilities, summarized in \Cref{tab:ch04-eigen-examples}. For the
-scaling $\operatorname{diag}(2, 0.5)$, the axes themselves are the
-eigenvectors, with eigenvalues $2$ and $0.5$: a diagonal matrix lists its
-eigenvalues on its diagonal. The reflection $\operatorname{diag}(-1, 1)$
-flips $\vect{e}_1$ ($\lambda = -1$) and leaves $\vect{e}_2$ alone
-($\lambda = 1$). The projection onto the horizontal axis keeps
-$\vect{e}_1$ ($\lambda = 1$) and crushes $\vect{e}_2$ ($\lambda = 0$),
-which is exactly the information it loses.
+\paragraph{常见变换的特征向量}
+\Cref{sec:ch03-plane-examples} 中的变换展示了各种可能性，见 \Cref{tab:ch04-eigen-examples}。对缩放 $\operatorname{diag}(2, 0.5)$，两条坐标轴就是特征向量所在的方向，特征值分别为 $2$ 与 $0.5$；对角矩阵的特征值就写在其对角线上。反射 $\operatorname{diag}(-1, 1)$ 翻转 $\vect{e}_1$（$\lambda = -1$），而保持 $\vect{e}_2$ 不变（$\lambda = 1$）。投影到横轴后，$\vect{e}_1$ 保持不变（$\lambda = 1$），$\vect{e}_2$ 被压成零（$\lambda = 0$）；丢失的正是后一方向的信息。
 
-Two of the examples break the pattern. The shear
-$\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr]$ tips every
-vector except those along $\vect{e}_1$, so it has only one eigenvector
-direction, with $\lambda = 1$; there are not enough eigenvectors to
-describe the whole plane. A rotation by any angle other than $0^\circ$ or
-$180^\circ$ turns \emph{every} vector, so it has no eigenvectors at all.
-Neither problem can occur for symmetric matrices, as
-\Cref{sec:ch04-symmetric} explains.
+另外两个例子不符合这个模式。剪切 $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr]$ 会使不沿 $\vect{e}_1$ 的向量都偏离其原来所在的直线，所以只有一个特征向量方向，对应 $\lambda = 1$；只有这一个方向，不足以描述整个平面。若旋转角度不是 $0^\circ$ 或 $180^\circ$（按一整圈取模），则\emph{所有}非零实向量都会偏离原来的直线，因此不存在实特征向量。\Cref{sec:ch04-symmetric} 会说明，对称矩阵不可能出现这两种情况。
 
 \begin{table}[ht]
   \centering
-  \caption{Eigenvalues and eigenvectors of some $2 \times 2$ matrices.}
+  \caption{一些 $2 \times 2$ 矩阵的特征值与特征向量}
   \label{tab:ch04-eigen-examples}
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Transformation & Matrix & Eigenvalues & Eigenvectors \\
+    变换 & 矩阵 & 特征值 & 特征向量 \\
     \midrule
-    Scaling & $\operatorname{diag}(2, 0.5)$ & $2$, $0.5$
+    缩放 & $\operatorname{diag}(2, 0.5)$ & $2$, $0.5$
       & $\vect{e}_1$, $\vect{e}_2$ \\
-    Reflection & $\operatorname{diag}(-1, 1)$ & $-1$, $1$
+    反射 & $\operatorname{diag}(-1, 1)$ & $-1$, $1$
       & $\vect{e}_1$, $\vect{e}_2$ \\
-    Projection & $\operatorname{diag}(1, 0)$ & $1$, $0$
+    投影 & $\operatorname{diag}(1, 0)$ & $1$, $0$
       & $\vect{e}_1$, $\vect{e}_2$ \\
-    Shear & $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1
-      \end{smallmatrix}\bigr]$ & $1$ (twice) & $\vect{e}_1$ only \\
-    Rotation by $90^\circ$ & $\bigl[\begin{smallmatrix} 0 & -1 \\ 1 & 0
-      \end{smallmatrix}\bigr]$ & none & none \\
-    Symmetric example & $\bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2
+    剪切 & $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1
+      \end{smallmatrix}\bigr]$ & $1$（重数为 2） & 仅 $\vect{e}_1$ \\
+    旋转 $90^\circ$ & $\bigl[\begin{smallmatrix} 0 & -1 \\ 1 & 0
+      \end{smallmatrix}\bigr]$ & 无 & 无 \\
+    对称矩阵示例 & $\bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2
       \end{smallmatrix}\bigr]$ & $3$, $1$ & $(1, 1)$, $(-1, 1)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{Repeated multiplication.}
-Eigenvectors make repeated multiplication easy. If $A\vect{v} =
-\lambda\vect{v}$, then $A^2\vect{v} = A(\lambda\vect{v}) =
-\lambda^2\vect{v}$, and in general
+\paragraph{反复相乘}
+有了特征向量，就容易计算矩阵的反复作用。如果 $A\vect{v} =
+\lambda\vect{v}$，那么 $A^2\vect{v} = A(\lambda\vect{v}) =
+\lambda^2\vect{v}$。一般地，
 \[
   A^k \vect{v} = \lambda^k \vect{v} .
 \]
-For any other vector, write it as a combination of eigenvectors and apply
-this to each piece. With the matrix $A$ above, $\vect{e}_1 = \tfrac12 (1,
-1) + \tfrac12 (1, -1)$, so
+对于其他向量，可先将它写成特征向量的线性组合，再逐个分量使用上式。在上面的矩阵 $A$ 中，$\vect{e}_1 = \tfrac12 (1,
+1) + \tfrac12 (1, -1)$，所以
 \[
   A^k \vect{e}_1
   = \tfrac12\, 3^k \begin{bmatrix} 1 \\ 1 \end{bmatrix}
   + \tfrac12\, 1^k \begin{bmatrix} 1 \\ -1 \end{bmatrix}
   = \frac12 \begin{bmatrix} 3^k + 1 \\ 3^k - 1 \end{bmatrix}.
 \]
-The iterates $(1, 0), (2, 1), (5, 4), (14, 13), (41, 40), \dots$ swing
-toward the direction $(1, 1)$, because the component along the
-eigenvector with the largest $|\lambda|$ grows fastest and soon dominates.
-This is the idea behind \emph{power iteration}: multiply any starting
-vector by $A$ over and over, normalizing as you go, and it lines up with
-the \emph{dominant} eigenvector. More generally, the size of $A^k\vect{x}$
-over many steps is governed by the eigenvalues: components with
-$|\lambda| > 1$ explode, and components with $|\lambda| < 1$ die out.
+随着反复相乘，迭代向量 $(1, 0), (2, 1), (5, 4), (14, 13), (41, 40), \dots$ 逐渐朝向 $(1, 1)$，因为对应最大 $|\lambda|$ 的特征向量分量增长最快，很快占主导。这是\emph{幂迭代法}的思路：用 $A$ 反复乘起始向量，每次都归一化。如果起始向量在主特征方向上有非零分量，且最大模特征值具有所需的分离条件，结果就会趋向\emph{主}特征向量所在的直线。更一般地，反复相乘得到的 $A^k\vect{x}$ 有多大，由特征值决定。满足 $|\lambda| > 1$ 的分量不断放大，满足 $|\lambda| < 1$ 的分量则逐渐衰减。
 
 \begin{aibox}
-  A recurrent neural network applies the same weight matrix $W$ at every
-  time step, so signals and gradients passed back through $k$ steps are
-  multiplied by something like $W^k$. If the largest $|\lambda|$ is above
-  $1$, they explode; if it is below $1$, they vanish, and the network
-  cannot learn long-range dependencies. This \emph{exploding and vanishing
-  gradient problem} motivated LSTMs~\cite{hochreiter1997lstm}, careful
-  initialization schemes, and gradient clipping. Google's original
-  PageRank algorithm~\cite{brin1998pagerank} ranked web pages
-  by the dominant eigenvector of the web's link matrix, computed with
-  power iteration.
+  循环神经网络在每个时间步都应用同一个权重矩阵 $W$，所以跨越 $k$ 步向后传播的信号与梯度，相当于乘上形如 $W^k$ 的矩阵。在这个简化模型里，若最大的 $|\lambda|$ 大于 $1$，信号与梯度可能迅速增大；若小于 $1$，则会逐渐衰减，网络也难以学习长程依赖。这类\emph{梯度爆炸与梯度消失问题}推动了 LSTM ~\cite{hochreiter1997lstm}、谨慎的参数初始化方案与梯度裁剪等方法的发展。谷歌早期的 PageRank 算法~\cite{brin1998pagerank}则用幂迭代法求网页链接矩阵的主特征向量，据此给网页排序。
 \end{aibox}
 
-\paragraph{Eigenvalues and gradient descent.}
-In \Cref{sec:ch02-gd-multi}, gradient descent on $x_1^2 + 3x_2^2$ needed
-a step size below $1/3$, because each coordinate was multiplied by its
-own factor, $1 - 2\eta$ or $1 - 6\eta$, at every step. Eigenvalues explain
-what happens when the valley is not lined up with the axes. Take
-$f(\vect{x}) = \vect{x}^\top A \vect{x} = 2x_1^2 + 2x_1 x_2 + 2x_2^2$, whose
-gradient is $\nabla f(\vect{x}) = 2A\vect{x}$. One step of gradient
-descent is
+\paragraph{特征值与梯度下降}
+在 \Cref{sec:ch02-gd-multi} 中，对 $x_1^2 + 3x_2^2$ 做梯度下降，步长必须小于 $1/3$，因为每一步都要给各坐标分别乘上自己的因子 $1 - 2\eta$ 或 $1 - 6\eta$。山谷与坐标轴不对齐时，特征值可以解释同样的现象。以 $f(\vect{x}) = \vect{x}^\top A \vect{x} = 2x_1^2 + 2x_1 x_2 + 2x_2^2$ 为例，其梯度为 $\nabla f(\vect{x}) = 2A\vect{x}$。梯度下降的一步是
 \[
   \vect{x} \leftarrow \vect{x} - 2\eta A\vect{x} = (I - 2\eta A)\,\vect{x} ,
 \]
-a multiplication by the matrix $I - 2\eta A$. Its eigenvectors are those
-of $A$, with eigenvalues $1 - 2\eta\lambda$, that is, $1 - 6\eta$ along
-$(1, 1)$ and $1 - 2\eta$ along $(-1, 1)$. This is the same pair of factors
-as before, now acting along the eigenvectors instead of the coordinate
-axes. The level curves of $f$ are ellipses whose axes are the
-eigenvectors, the steep direction has the large eigenvalue, and the step
-size must again satisfy $\eta < 1/3$. In general, the largest eigenvalue
-of the matrix of second derivatives sets the largest stable learning
-rate, and the ratio of the largest to the smallest eigenvalue measures
-how slowly gradient descent crawls along the flat directions.
+也就是乘以矩阵 $I - 2\eta A$。它的特征向量与 $A$ 相同，特征值为 $1 - 2\eta\lambda$：沿 $(1, 1)$ 为 $1 - 6\eta$，沿 $(-1, 1)$ 为 $1 - 2\eta$。仍然是前面那一对缩放因子，只不过现在它们作用在特征向量方向上，而不是坐标轴上。$f$ 的等值线是以特征向量为轴的椭圆：较大的特征值对应较陡的方向，步长同样必须满足 $\eta < 1/3$。对于这样的正定二次型，由二阶导数组成的矩阵的最大特征值限定了稳定学习率的上限；最大与最小特征值之比，则反映梯度下降沿最平方向推进时会有多慢。
 
-\subsection{Finding Eigenvalues}
+\subsection{怎样求特征值}
 \label{sec:ch04-eigen-compute}
 
-Rewrite $A\vect{v} = \lambda\vect{v}$ as
+将 $A\vect{v} = \lambda\vect{v}$ 改写为
 \[
   (A - \lambda I)\,\vect{v} = \vect{0} .
 \]
-We are looking for a nonzero $\vect{v}$ that the matrix $A - \lambda I$
-sends to $\vect{0}$. As we saw with the projection, this happens exactly
-when $A - \lambda I$ flattens the space onto something lower-dimensional
-and loses information, which by \Cref{prop:ch03-invertible} is exactly
-when its determinant is zero. Recall from \Cref{sec:ch03-det} that the
-determinant is the factor by which a matrix scales areas, and for a
-$2 \times 2$ matrix it is $ad - bc$. For example, $\det A = 4 - 1 = 3$,
-and the ellipse in \Cref{fig:ch04-eigen} has area $3\pi$, three times
-that of the unit circle. The eigenvalues are therefore the solutions of
-the \emph{characteristic equation}
+我们要找一个非零的 $\vect{v}$，使矩阵 $A - \lambda I$ 把它映成 $\vect{0}$。就像先前的投影，这等价于 $A - \lambda I$ 把整个空间压到一个较低维的空间，丢失一部分信息。由 \Cref{prop:ch03-invertible} 可知，这也等价于它的行列式为零。回顾 \Cref{sec:ch03-det}，行列式的绝对值给出了面积缩放倍数，对 $2 \times 2$ 矩阵，行列式是 $ad - bc$。例如，$\det A = 4 - 1 = 3$，而 \Cref{fig:ch04-eigen} 中椭圆的面积为 $3\pi$，恰好是单位圆的三倍。因此，特征值就是\emph{特征方程}的解：
 \[
   \det(A - \lambda I) = 0 .
 \]
 
 \begin{example}
   \label{ex:ch04-eigen-2x2}
-  For $A = \bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\bigr]$,
+  对 $A = \bigl[\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\bigr]$，有
   \[
     \det(A - \lambda I)
     = \det \begin{bmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{bmatrix}
@@ -261,56 +172,35 @@ the \emph{characteristic equation}
     = \lambda^2 - 4\lambda + 3
     = (\lambda - 3)(\lambda - 1),
   \]
-  so the eigenvalues are $\lambda = 3$ and $\lambda = 1$. To find the
-  eigenvector for $\lambda = 3$, solve $(A - 3I)\vect{v} = \vect{0}$:
+  所以特征值是 $\lambda = 3$ 和 $\lambda = 1$。为了求对应 $\lambda = 3$ 的特征向量，解方程 $(A - 3I)\vect{v} = \vect{0}$：
   \[
     \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix}
     \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \vect{0}
     \quad\Longrightarrow\quad v_1 = v_2 ,
   \]
-  which gives the direction $(1, 1)$. The same steps for $\lambda = 1$
-  give $v_1 = -v_2$, the direction $(-1, 1)$.
+  由此得到方向 $(1, 1)$。对 $\lambda = 1$ 用同样的步骤，得到 $v_1 = -v_2$，对应方向 $(-1, 1)$。
 \end{example}
 
-For any $2 \times 2$ matrix, the characteristic equation is
-$\lambda^2 - (a + d)\lambda + (ad - bc) = 0$. The coefficient $a + d$ is
-the \emph{trace}, the sum of the diagonal entries, so
+任意 $2 \times 2$ 矩阵的特征方程为 $\lambda^2 - (a + d)\lambda + (ad - bc) = 0$。系数 $a + d$ 是矩阵的\emph{迹}，也就是对角线元素之和，因此
 \[
   \lambda_1 + \lambda_2 = \operatorname{tr} A, \qquad
   \lambda_1 \lambda_2 = \det A .
 \]
-Both facts hold for $n \times n$ matrices too: the eigenvalues add up to
-the trace and multiply to the determinant. They make quick checks: for
-our $A$, $3 + 1 = 4 = 2 + 2$ and $3 \cdot 1 = 3 = \det A$.
+两条结论对 $n \times n$ 矩阵同样成立：特征值的和等于迹，特征值的积等于行列式。它们可以用来核算结果。例如，对前面用过的 $A$，有 $3 + 1 = 4 = 2 + 2$ 和 $3 \cdot 1 = 3 = \det A$。
 
-For an $n \times n$ matrix, $\det(A - \lambda I)$ is a polynomial of
-degree $n$, so there are at most $n$ eigenvalues. Solving that
-polynomial is fine by hand for $n = 2$ and
-hopeless for the matrices of machine learning. Numerical libraries use
-iterative algorithms instead, such as the QR algorithm, which never form
-the polynomial at all. In practice, you compute eigenvalues with a library
-call, as in \Cref{sec:ch04-eigen-code}.
+对 $n \times n$ 矩阵，$\det(A - \lambda I)$ 是一个 $n$ 次多项式，所以至多有 $n$ 个不同的特征值。当 $n = 2$ 时，可以手解这个多项式；机器学习中的大矩阵，就不适合这样做。数值库改用 QR 算法等迭代方法，从头到尾都不用显式构造这个多项式。实践中通常直接调用库函数，如 \Cref{sec:ch04-eigen-code} 所示。
 
-\subsection{Symmetric Matrices}
+\subsection{对称矩阵}
 \label{sec:ch04-symmetric}
 
-The shear and the rotation show that a general matrix may have too few
-eigenvectors, or none at all. The matrices we meet most often in
-machine learning avoid both problems because they are \emph{symmetric}:
-$A^\top = A$. Covariance matrices of data, Gram matrices $EE^\top$ from
-\Cref{sec:ch03-matmul-ai}, and matrices of second derivatives are all
-symmetric.
+剪切与旋转的例子说明，一般矩阵可能没有足够多的线性无关特征向量，甚至没有实特征向量。机器学习中常见的许多矩阵不会遇到这两个问题，因为它们是\emph{对称的}：$A^\top = A$。数据的协方差矩阵、\Cref{sec:ch03-matmul-ai} 中的 Gram 矩阵 $EE^\top$，以及由二阶导数组成的矩阵，都属于对称矩阵。
 
-\begin{theorem}[Spectral theorem]
+\begin{theorem}[谱定理]
   \label{thm:spectral}
-  A symmetric $n \times n$ matrix has $n$ eigenvalues, counted with
-  repetition, and a set of $n$ unit eigenvectors that are mutually
-  orthogonal.
+  一个对称的 $n \times n$ 矩阵有 $n$ 个特征值（按重数计），并可选出一组 $n$ 个两两正交的单位特征向量。
 \end{theorem}
 
-We will not prove the whole theorem, but the orthogonality is easy to see.
-Suppose $A\vect{v} = \lambda\vect{v}$ and $A\vect{w} = \mu\vect{w}$ with
-$\lambda \ne \mu$. Using $A^\top = A$,
+这里不证明整个定理，不过正交性很好验证。设 $A\vect{v} = \lambda\vect{v}$，$A\vect{w} = \mu\vect{w}$，且 $\lambda \ne \mu$。利用 $A^\top = A$，
 \[
   \lambda\, \vect{v}^\top \vect{w}
   = (A\vect{v})^\top \vect{w}
@@ -318,24 +208,14 @@ $\lambda \ne \mu$. Using $A^\top = A$,
   = \vect{v}^\top A \vect{w}
   = \mu\, \vect{v}^\top \vect{w} ,
 \]
-so $(\lambda - \mu)\, \vect{v}^\top \vect{w} = 0$, which forces
-$\vect{v}^\top \vect{w} = 0$. Eigenvectors of a symmetric matrix with
-different eigenvalues are perpendicular, as $(1, 1)$ and $(-1, 1)$ are in
-\Cref{fig:ch04-eigen}.
+于是 $(\lambda - \mu)\, \vect{v}^\top \vect{w} = 0$，由此只能得到 $\vect{v}^\top \vect{w} = 0$。因此，对称矩阵的不同特征值对应的特征向量彼此垂直，就像 \Cref{fig:ch04-eigen} 中的 $(1, 1)$ 与 $(-1, 1)$。
 
-Geometrically, the theorem says that every symmetric matrix acts like the
-example in this section: there are $n$ perpendicular directions, and the
-matrix stretches or flips the space along each of them by its eigenvalue.
-The unit sphere becomes an ellipsoid whose axes are the eigenvectors. The
-next section turns this picture into a factorization of the matrix
-itself.
+从几何上看，定理说明，每个对称矩阵都像本节中的例子一样运作：存在 $n$ 个两两垂直的方向，矩阵沿每个方向按相应特征值缩放，负特征值还会导致翻转。单位球面会被映成一个以这些特征向量为轴的椭球面；如果有零特征值，结果可能退化。下一节将这个图像写成矩阵本身的分解。
 
-\subsection{In Code: Computing Eigenvalues}
+\subsection{代码示例：求特征值}
 \label{sec:ch04-eigen-code}
 
-NumPy computes eigenvalues and eigenvectors with \texttt{np.linalg.eig}.
-It returns the eigenvalues as a vector and the unit eigenvectors as the
-\emph{columns} of a matrix:
+NumPy 用 \texttt{np.linalg.eig} 求特征值和特征向量。它返回一个装有特征值的向量，以及一个矩阵；矩阵的每一\emph{列}都是一个单位特征向量：
 
 \begin{lstlisting}
 import numpy as np
@@ -356,22 +236,13 @@ np.allclose(A @ eigvecs, eigvecs * eigvals)   # True: all pairs at once
 eigvals.sum(), eigvals.prod()   # 4.0, 3.0: trace and determinant
 \end{lstlisting}
 
-The last check uses broadcasting: \texttt{eigvecs * eigvals} multiplies
-column $j$ by \texttt{eigvals[j]}, so it compares $A\vect{v}_j$ with
-$\lambda_j\vect{v}_j$ for every $j$ in one line.
+最后一项检查用到了广播：\texttt{eigvecs * eigvals} 将第 $j$ 列乘以 \texttt{eigvals[j]}，因此一行代码便能对每个 $j$ 比较 $A\vect{v}_j$ 和 $\lambda_j\vect{v}_j$。
 
 \begin{note}
-  In NumPy 2.5 and later, \texttt{eig} prints its results with a trailing
-  \texttt{+0.j}, as in \texttt{3.+0.j} instead of \texttt{3.}. The extra
-  part is always zero for the matrices in this book and can be dropped
-  with \texttt{.real}. For a symmetric matrix, use
-  \texttt{np.linalg.eigh} instead, described next.
+  在 NumPy 2.5 及以后的版本中，\texttt{eig} 会在结果后显示 \texttt{+0.j}，例如显示为 \texttt{3.+0.j}，而不是 \texttt{3.}。对于这里使用且具有实特征值的矩阵，虚部为零，可用 \texttt{.real} 取实部。对称矩阵建议改用下文介绍的 \texttt{np.linalg.eigh}。
 \end{note}
 
-For symmetric matrices, \texttt{np.linalg.eigh} is faster and more
-accurate, returns plain floating-point numbers, and sorts the eigenvalues in
-increasing order. Its eigenvectors are orthonormal, so
-$V^\top V = I$:
+对称矩阵用 \texttt{np.linalg.eigh} 计算更快、更准确，返回普通的浮点数，并把特征值按升序排列。它返回的特征向量是标准正交的，因此 $V^\top V = I$：
 
 \begin{lstlisting}
 eigvals, V = np.linalg.eigh(A)
@@ -381,13 +252,9 @@ V                          # [[-0.7071, 0.7071],
 np.allclose(V.T @ V, np.eye(2))   # True: orthonormal columns
 \end{lstlisting}
 
-The signs differ from those returned by \texttt{eig}: $-\vect{v}$ is as
-good an eigenvector as $\vect{v}$, and libraries make no promise about
-which one you get. Code that compares eigenvectors across runs or
-libraries should allow for a sign flip.
+结果的符号可能和 \texttt{eig} 返回的不同：$-\vect{v}$ 和 $\vect{v}$ 都是有效的特征向量，库并不保证返回哪一个。比较不同次运行或不同库返回的特征向量时，需要允许符号翻转。
 
-The shear of \Cref{tab:ch04-eigen-examples}, which has too few
-eigenvectors, shows up as an eigenvector that repeats:
+\Cref{tab:ch04-eigen-examples} 中的剪切没有足够多的线性无关特征向量，计算结果中会出现相同的特征向量方向：
 
 \begin{lstlisting}
 shear = np.array([[1.0, 1.0],
@@ -398,10 +265,8 @@ eigvecs                    # [[1., -1.],
                            #  [0.,  0.]]: both columns along e1
 \end{lstlisting}
 
-Power iteration takes only a few lines. Each step multiplies by $A$ and
-renormalizes; at the end, $\vect{x}^\top A \vect{x}$ estimates the
-eigenvalue, since $\vect{v}^\top A \vect{v} = \lambda\, \vect{v}^\top
-\vect{v} = \lambda$ for a unit eigenvector:
+幂迭代法几行代码就能实现。每一步都乘以 $A$ 并重新归一化。迭代结束后，可以用 $\vect{x}^\top A \vect{x}$ 估计特征值，因为单位特征向量满足 $\vect{v}^\top A \vect{v} = \lambda\, \vect{v}^\top
+\vect{v} = \lambda$：
 
 \begin{lstlisting}
 def power_iteration(A, x0, num_iters=50):
@@ -415,9 +280,7 @@ power_iteration(A, np.array([1.0, 0.0]))
 # (3.0, [0.7071, 0.7071])
 \end{lstlisting}
 
-Finally, the eigenvalues of $I - 2\eta A$ predict whether gradient
-descent on $f(\vect{x}) = \vect{x}^\top A \vect{x}$ converges, before we
-run it:
+最后，不用先实际运行梯度下降，只看 $I - 2\eta A$ 的特征值，就可以判断对 $f(\vect{x}) = \vect{x}^\top A \vect{x}$ 的梯度下降会不会收敛：
 
 \begin{lstlisting}
 for lr in [0.1, 0.25, 0.35]:
@@ -431,59 +294,35 @@ for lr in [0.1, 0.25, 0.35]:
 # 0.35  [-1.1, 0.3]   [-76.3, -76.3]    diverges along (1, 1)
 \end{lstlisting}
 
-The run with $\eta = 0.35$ blows up along exactly the eigenvector whose
-factor $1 - 6\eta = -1.1$ has absolute value above $1$.
+使用 $\eta = 0.35$ 的那次运行，正是在乘数 $1 - 6\eta = -1.1$ 的绝对值超过 $1$ 所对应的特征向量方向上发散。
 
-\section{The Singular Value Decomposition}
+\section{奇异值分解}
 \label{sec:ch04-svd}
 
-Eigenvectors describe a matrix completely only when there are enough of
-them, which the spectral theorem guarantees for symmetric matrices and
-nothing guarantees in general. Most matrices in machine learning are not
-symmetric, and many are not even square: a data matrix has one row per
-example and one column per feature. The \emph{singular value
-decomposition} (SVD) extends the eigenvector picture to every matrix. We
-first turn \Cref{thm:spectral} into a factorization, and then see what
-changes when the matrix is not symmetric.
+只有在特征向量足够多时，才能用它们完整描述矩阵。谱定理保证对称矩阵满足这个条件，一般矩阵却没有这个保证。机器学习中的矩阵多数不对称，许多甚至不是方阵：数据矩阵每行对应一个样本，每列对应一个特征。\emph{奇异值分解}（SVD）把特征向量提供的几何图像推广到任何矩阵。我们先把 \Cref{thm:spectral} 的结论写成矩阵分解，再看非对称时有什么变化。
 
-\subsection{From Eigenvectors to a Factorization}
+\subsection{从特征向量到矩阵分解}
 \label{sec:ch04-eigendecomposition}
 
-Let $A$ be a symmetric $n \times n$ matrix with unit eigenvectors
-$\vect{q}_1, \dots, \vect{q}_n$, which by \Cref{thm:spectral} we can take
-to be mutually orthogonal, and eigenvalues $\lambda_1, \dots, \lambda_n$.
-Place the eigenvectors side by side as the columns of a matrix $Q$, and
-the eigenvalues on the diagonal of $\Lambda =
-\operatorname{diag}(\lambda_1, \dots, \lambda_n)$. By the column view of
-the matrix product, the $n$ equations $A\vect{q}_i = \lambda_i \vect{q}_i$
-say together that
+设 $A$ 是一个对称的 $n \times n$ 矩阵，单位特征向量为 $\vect{q}_1, \dots, \vect{q}_n$，特征值为 $\lambda_1, \dots, \lambda_n$。由 \Cref{thm:spectral} 可选出彼此正交的特征向量。将它们并排放入矩阵 $Q$ 的各列，再把特征值放在 $\Lambda =
+\operatorname{diag}(\lambda_1, \dots, \lambda_n)$ 的对角线上。按列计算矩阵乘法，$n$ 个方程 $A\vect{q}_i = \lambda_i \vect{q}_i$ 可以合写为
 \[
   AQ = Q\Lambda .
 \]
-The columns of $Q$ are orthonormal, so $Q^\top Q = I$: entry $(i, j)$ of
-$Q^\top Q$ is $\vect{q}_i^\top \vect{q}_j$, which is $1$ when $i = j$ and
-$0$ otherwise. A square matrix with this property is called
-\emph{orthogonal}. It also satisfies $QQ^\top = I$, so $Q^\top$ undoes
-$Q$ and $Q$ undoes $Q^\top$. Multiplying $AQ = Q\Lambda$ on the right by
-$Q^\top$ gives the \emph{eigendecomposition}
+$Q$ 的列是标准正交的，所以 $Q^\top Q = I$：$Q^\top Q$ 的元素 $(i, j)$ 为 $\vect{q}_i^\top \vect{q}_j$，当 $i = j$ 时等于 $1$，否则等于 $0$。具有这个性质的方阵称为\emph{正交矩阵}。它还满足 $QQ^\top = I$，因此 $Q^\top$ 可以撤销 $Q$ 的变换，$Q$ 也可以撤销 $Q^\top$ 的变换。在 $AQ = Q\Lambda$ 右侧乘以 $Q^\top$，就得到\emph{特征分解}：
 \begin{equation}
   A = Q \Lambda Q^\top .
   \label{eq:ch04-eigendecomposition}
 \end{equation}
 
-An orthogonal matrix preserves inner products, $(Q\vect{x})^\top
-(Q\vect{y}) = \vect{x}^\top Q^\top Q \vect{y} = \vect{x}^\top \vect{y}$, and
-therefore lengths and angles. In the plane, that leaves only rotations
-and reflections. Reading \cref{eq:ch04-eigendecomposition} from right to
-left, as we read every product, multiplying by a symmetric matrix takes
-three steps:
+正交矩阵保持内积 $(Q\vect{x})^\top
+(Q\vect{y}) = \vect{x}^\top Q^\top Q \vect{y} = \vect{x}^\top \vect{y}$，因此也保持长度与夹角。在平面上，这样的变换只有旋转或反射。像读其他矩阵乘积那样，从右往左读 \cref{eq:ch04-eigendecomposition}，乘以对称矩阵就分为三步：
 \begin{enumerate}
-  \item $Q^\top$ rotates the space so that the eigenvectors line up with
-    the coordinate axes ($Q^\top \vect{q}_i = \vect{e}_i$);
-  \item $\Lambda$ stretches each axis by its eigenvalue;
-  \item $Q$ rotates back, carrying each axis to its eigenvector.
+  \item $Q^\top$ 做一次正交变换，使特征向量与坐标轴对齐（$Q^\top \vect{q}_i = \vect{e}_i$）；
+  \item $\Lambda$ 按相应的特征值对每个坐标轴作缩放，特征值为负时还会将该轴上的方向翻转；
+  \item $Q$ 将空间变回原来的坐标方向，使各坐标轴回到对应的特征向量方向。
 \end{enumerate}
-For the matrix of \Cref{sec:ch04-eigen},
+对于 \Cref{sec:ch04-eigen} 中的矩阵，
 \[
   \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}
   =
@@ -493,56 +332,36 @@ For the matrix of \Cref{sec:ch04-eigen},
   \underbrace{\frac{1}{\sqrt2}
     \begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}}_{Q^\top} :
 \]
-rotate by $-45^\circ$, stretch the horizontal axis by $3$, rotate back by
-$45^\circ$. Every symmetric matrix is a stretch along perpendicular axes,
-seen from a rotated point of view.
+先旋转 $-45^\circ$，把横轴放大 $3$ 倍，再旋转 $45^\circ$ 回去。对称矩阵的变换可以理解为：换到一组互相垂直的轴，沿各个轴作有符号的缩放，再换回原来的坐标。
 
-The same factorization can be written as a sum of outer products, by the
-outer-product view~\eqref{eq:ch03-outer} of the matrix product:
+按矩阵乘法的外积读法~\eqref{eq:ch03-outer}，也可以把同一个分解写成外积之和：
 \[
   A = \lambda_1 \vect{q}_1 \vect{q}_1^\top + \dots
     + \lambda_n \vect{q}_n \vect{q}_n^\top .
 \]
-Each term $\vect{q}_i \vect{q}_i^\top$ is the projection onto the direction
-$\vect{q}_i$, since $\vect{q}_i \vect{q}_i^\top \vect{x} = (\vect{q}_i^\top
-\vect{x})\, \vect{q}_i$. A symmetric matrix splits any input into its
-components along the eigenvectors and scales each by its eigenvalue.
+每一项 $\vect{q}_i \vect{q}_i^\top$ 表示沿 $\vect{q}_i$ 的正交投影，因为 $\vect{q}_i \vect{q}_i^\top \vect{x} = (\vect{q}_i^\top
+\vect{x})\, \vect{q}_i$。对称矩阵先把任意输入分解到各特征向量方向上，再用对应的特征值缩放各个分量。
 
-\subsection{Definition}
+\subsection{奇异值分解的定义}
 \label{sec:ch04-svd-def}
 
-For a matrix that is not symmetric, or not square, we cannot hope to find
-directions that keep their direction: for an $m \times n$ matrix with
-$m \ne n$, $A\vect{v}$ is not even in the same space as $\vect{v}$. The SVD
-asks for less. Instead of one set of perpendicular directions, it uses
-two: perpendicular \emph{input} directions $\vect{v}_i$ that $A$ sends to
-perpendicular \emph{output} directions $\vect{u}_i$, scaled by a factor
-$\sigma_i \ge 0$:
+对非对称矩阵，特别是非方阵，不能指望找到一组经过变换后仍在原直线上的方向。举例来说，对 $m \times n$ 矩阵，若 $m \ne n$，那么 $A\vect{v}$ 和 $\vect{v}$ 甚至不在同一个空间。SVD 放宽了要求：用两组互相正交的方向取代一组。矩阵 $A$ 把正交的\emph{输入}方向 $\vect{v}_i$ 映到正交的\emph{输出}方向 $\vect{u}_i$，并按因子 $\sigma_i \ge 0$ 缩放：
 \begin{equation}
   A\vect{v}_i = \sigma_i \vect{u}_i .
   \label{eq:ch04-svd-pairs}
 \end{equation}
-Collecting these equations into matrices, exactly as we did for
-eigenvectors, gives the decomposition.
+和处理特征向量时一样，将这些等式合并成矩阵形式，就得到了这个分解。
 
-\begin{theorem}[Singular value decomposition]
+\begin{theorem}[奇异值分解]
   \label{thm:svd}
-  Every $m \times n$ matrix $A$ can be factored as
+  任意 $m \times n$ 矩阵 $A$ 都可以分解为
   \[
     A = U \Sigma V^\top ,
   \]
-  where $U$ is an $m \times m$ orthogonal matrix, $V$ is an $n \times n$
-  orthogonal matrix, and $\Sigma$ is an $m \times n$ matrix that is zero
-  except for the entries $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$ on its
-  diagonal.
+  其中，$U$ 是 $m \times m$ 正交矩阵，$V$ 是 $n \times n$ 正交矩阵，$\Sigma$ 是 $m \times n$ 矩阵，除对角线上的 $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$ 外，其余元素均为零。
 \end{theorem}
 
-The numbers $\sigma_i$ are the \emph{singular values} of $A$, the columns
-$\vect{u}_i$ of $U$ are its \emph{left singular vectors}, and the columns
-$\vect{v}_i$ of $V$ are its \emph{right singular vectors}. Unlike
-eigenvalues, singular values are never negative, and by convention they
-are sorted from largest to smallest. Since $\Sigma$ has the same shape as
-$A$, the shapes work out:
+$\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\emph{左奇异向量}，$V$ 的各列 $\vect{v}_i$ 是它的\emph{右奇异向量}。与特征值不同，奇异值不会为负，通常按从大到小的顺序排列。由于 $\Sigma$ 与 $A$ 的形状相同，矩阵乘法的维度正好匹配：
 \[
   \underbrace{A}_{m \times n}
   = \underbrace{U}_{m \times m}
@@ -550,51 +369,39 @@ $A$, the shapes work out:
     \underbrace{V^\top}_{n \times n} .
 \]
 
-\paragraph{Where the SVD comes from.}
-The matrix $A^\top A$ is $n \times n$ and symmetric, since $(A^\top A)^\top
-= A^\top A$. If $A = U\Sigma V^\top$, then
+\paragraph{奇异值分解是怎么来的？}
+矩阵 $A^\top A$ 的形状为 $n \times n$，并且是对称的，因为 $(A^\top A)^\top
+= A^\top A$。若 $A = U\Sigma V^\top$，则
 \[
   A^\top A = V \Sigma^\top U^\top U \Sigma V^\top = V (\Sigma^\top \Sigma)
   V^\top ,
 \]
-which is an eigendecomposition: the right singular vectors $\vect{v}_i$ are
-the eigenvectors of $A^\top A$, and the squared singular values
-$\sigma_i^2$ are its eigenvalues. This also shows how to build the SVD.
-Take the orthonormal eigenvectors $\vect{v}_i$ of $A^\top A$ given by the
-spectral theorem. Their eigenvalues are $\|A\vect{v}_i\|^2 =
-\vect{v}_i^\top A^\top A \vect{v}_i \ge 0$, so they have square roots
-$\sigma_i$. For each $\sigma_i > 0$, set $\vect{u}_i = A\vect{v}_i /
-\sigma_i$. These output directions are orthonormal too:
+这就是一个特征分解：右奇异向量 $\vect{v}_i$ 是 $A^\top A$ 的特征向量，奇异值的平方 $\sigma_i^2$ 是对应的特征值。由此也能看出如何构造奇异值分解。根据谱定理，取 $A^\top A$ 的一组标准正交特征向量 $\vect{v}_i$。对应的特征值为 $\|A\vect{v}_i\|^2 =
+\vect{v}_i^\top A^\top A \vect{v}_i \ge 0$，因此可以取平方根 $\sigma_i$。对于每个 $\sigma_i > 0$，令 $\vect{u}_i = A\vect{v}_i /
+\sigma_i$。得到的这些输出方向也标准正交：
 \[
   \vect{u}_i^\top \vect{u}_j
   = \frac{\vect{v}_i^\top A^\top A \vect{v}_j}{\sigma_i \sigma_j}
   = \frac{\sigma_j^2\, \vect{v}_i^\top \vect{v}_j}{\sigma_i \sigma_j} ,
 \]
-which is $1$ for $i = j$ and $0$ otherwise. If there are fewer than $m$ of
-them, fill out $U$ with any further orthonormal vectors; they are
-multiplied by zeros in $\Sigma$ and do not affect the product.
+当 $i = j$ 时，上式为 $1$；否则为 $0$。如果这样的向量不足 $m$ 个，就再选取标准正交向量，补全 $U$。这些补入的向量与 $\Sigma$ 中的零相乘，不影响最终乘积。
 
 \begin{example}
   \label{ex:ch04-svd}
-  Take the matrix of \Cref{ex:ch03-matvec}, the last panel of
-  \Cref{fig:ch03-transforms}:
+  取 \Cref{fig:ch03-transforms} 最后一幅图中的矩阵 \Cref{ex:ch03-matvec}：
   \[
     A = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}, \qquad
     A^\top A = \begin{bmatrix} 5 & -1 \\ -1 & 2 \end{bmatrix}.
   \]
-  The characteristic equation of $A^\top A$ is $\lambda^2 - 7\lambda + 9 =
-  0$, with roots $\lambda = (7 \pm \sqrt{13})/2$, so the singular values
-  are their square roots,
+  $A^\top A$ 的特征方程为 $\lambda^2 - 7\lambda + 9 =
+  0$，根为 $\lambda = (7 \pm \sqrt{13})/2$，因此奇异值就是这两个根的平方根：
   \[
     \sigma_1 = \frac{\sqrt{13} + 1}{2} \approx 2.303, \qquad
     \sigma_2 = \frac{\sqrt{13} - 1}{2} \approx 1.303 .
   \]
-  The corresponding unit eigenvectors of $A^\top A$ are
-  $\vect{v}_1 \approx (0.957, -0.290)$ and $\vect{v}_2 \approx (0.290,
-  0.957)$, and dividing $A\vect{v}_i$ by $\sigma_i$ gives
-  $\vect{u}_1 \approx (0.957, 0.290)$ and $\vect{u}_2 \approx (-0.290,
-  0.957)$. Both $V$ and $U$ turn out to be rotations by
-  $\theta \approx 16.8^\circ$, in opposite directions:
+  $A^\top A$ 对应的单位特征向量为 $\vect{v}_1 \approx (0.957, -0.290)$ 和 $\vect{v}_2 \approx (0.290,
+  0.957)$。将 $A\vect{v}_i$ 除以 $\sigma_i$，得到 $\vect{u}_1 \approx (0.957, 0.290)$ 和 $\vect{u}_2 \approx (-0.290,
+  0.957)$。计算可见，$V$ 和 $U$ 都是旋转矩阵，旋转角度的大小都是 $\theta \approx 16.8^\circ$，但方向相反：
   \[
     A \approx
     \underbrace{\begin{bmatrix} 0.957 & -0.290 \\ 0.290 & 0.957
@@ -604,36 +411,21 @@ multiplied by zeros in $\Sigma$ and do not affect the product.
     \underbrace{\begin{bmatrix} 0.957 & -0.290 \\ 0.290 & 0.957
       \end{bmatrix}}_{V^\top} .
   \]
-  Here $V^\top$ and $U$ happen to be the same rotation by $+16.8^\circ$.
-  As a check, $\sigma_1 \sigma_2 = (13 - 1)/4 = 3 = \det A$.
+  这里 $V^\top$ 和 $U$ 恰好表示同一个旋转，角度为 $+16.8^\circ$。代回检验可得 $\sigma_1 \sigma_2 = (13 - 1)/4 = 3 = \det A$。
 \end{example}
 
-If $A$ is symmetric with nonnegative eigenvalues, as in
-\Cref{sec:ch04-eigendecomposition}, its SVD and its eigendecomposition
-coincide, with $U = V = Q$ and $\Sigma = \Lambda$. In general they differ,
-and the singular values are not the eigenvalues. The shear
-$\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr]$, for
-example, has the single eigenvalue $1$ but singular values $1.618$ and
-$0.618$: although it keeps one direction fixed, it stretches some vectors
-by more than half as much again and squeezes others.
+如果 $A$ 是特征值非负的对称矩阵，如 \Cref{sec:ch04-eigendecomposition}，那么奇异值分解与特征分解重合，此时 $U = V = Q$ 且 $\Sigma = \Lambda$。一般情况下，两种分解并不相同，奇异值也不等于特征值。例如，剪切变换 $\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr]$ 只有一个不同的特征值 $1$，却有两个奇异值 $1.618$ 和 $0.618$。虽然它保留了一个方向不变，但有些向量会被拉长一半以上，另一些则会被压短。
 
-\subsection{Geometric Interpretation}
+\subsection{几何解释}
 \label{sec:ch04-svd-geometry}
 
-Reading $A = U\Sigma V^\top$ from right to left, every matrix acts in three
-steps (\Cref{fig:ch04-svd}):
+从右向左读 $A = U\Sigma V^\top$，任意矩阵的作用都可以分成三步（见 \Cref{fig:ch04-svd}）：
 \begin{enumerate}
-  \item $V^\top$ rotates (or reflects) the input space so that the right
-    singular vectors $\vect{v}_i$ line up with the coordinate axes;
-  \item $\Sigma$ stretches axis $i$ by $\sigma_i$, and, if $m \ne n$, adds
-    or drops coordinates to change the dimension from $n$ to $m$;
-  \item $U$ rotates (or reflects) the output space, carrying axis $i$ to
-    the left singular vector $\vect{u}_i$.
+  \item $V^\top$ 对输入空间做旋转或反射，使右奇异向量 $\vect{v}_i$ 与坐标轴对齐；
+  \item $\Sigma$ 沿第 $i$ 根坐标轴按 $\sigma_i$ 倍缩放；若 $m \ne n$，还会增减坐标，使维数从 $n$ 变为 $m$；
+  \item $U$ 对输出空间做旋转或反射，将第 $i$ 根坐标轴转到左奇异向量 $\vect{u}_i$ 的方向。
 \end{enumerate}
-This is the claim made at the end of \Cref{sec:ch03-plane-examples}:
-however complicated a matrix looks, it is a rotation, a stretch along the
-axes, and another rotation. Only the middle step changes lengths, and it
-does so in the simplest possible way.
+这正是 \Cref{sec:ch03-plane-examples} 结尾所说的：无论矩阵看起来多么复杂，它都可以拆成一次旋转、一次沿坐标轴的伸缩，再加一次旋转。只有中间一步改变长度，而且只是沿各轴分别缩放。
 
 \begin{figure}[ht]
   \centering
@@ -652,7 +444,7 @@ does so in the simplest possible way.
       \draw[blue!50!black] (0,0) circle (1);
       \draw[v1] (0,0) -- (0.957,-0.290) node[below right] {$\vect{v}_1$};
       \draw[v2] (0,0) -- (0.290,0.957) node[above right] {$\vect{v}_2$};
-      \node[font=\small] at (0,-2.4) {(a) input};
+      \node[font=\small] at (0,-2.4) {(a) 输入};
     \end{scope}
     \draw[stage] (2.3,0.9) -- (3.7,0.9) node[midway, above] {$V^\top$};
     % (b) after V^T: singular vectors on the axes
@@ -663,7 +455,7 @@ does so in the simplest possible way.
       \draw[blue!50!black] (0,0) circle (1);
       \draw[v1] (0,0) -- (1,0) node[below right] {$\vect{e}_1$};
       \draw[v2] (0,0) -- (0,1) node[above right] {$\vect{e}_2$};
-      \node[font=\small] at (0,-2.4) {(b) rotate};
+      \node[font=\small] at (0,-2.4) {(b) 旋转};
     \end{scope}
     \draw[stage] (8.3,0.9) -- (9.7,0.9) node[midway, above] {$\Sigma$};
     % (c) after Sigma: axis-aligned ellipse
@@ -674,7 +466,7 @@ does so in the simplest possible way.
       \draw[blue!50!black] (0,0) ellipse [x radius=2.303, y radius=1.303];
       \draw[v1] (0,0) -- (2.303,0) node[below=2pt] {$\sigma_1 \vect{e}_1$};
       \draw[v2] (0,0) -- (0,1.303) node[above right] {$\sigma_2 \vect{e}_2$};
-      \node[font=\small] at (0,-2.4) {(c) stretch};
+      \node[font=\small] at (0,-2.4) {(c) 缩放};
     \end{scope}
     \draw[stage] (14.9,0.9) -- (16.3,0.9) node[midway, above] {$U$};
     % (d) after U: rotated ellipse, the image of the circle under A
@@ -687,103 +479,56 @@ does so in the simplest possible way.
         ellipse [x radius=2.303, y radius=1.303];
       \draw[v1] (0,0) -- (2.204,0.667) node[right] {$\sigma_1 \vect{u}_1$};
       \draw[v2] (0,0) -- (-0.378,1.247) node[above] {$\sigma_2 \vect{u}_2$};
-      \node[font=\small] at (0,-2.4) {(d) rotate};
+      \node[font=\small] at (0,-2.4) {(d) 旋转};
     \end{scope}
   \end{tikzpicture}
-  \caption{The SVD of $A = \bigl[\begin{smallmatrix} 2 & -1 \\ 1 & 1
-    \end{smallmatrix}\bigr]$ as three steps. (a) The unit circle and the
-    right singular vectors. (b) $V^\top$ rotates them onto the axes. (c)
-    $\Sigma$ stretches the axes by $\sigma_1 \approx 2.30$ and $\sigma_2
-    \approx 1.30$, turning the circle into an ellipse. (d) $U$ rotates the
-    ellipse into place. The result is the image of the unit circle under
-    $A$, with $A\vect{v}_i = \sigma_i \vect{u}_i$.}
+  \caption{将 $A = \bigl[\begin{smallmatrix} 2 & -1 \\ 1 & 1
+    \end{smallmatrix}\bigr]$ 的奇异值分解分成三步。图 (a) 显示单位圆和右奇异向量。图 (b) 中，$V^\top$ 将这些向量旋转到坐标轴上。图 (c) 中，$\Sigma$ 分别将两根轴按 $\sigma_1 \approx 2.30$ 倍和 $\sigma_2
+    \approx 1.30$ 倍缩放，把圆变成椭圆。图 (d) 中，$U$ 将椭圆旋转到最终位置。所得图形是单位圆在 $A$ 作用下的像，其中 $A\vect{v}_i = \sigma_i \vect{u}_i$。}
   \label{fig:ch04-svd}
 \end{figure}
 
-The picture gives each part of the SVD a meaning:
+从图上可以读出奇异值分解各部分的含义：
 \begin{itemize}
-  \item Any matrix maps the unit circle (or sphere) to an ellipse (or
-    ellipsoid). The singular values are the half-lengths of its axes, and
-    the left singular vectors $\vect{u}_i$ point along those axes.
-  \item The right singular vectors $\vect{v}_i$ are the input directions
-    that land on the axes. In \Cref{fig:ch04-svd}, $\vect{v}_1$ is the
-    direction that $A$ stretches the most, and $\vect{v}_2$ the one it
-    stretches the least.
-  \item So $\sigma_1$ is the largest factor by which $A$ can stretch any
-    vector: $\|A\vect{x}\| \le \sigma_1 \|\vect{x}\|$ for every $\vect{x}$,
-    with equality along $\vect{v}_1$. For a square matrix, the smallest
-    singular value is the smallest stretch, and the ratio
-    $\sigma_1 / \sigma_n$, the \emph{condition number}, measures how
-    unevenly the matrix treats different directions.
-  \item Areas scale by the product of the stretches: $|\det A| =
-    \sigma_1 \sigma_2$ for a $2 \times 2$ matrix, and $|\det A| =
-    \sigma_1 \cdots \sigma_n$ in general, since the rotations do not change
-    volume.
+  \item 矩阵把单位圆或单位球面映成椭圆或椭球面，也可能退化。奇异值给出半轴长度，左奇异向量 $\vect{u}_i$ 则指向对应半轴的方向。
+  \item 右奇异向量 $\vect{v}_i$ 是那些会被映到半轴上的输入方向。在 \Cref{fig:ch04-svd} 中，$\vect{v}_1$ 是 $A$ 拉伸幅度最大的方向，$\vect{v}_2$ 则是拉伸幅度最小的方向。
+  \item 因此，$\sigma_1$ 是 $A$ 能将向量拉长的最大倍数：对所有 $\vect{x}$，都有 $\|A\vect{x}\| \le \sigma_1 \|\vect{x}\|$，沿 $\vect{v}_1$ 方向时取等号。对方阵而言，最小奇异值给出最小伸缩倍数，两者之比 $\sigma_1 / \sigma_n$ 称为\emph{条件数}，用来衡量不同方向的伸缩有多不均匀。
+  \item 面积的缩放倍数等于各个方向的伸缩倍数之积：对 $2 \times 2$ 矩阵是 $|\det A| =
+    \sigma_1 \sigma_2$，一般情形下是 $|\det A| =
+    \sigma_1 \cdots \sigma_n$。这是因为旋转不改变体积。
 \end{itemize}
 
-\paragraph{Rank.}
-Some singular values may be zero. If exactly $r$ of them are positive,
-then $\Sigma$ keeps $r$ coordinates and sets the rest to zero, so every
-output $A\vect{x}$ is a combination of $\vect{u}_1, \dots, \vect{u}_r$. The
-number $r$ is the \emph{rank} of $A$: the number of independent
-directions its outputs can take. The projection of
-\Cref{sec:ch03-plane-examples} has singular values $1$ and $0$, so its
-rank is $1$, and its outputs lie on a line. This is the precise version of
-the information loss we noticed there: the $n - r$ input directions
-$\vect{v}_{r+1}, \dots, \vect{v}_n$ are sent to $\vect{0}$, and nothing about
-them can be recovered from the output.
+\paragraph{秩。}
+有些奇异值可能为零。如果恰有 $r$ 个奇异值为正，那么 $\Sigma$ 只保留 $r$ 个坐标，其余坐标置零。因此，每个输出 $A\vect{x}$ 都可由 $\vect{u}_1, \dots, \vect{u}_r$ 线性组合得到。这个数 $r$ 就是 $A$ 的\emph{秩}，也就是输出空间中线性独立方向的个数。\Cref{sec:ch03-plane-examples} 中的投影有两个奇异值 $1$ 和 $0$，所以它的秩是 $1$，输出都落在同一条直线上。这也精确地说明了前面提到的信息损失：$n - r$ 个输入方向 $\vect{v}_{r+1}, \dots, \vect{v}_n$ 都被映到 $\vect{0}$，无法由输出恢复输入在这些方向上的分量。
 
-\paragraph{A sum of rank-one pieces.}
-Dropping the terms with $\sigma_i = 0$ and using the outer-product view
-once more,
+\paragraph{秩一矩阵之和。}
+去掉 $\sigma_i = 0$ 对应的项，再次把乘法写成外积，就得到
 \begin{equation}
   A = \sigma_1 \vect{u}_1 \vect{v}_1^\top + \sigma_2 \vect{u}_2
   \vect{v}_2^\top + \dots + \sigma_r \vect{u}_r \vect{v}_r^\top .
   \label{eq:ch04-svd-sum}
 \end{equation}
-Each term $\vect{u}_i \vect{v}_i^\top$ is a matrix of rank one: it measures
-how far the input reaches along $\vect{v}_i$ and sends the answer out along
-$\vect{u}_i$. The SVD writes any matrix as a sum of these simplest
-possible pieces, sorted by importance, with $\sigma_i$ as the weight of
-piece $i$.
+每一项 $\vect{u}_i \vect{v}_i^\top$ 都是一个秩一矩阵：先取出输入沿 $\vect{v}_i$ 方向的分量，再沿 $\vect{u}_i$ 方向输出。奇异值分解把任意矩阵写成这种简单矩阵之和，并按重要程度排序，其中 $\sigma_i$ 是第 $i$ 项的权重。
 
-\subsection{Keeping the Largest Singular Values}
+\subsection{保留最大的奇异值}
 \label{sec:ch04-low-rank}
 
-The sum~\eqref{eq:ch04-svd-sum} suggests a way to compress a matrix: keep
-only the first $k$ terms,
+求和式~\eqref{eq:ch04-svd-sum}给出了一种压缩矩阵的方法：只保留前 $k$ 项，
 \[
   A_k = \sigma_1 \vect{u}_1 \vect{v}_1^\top + \dots
     + \sigma_k \vect{u}_k \vect{v}_k^\top .
 \]
-This is the \emph{truncated SVD}, a matrix of rank $k$. Storing it takes
-$k$ singular values and $k$ pairs of vectors, $k(m + n + 1)$ numbers
-instead of the $mn$ entries of $A$. To measure how much is lost, we use
-the \emph{Frobenius norm} $\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$, the norm
-of the matrix viewed as one long vector. Because $U$ and $V$ preserve
-lengths, it equals $\sqrt{\sigma_1^2 + \dots + \sigma_r^2}$.
+这就是\emph{截断奇异值分解}，得到的矩阵秩为 $k$。存储它只需要 $k$ 个奇异值和 $k$ 对向量，共 $k(m + n + 1)$ 个数，不必存下 $A$ 的全部 $mn$ 个元素。为了衡量损失大小，可以用\emph{Frobenius 范数} $\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$，也就是把矩阵的所有元素排成一个长向量后计算其范数。由于 $U$ 和 $V$ 都不改变长度，该范数等于 $\sqrt{\sigma_1^2 + \dots + \sigma_r^2}$。
 
 \begin{theorem}[Eckart--Young~\cite{eckart1936approximation}]
   \label{thm:eckart-young}
-  Among all $m \times n$ matrices of rank at most $k$, the truncated SVD
-  $A_k$ is the closest to $A$ in the Frobenius norm, and
+  在所有秩不超过 $k$ 的 $m \times n$ 矩阵中，截断奇异值分解 $A_k$ 得到的近似在 Frobenius 范数意义下最接近 $A$，且
   \[
     \|A - A_k\|_F = \sqrt{\sigma_{k+1}^2 + \dots + \sigma_r^2} .
   \]
 \end{theorem}
 
-The error is made of exactly the singular values we threw away. When the
-singular values fall off quickly, a small $k$ captures almost all of the
-matrix. Real data often looks like this: a few strong patterns plus a
-little noise. \Cref{fig:ch04-singular-values} shows the singular values of
-a $100 \times 50$ matrix built from three random patterns plus small
-random noise. Three singular values stand out, and the other $47$ are
-small and nearly equal, the signature of noise. Keeping $k = 3$ terms
-stores $453$ numbers instead of $5000$ and still reproduces the matrix to
-within about $5\%$. It even lands closer to the noise-free matrix than the
-noisy original does, because the discarded terms were mostly noise. The
-next section applies the same idea to a dataset, where the top singular
-vectors become its principal components.
+误差恰好由丢弃的奇异值决定。如果奇异值下降得很快，只需很小的 $k$ 就能保留矩阵中的绝大部分信息。真实数据常有这种结构：少数几个明显的模式，外加少量噪声。\Cref{fig:ch04-singular-values} 展示了一个 $100 \times 50$ 矩阵的奇异值，该矩阵由三个随机模式和少量随机噪声构成。三个奇异值明显较大，其余 $47$ 个既小又彼此接近，这是噪声的典型表现。只保留 $k = 3$ 项，就能把存储量从 $5000$ 个数降到 $453$ 个数，同时将近似误差控制在约 $5\%$。由于舍去的项主要是噪声，近似矩阵甚至比带噪矩阵本身更接近无噪声矩阵。下一节把同样的思路用到数据集上，从主要奇异向量得到主成分。
 
 \begin{figure}[ht]
   \centering
@@ -791,7 +536,7 @@ vectors become its principal components.
     \begin{axis}[
       width=0.62\textwidth, height=0.36\textwidth,
       xmin=0, xmax=16, ymin=0, ymax=88,
-      xlabel={index $i$}, ylabel={$\sigma_i$},
+      xlabel={序号 $i$}, ylabel={$\sigma_i$},
       xtick={1,3,5,10,15}, ytick={0,20,40,60,80},
       tick label style={font=\footnotesize},
       label style={font=\small},
@@ -806,32 +551,18 @@ vectors become its principal components.
         (11,1.31) (12,1.28) (13,1.26) (14,1.23) (15,1.20)};
     \end{axis}
   \end{tikzpicture}
-  \caption{The first $15$ singular values of a $100 \times 50$ matrix made
-    of three random patterns (a rank-$3$ matrix) plus small noise. The
-    three large singular values (blue) carry the patterns; the rest (gray)
-    are noise.}
+  \caption{一个 $100 \times 50$ 矩阵的前 $15$ 个奇异值。该矩阵由三个随机模式（一个秩为 $3$ 的矩阵）和少量噪声构成。三个较大的奇异值（蓝色）反映这三个模式，其余奇异值（灰色）主要来自噪声。}
   \label{fig:ch04-singular-values}
 \end{figure}
 
 \begin{aibox}
-  Fine-tuning a large language model normally updates every entry of
-  every weight matrix. \emph{LoRA} (low-rank adaptation) instead freezes
-  each weight matrix $W$ and learns a low-rank update, $W + BA$, where $B$
-  is $d \times r$ and $A$ is $r \times d$ with a small rank $r$. For
-  $d = 4096$ and $r = 8$, the update has $2 \cdot 4096 \cdot 8 = 65{,}536$
-  parameters instead of $4096^2 \approx 16.8$ million, about $0.4\%$. The
-  method works because the changes needed to adapt a pretrained model to
-  a new task turn out to have most of their weight in a few singular
-  directions. The same reasoning lets truncated SVDs compress embedding
-  tables and the weight matrices of trained networks.
+  对大型语言模型做全参数微调时，需要更新各个权重矩阵中的所有元素。\emph{LoRA}（低秩适配）则固定各权重矩阵 $W$，只学习一个低秩更新量 $W + BA$，其中 $B$ 的尺寸为 $d \times r$，$A$ 的尺寸为 $r \times d$，秩参数 $r$ 取较小的值。当 $d = 4096$ 且 $r = 8$ 时，更新量只需 $2 \cdot 4096 \cdot 8 = 65{,}536$ 个参数，而非约 $4096^2 \approx 16.8$ 百万个，约为原来的 $0.4\%$。之所以可行，是因为让预训练模型适应新任务所需的改动，往往集中在少数奇异方向上。基于同样的思路，截断奇异值分解也可用来压缩嵌入表和训练好的网络权重矩阵。
 \end{aibox}
 
-\subsection{In Code: Computing the SVD}
+\subsection{代码示例：计算奇异值分解}
 \label{sec:ch04-svd-code}
 
-\texttt{np.linalg.svd} returns three arrays. Two details trip up almost
-everyone: the singular values come back as a one-dimensional array, not
-as the matrix $\Sigma$, and the third array is $V^\top$, not $V$.
+\texttt{np.linalg.svd} 返回三个数组。有两处很容易弄错：返回的奇异值是一维数组，不是矩阵 $\Sigma$；第三个数组是 $V^\top$，而不是 $V$。
 
 \begin{lstlisting}
 A = np.array([[2.0, -1.0],
@@ -848,32 +579,20 @@ np.allclose(U @ np.diag(S) @ Vt, A)        # True: A = U Sigma V^T
 np.allclose(A @ Vt[0], S[0] * U[:, 0])     # True: A v1 = sigma1 u1
 \end{lstlisting}
 
-Compared with \Cref{ex:ch04-svd}, NumPy has flipped the signs of both
-$\vect{u}_1$ and $\vect{v}_1$. Flipping a matching pair leaves
-$\sigma_1 \vect{u}_1 \vect{v}_1^\top$ unchanged, so both answers are
-correct. Because \texttt{Vt} holds $V^\top$, the right singular vectors
-are its \emph{rows}, while the left singular vectors are the
-\emph{columns} of \texttt{U}.
+与 \Cref{ex:ch04-svd} 相比，NumPy 同时翻转了 $\vect{u}_1$ 和 $\vect{v}_1$ 的符号。一对奇异向量同时变号，不会改变 $\sigma_1 \vect{u}_1 \vect{v}_1^\top$，所以两种结果都正确。由于 \texttt{Vt} 存的是 $V^\top$，右奇异向量取自它的\emph{行}，而左奇异向量取自 \texttt{U} 的\emph{列}。
 
 \begin{warning}
-  Writing \texttt{U @ S @ Vt} fails or, worse, silently computes the wrong
-  thing, because \texttt{S} is a vector. Use \texttt{U @ np.diag(S) @ Vt},
-  or the broadcasting form \texttt{U * S @ Vt}, which scales column $i$ of
-  \texttt{U} by \texttt{S[i]}. And remember that the right singular
-  vectors are \texttt{Vt[i]}, not \texttt{Vt[:, i]}.
+  写成 \texttt{U @ S @ Vt} 会报错，更糟的是，有时它不报错却算出错误的结果，因为 \texttt{S} 只是一个向量。可以写成 \texttt{U @ np.diag(S) @ Vt}，也可以用广播形式 \texttt{U * S @ Vt}，将 \texttt{U} 的第 $i$ 列乘以 \texttt{S[i]}。还要记住，右奇异向量是 \texttt{Vt[i]}，不是 \texttt{Vt[:, i]}。
 \end{warning}
 
-The singular values are the square roots of the eigenvalues of
-$A^\top A$, and their product is $|\det A|$:
+奇异值是 $A^\top A$ 的特征值的平方根；这些奇异值的乘积为 $|\det A|$：
 
 \begin{lstlisting}
 np.sqrt(np.linalg.eigvalsh(A.T @ A))   # [1.3028, 2.3028]: ascending
 S.prod(), np.linalg.det(A)             # 3.0, 3.0
 \end{lstlisting}
 
-For a matrix that is not square, \texttt{full\_matrices=False} returns the
-compact form, which keeps only the first $\min(m, n)$ singular vectors on
-each side. These are the only ones the product uses:
+对非方阵，\texttt{full\_matrices=False} 返回紧凑形式，只保留左右两侧各前 $\min(m, n)$ 个奇异向量。计算乘积时只需要这些向量：
 
 \begin{lstlisting}
 rng = np.random.default_rng(0)
@@ -890,9 +609,7 @@ S[:5]                          # [79.2, 66.3, 63.8, 1.6, 1.6]
 np.linalg.matrix_rank(M)       # 50: noise makes every sigma nonzero
 \end{lstlisting}
 
-Finally, the truncated SVD. The error matches the Eckart--Young formula,
-and with $k = 3$ the approximation is closer to the noise-free matrix
-\texttt{L} than \texttt{M} itself is:
+最后来看截断奇异值分解。计算误差与 Eckart–Young 公式一致；当 $k = 3$ 时，所得近似比 \texttt{M} 本身更接近无噪声矩阵 \texttt{L}：
 
 \begin{lstlisting}
 def truncate(U, S, Vt, k):
@@ -914,46 +631,23 @@ np.linalg.norm(M - M3), np.sqrt((S[3:]**2).sum())   # equal
 rel_err(M, L)                  # 0.058: the noisy matrix is farther
 \end{lstlisting}
 
-For large matrices where only the top few singular values are needed,
-computing the full SVD is wasteful. \texttt{scipy.sparse.linalg.svds} and
-\texttt{sklearn.utils.extmath.randomized\_svd} compute just the leading
-$k$ terms, much faster.
+处理大矩阵时，如果只需要最前面的几个奇异值，没必要计算完整分解。\texttt{scipy.sparse.linalg.svds} 和 \texttt{sklearn.utils.extmath.randomized\_svd} 只求前 $k$ 项，速度快得多。
 
-\section{Principal Component Analysis}
+\section{主成分分析}
 \label{sec:ch04-pca}
 
-A dataset with $d$ features lives in $\R^d$, but its points rarely fill
-that space evenly. The pixels of a handwritten digit are strongly
-correlated with their neighbors, and the features of a house move
-together: bigger houses tend to have more bedrooms. Most of the variation
-in such data happens along a few directions. \emph{Principal component
-analysis} (PCA) finds those directions, so that we can describe each data
-point with a few numbers instead of $d$, plot high-dimensional data in two
-dimensions, or strip away the directions that carry mostly noise. It is
-the eigendecomposition of \Cref{sec:ch04-eigendecomposition} and the
-truncated SVD of \Cref{sec:ch04-low-rank}, applied to data.
+含有 $d$ 个特征的数据集位于 $\R^d$ 中，但数据点很少均匀铺满这个空间。手写数字图像中，相邻像素往往高度相关；房屋的各项特征也常一起变化，比如面积越大的房子通常卧室越多。这类数据的变化大多集中在少数方向上。\emph{主成分分析}（PCA）就是找出这些方向。这样，每个数据点就能用少数几个数来表示，而不必用 $d$ 个；还可以把高维数据画在平面上，或去掉主要包含噪声的方向。它把 \Cref{sec:ch04-eigendecomposition} 的特征分解和 \Cref{sec:ch04-low-rank} 的截断奇异值分解用到了数据上。
 
-\subsection{Variance Along a Direction}
+\subsection{沿某个方向的方差}
 \label{sec:ch04-pca-variance}
 
-Let the data be the $N \times d$ matrix $X$ whose rows
-$\vect{x}_1^\top, \dots, \vect{x}_N^\top$ are the data points. PCA cares
-about how the points spread around their center, not where the center
-is, so the first step is always to subtract the mean
+设数据矩阵 $X$ 的形状为 $N \times d$，各行 $\vect{x}_1^\top, \dots, \vect{x}_N^\top$ 表示各个数据点。PCA 关心的是数据点如何分布在中心周围，而不是中心在哪里，所以先求均值
 \[
   \vect{\mu} = \frac{1}{N} \sum_{i=1}^N \vect{x}_i
 \]
-from every row. Write $\tilde{\vect{x}}_i = \vect{x}_i - \vect{\mu}$ for the
-centered points and $\tilde{X}$ for the centered data matrix, whose
-columns now each have mean zero.
+并从每一行中减去它。用 $\tilde{\vect{x}}_i = \vect{x}_i - \vect{\mu}$ 表示中心化后的点，用 $\tilde{X}$ 表示中心化后的数据矩阵。此时矩阵每列的均值都为零。
 
-Pick a unit vector $\vect{w}$. The \emph{score} of point $i$ along
-$\vect{w}$ is $z_i = \vect{w}^\top \tilde{\vect{x}}_i$, the signed length
-of its projection onto the line through $\vect{w}$
-(\Cref{sec:ch03-geometry}). By the row view, all $N$ scores together are
-the vector $\vect{z} = \tilde{X}\vect{w}$. They have mean zero, and their
-variance, the average squared score, measures how spread out the data is
-along $\vect{w}$:
+取一个单位向量 $\vect{w}$。数据点 $i$ 沿 $\vect{w}$ 方向的\emph{得分}为 $z_i = \vect{w}^\top \tilde{\vect{x}}_i$，即该点在经过 $\vect{w}$ 的直线（\Cref{sec:ch03-geometry}）上的带符号投影长度。从矩阵的行来看，全部 $N$ 个得分组成向量 $\vect{z} = \tilde{X}\vect{w}$。由于得分的均值为零，其方差就是得分平方的平均值，衡量数据沿 $\vect{w}$ 方向的分散程度：
 \begin{equation}
   \operatorname{Var}(\vect{z})
   = \frac{1}{N - 1} \sum_{i=1}^N z_i^2
@@ -962,31 +656,18 @@ along $\vect{w}$:
     \vect{w} .
   \label{eq:ch04-var-direction}
 \end{equation}
-Dividing by $N - 1$ rather than $N$ is the usual convention for the
-variance of a sample, and the reason for it is a topic of
-\Cref{chap:ch06}. It changes every variance by the same factor, so it has
-no effect on which directions PCA finds.
+样本方差通常除以 $N - 1$，而不是 $N$，原因见 \Cref{chap:ch06}。这个选择只会把各方向的方差乘上同一个系数，不会改变 PCA 找到的方向。
 
-The matrix in the middle of \cref{eq:ch04-var-direction} is the
-\emph{covariance matrix} of the data,
+\cref{eq:ch04-var-direction} 中间的矩阵就是数据的\emph{协方差矩阵}：
 \[
   C = \frac{1}{N - 1}\, \tilde{X}^\top \tilde{X} .
 \]
-It is $d \times d$ and symmetric. By the entry-by-entry view of the
-product, its diagonal entry $c_{jj}$ is the variance of feature $j$, and
-the off-diagonal entry $c_{jk}$ is the \emph{covariance} of features $j$
-and $k$: positive when the two tend to be above their means together,
-negative when one tends to be high as the other is low.
-Equation~\eqref{eq:ch04-var-direction} says that the covariance matrix
-knows the spread of the data in every direction, not just along the
-coordinate axes: the variance along $\vect{w}$ is $\vect{w}^\top C
-\vect{w}$.
+它是 $d \times d$ 的对称矩阵。逐项展开矩阵乘积可知，对角元素 $c_{jj}$ 是特征 $j$ 的方差，非对角元素 $c_{jk}$ 是特征 $j$ 与 $k$ 的\emph{协方差}。若两项特征往往同时高于各自均值，协方差为正；若一个偏高时另一个往往偏低，协方差为负。式~\eqref{eq:ch04-var-direction}表明，协方差矩阵描述的不只是沿坐标轴的数据离散程度：沿任意方向 $\vect{w}$ 的方差都是 $\vect{w}^\top C
+\vect{w}$。
 
 \begin{example}
   \label{ex:ch04-pca-data}
-  Take the five points $(7, 5)$, $(3, 1)$, $(6, 2)$, $(4, 4)$, and
-  $(5, 3)$. Their mean is $\vect{\mu} = (5, 3)$, and the centered points are
-  $(2, 2)$, $(-2, -2)$, $(1, -1)$, $(-1, 1)$, and $(0, 0)$. Then
+  取五个点 $(7, 5)$、$(3, 1)$、$(6, 2)$、$(4, 4)$ 和 $(5, 3)$。它们的均值是 $\vect{\mu} = (5, 3)$，中心化后的点为 $(2, 2)$、$(-2, -2)$、$(1, -1)$、$(-1, 1)$ 和 $(0, 0)$。于是
   \[
     \tilde{X}^\top \tilde{X}
     = \begin{bmatrix} 10 & 6 \\ 6 & 10 \end{bmatrix},
@@ -994,119 +675,71 @@ coordinate axes: the variance along $\vect{w}$ is $\vect{w}^\top C
     C = \frac14 \begin{bmatrix} 10 & 6 \\ 6 & 10 \end{bmatrix}
       = \begin{bmatrix} 2.5 & 1.5 \\ 1.5 & 2.5 \end{bmatrix}.
   \]
-  Both features have variance $2.5$, and their covariance $1.5$ is
-  positive: the points lean along the diagonal. Along
-  $\vect{e}_1$ the variance is $\vect{e}_1^\top C \vect{e}_1 = 2.5$; along
-  the diagonal direction $\vect{w} = \frac{1}{\sqrt 2}(1, 1)$ it is
-  $\vect{w}^\top C \vect{w} = \frac12 (2.5 + 1.5 + 1.5 + 2.5) = 4$.
+  两个特征的方差都是 $2.5$，协方差 $1.5$ 为正，说明点云沿对角线方向拉长。沿 $\vect{e}_1$ 方向的方差为 $\vect{e}_1^\top C \vect{e}_1 = 2.5$；沿对角线方向 $\vect{w} = \frac{1}{\sqrt 2}(1, 1)$ 的方差为 $\vect{w}^\top C \vect{w} = \frac12 (2.5 + 1.5 + 1.5 + 2.5) = 4$。
 \end{example}
 
-\subsection{Definition}
+\subsection{奇异值分解的定义}
 \label{sec:ch04-pca-def}
 
-The \emph{first principal component} is the direction along which the data
-varies the most: the unit vector $\vect{w}$ that maximizes $\vect{w}^\top C
-\vect{w}$. Because $C$ is symmetric, the spectral theorem answers this
-question directly. Let $\lambda_1 \ge \dots \ge \lambda_d$ be the
-eigenvalues of $C$, with orthonormal eigenvectors $\vect{q}_1, \dots,
-\vect{q}_d$. Any unit vector can be written as $\vect{w} = c_1 \vect{q}_1 +
-\dots + c_d \vect{q}_d$ with $c_1^2 + \dots + c_d^2 = 1$, and then
+\emph{第一主成分}是数据变化最大的方向，即令 $\vect{w}^\top C
+\vect{w}$ 最大的单位向量 $\vect{w}$。由于 $C$ 是对称矩阵，谱定理可以直接回答这个问题。设 $\lambda_1 \ge \dots \ge \lambda_d$ 是 $C$ 的特征值，标准正交的特征向量为 $\vect{q}_1, \dots,
+\vect{q}_d$。任意单位向量都可写成 $\vect{w} = c_1 \vect{q}_1 +
+\dots + c_d \vect{q}_d$，其中 $c_1^2 + \dots + c_d^2 = 1$，于是
 \[
   \vect{w}^\top C \vect{w}
   = \lambda_1 c_1^2 + \dots + \lambda_d c_d^2
   \le \lambda_1 (c_1^2 + \dots + c_d^2) = \lambda_1 .
 \]
-The bound is reached at $\vect{w} = \vect{q}_1$. So the direction of
-greatest variance is the top eigenvector of the covariance matrix, and the
-variance along it is the top eigenvalue. Every eigenvalue of $C$ is a
-variance, so none is negative.
+当 $\vect{w} = \vect{q}_1$ 时取到上界。所以，方差最大的方向是协方差矩阵最大特征值对应的特征向量，该方向的方差就是这个特征值。$C$ 的每个特征值都表示一个方差，因此没有负值。
 
-Repeating the argument among the directions perpendicular to $\vect{q}_1$
-gives $\vect{q}_2$, and so on.
+在与 $\vect{q}_1$ 垂直的方向中重复上述推导，就得到 $\vect{q}_2$，依此类推。
 
-\begin{definition}[Principal components]
+\begin{definition}[主成分]
   \label{def:pca}
-  The \emph{principal components} of a dataset are the unit eigenvectors
-  $\vect{q}_1, \dots, \vect{q}_d$ of its covariance matrix $C$, ordered so
-  that their eigenvalues satisfy $\lambda_1 \ge \dots \ge \lambda_d$. The
-  eigenvalue $\lambda_j$ is the variance of the data along $\vect{q}_j$,
-  and the fraction
+  数据集的\emph{主成分}是协方差矩阵 $C$ 的一组单位特征向量 $\vect{q}_1, \dots, \vect{q}_d$，按特征值 $\lambda_1 \ge \dots \ge \lambda_d$ 的顺序排列。特征值 $\lambda_j$ 是数据沿 $\vect{q}_j$ 的方差，而比值
   \[
     \frac{\lambda_j}{\lambda_1 + \dots + \lambda_d}
   \]
-  is the \emph{proportion of variance explained} by component $j$.
+  就是第 $j$ 个主成分的\emph{方差解释率}。
 \end{definition}
 
-The denominator is the total variance of the data, the sum of the
-variances of all the features: $\lambda_1 + \dots + \lambda_d =
-\operatorname{tr} C$, by the trace rule of
-\Cref{sec:ch04-eigen-compute}. The principal components share that total
-out among $d$ perpendicular directions, as unevenly as possible.
+分母是数据的总方差，即所有特征方差之和。由 \Cref{sec:ch04-eigen-compute} 中的迹公式可知，这个和等于 $\lambda_1 + \dots + \lambda_d =
+\operatorname{tr} C$。主成分把总方差分给 $d$ 个相互垂直的方向，并让方差尽可能集中在排在前面的方向上。
 
-To \emph{reduce} the data to $k$ dimensions, put the first $k$ principal
-components into the columns of a $d \times k$ matrix $W_k$ and compute the
-scores
+要将数据\emph{降维}到 $k$ 维，把前 $k$ 个主成分作为 $d \times k$ 矩阵 $W_k$ 的列，再计算得分
 \[
   \underbrace{Z}_{N \times k}
   = \underbrace{\tilde{X}}_{N \times d} \; \underbrace{W_k}_{d \times k} .
 \]
-Row $i$ of $Z$ gives the $k$ coordinates of point $i$ along the principal
-components. To go back to the original features, map each point to its
-projection, $\hat{\vect{x}}_i = \vect{\mu} + W_k \vect{z}_i$, or for all
-points at once $\hat{X} = Z W_k^\top + \mathbf{1}\vect{\mu}^\top$.
+$Z$ 的第 $i$ 行给出点 $i$ 在主成分方向上的 $k$ 个坐标。要回到原始特征空间，可将每个点重建为它的投影 $\hat{\vect{x}}_i = \vect{\mu} + W_k \vect{z}_i$；一次重建所有点则用 $\hat{X} = Z W_k^\top + \mathbf{1}\vect{\mu}^\top$。
 
 \begin{example}
   \label{ex:ch04-pca}
-  The covariance matrix $C = \bigl[\begin{smallmatrix} 2.5 & 1.5 \\ 1.5 &
-  2.5 \end{smallmatrix}\bigr]$ of \Cref{ex:ch04-pca-data} has eigenvalues
-  $\lambda_1 = 2.5 + 1.5 = 4$ and
-  $\lambda_2 = 2.5 - 1.5 = 1$ along $\vect{q}_1 = \frac{1}{\sqrt2}(1, 1)$
-  and $\vect{q}_2 = \frac{1}{\sqrt2}(-1, 1)$, the same directions as the
-  matrix of \Cref{sec:ch04-eigen}. The first component explains
-  $4 / 5 = 80\%$ of the variance. The scores along $\vect{q}_1$ are
+  \Cref{ex:ch04-pca-data} 的协方差矩阵 $C = \bigl[\begin{smallmatrix} 2.5 & 1.5 \\ 1.5 &
+  2.5 \end{smallmatrix}\bigr]$ 沿 $\vect{q}_1 = \frac{1}{\sqrt2}(1, 1)$ 和 $\vect{q}_2 = \frac{1}{\sqrt2}(-1, 1)$ 的特征值分别为 $\lambda_1 = 2.5 + 1.5 = 4$ 和 $\lambda_2 = 2.5 - 1.5 = 1$，方向与 \Cref{sec:ch04-eigen} 中的矩阵相同。第一主成分解释了 $4 / 5 = 80\%$ 的方差。沿 $\vect{q}_1$ 的得分为
   \[
     \vect{z} = \tilde{X}\vect{q}_1
     = (2\sqrt2,\ -2\sqrt2,\ 0,\ 0,\ 0)
     \approx (2.83,\ -2.83,\ 0,\ 0,\ 0),
   \]
-  whose variance is $(8 + 8)/4 = 4 = \lambda_1$, as promised. Keeping
-  only this component replaces each point by its projection
-  $\vect{\mu} + z_i \vect{q}_1$: the first two points stay where they are,
-  and the other three all move to the mean $(5, 3)$. The squared distance
-  lost, $2 + 2 + 0 = 4$, is $(N - 1)\lambda_2$, the variance of the
-  discarded component.
+  这些得分的方差果然是 $(8 + 8)/4 = 4 = \lambda_1$。只保留这个主成分时，各点由其投影 $\vect{\mu} + z_i \vect{q}_1$ 代替：前两个点不动，其余三个点都移到均值 $(5, 3)$ 处。损失的平方距离按式 $2 + 2 + 0 = 4$ 计算，得到 $(N - 1)\lambda_2$，正好是被舍弃主成分的方差。
 \end{example}
 
-\paragraph{PCA through the SVD.}
-The covariance matrix is $\tilde{X}^\top \tilde{X}$ up to a constant, and
-\Cref{sec:ch04-svd-def} showed that the eigenvectors of $\tilde{X}^\top
-\tilde{X}$ are the right singular vectors of $\tilde{X}$. So if $\tilde{X} =
-U \Sigma V^\top$,
+\paragraph{用奇异值分解做 PCA。}
+协方差矩阵与 $\tilde{X}^\top \tilde{X}$ 只相差一个常数因子。\Cref{sec:ch04-svd-def} 已经说明，$\tilde{X}^\top
+\tilde{X}$ 的特征向量就是 $\tilde{X}$ 的右奇异向量。因此，若 $\tilde{X} =
+U \Sigma V^\top$，
 \begin{itemize}
-  \item the principal components are the right singular vectors
-    $\vect{v}_j$ of the centered data;
-  \item the variances are $\lambda_j = \sigma_j^2 / (N - 1)$;
-  \item the scores are $Z = \tilde{X} V_k = U_k \Sigma_k$, the first $k$
-    columns of $U$ scaled by the singular values.
+  \item 主成分就是中心化数据的右奇异向量 $\vect{v}_j$；
+  \item 方差为 $\lambda_j = \sigma_j^2 / (N - 1)$；
+  \item 得分为 $Z = \tilde{X} V_k = U_k \Sigma_k$，即用相应的奇异值分别缩放 $U$ 的前 $k$ 列。
 \end{itemize}
-This is how PCA is computed in practice. It never forms $C$, which
-squares the singular values and can lose accuracy, and it works with a
-truncated SVD when only a few components are needed. It also brings in
-the Eckart--Young theorem: the reconstruction $\hat{X}$ from $k$ components
-is the best rank-$k$ approximation of the centered data, so no other
-choice of $k$ directions loses less.
+实际计算 PCA 时，人们就是这么做的。这个方法避开了 $C$，因为直接构造它会使奇异值平方，可能损失精度。只需要少数主成分时，可以用截断奇异值分解。Eckart–Young 定理也说明，由 $k$ 个主成分给出的重建 $\hat{X}$ 是中心化数据的最佳秩 $k$ 近似，换成其他 $k$ 个方向也不能进一步减小误差。
 
-\subsection{Geometric Interpretation}
+\subsection{几何解释}
 \label{sec:ch04-pca-geometry}
 
-\Cref{fig:ch04-pca} shows a centered cloud of $60$ points. Its principal
-components are the axes of the elliptical cloud: $\vect{q}_1$ along the
-long axis, $\vect{q}_2$ along the short one. The arrows have length
-$2\sqrt{\lambda_j}$, twice the standard deviation in each direction, and
-the dashed ellipse with these half-lengths outlines where most points
-fall. This is the ellipse of \Cref{fig:ch04-eigen} again. The covariance
-matrix, like any symmetric matrix, describes an ellipse with its
-eigenvectors as axes, and here that ellipse is the shape of the data.
+\Cref{fig:ch04-pca} 画出由 $60$ 个中心化数据点组成的点云。主成分正是椭圆形点云的轴向：$\vect{q}_1$ 沿长轴，$\vect{q}_2$ 沿短轴。箭头长度 $2\sqrt{\lambda_j}$ 为各方向标准差的两倍，用这些长度作为半轴画出的虚线椭圆圈出了大多数点。这又是 \Cref{fig:ch04-eigen} 中的椭圆：和其他对称矩阵一样，协方差矩阵也能用以特征向量为轴的椭圆来表示，这里它描绘的是数据的形状。
 
 \begin{figure}[ht]
   \centering
@@ -1134,7 +767,7 @@ eigenvectors as axes, and here that ellipse is the shape of the data.
         node[above right, font=\small] {$2\sqrt{\lambda_1}\, \vect{q}_1$};
       \draw[->, very thick, green!45!black] (0,0) -- (-0.437,0.691)
         node[above left, font=\small] {$2\sqrt{\lambda_2}\, \vect{q}_2$};
-      \node[font=\small] at (0,-3.7) {(a) principal axes};
+      \node[font=\small] at (0,-3.7) {(a) 主轴};
     \end{scope}
     % (b) projection onto the first component
     \begin{scope}[xshift=8.2cm]
@@ -1162,93 +795,48 @@ eigenvectors as axes, and here that ellipse is the shape of the data.
         \fill[blue!55!black, opacity=0.75] (\x,\y) circle (1.6pt);
         \fill[orange!85!black] (\a,\b) circle (1.3pt);
       }
-      \node[font=\small] at (0,-3.7) {(b) projection onto $\vect{q}_1$};
+      \node[font=\small] at (0,-3.7) {(b) 投影到 $\vect{q}_1$};
     \end{scope}
   \end{tikzpicture}
-  \caption{PCA of $60$ centered points. (a) The principal components are
-    the axes of the cloud; each arrow has length twice the standard
-    deviation along it, and the dashed ellipse has the same half-lengths.
-    (b) Reducing to one dimension replaces each point (blue) by its
-    projection onto the first component (orange). PCA chooses the line
-    that makes the projections as spread out as possible, which is the
-    same as making the gray segments as short as possible.}
+  \caption{对 $60$ 个中心化数据点做 PCA。(a) 主成分沿点云的轴向排列。箭头长度是相应方向标准差的两倍，也是虚线椭圆的半轴长度。(b) 降到一维时，把每个原始点（蓝色）换成它在第一主成分上的投影（橙色）。PCA 选择的直线让投影尽可能分散，这相当于让灰色线段长度的平方和最小。}
   \label{fig:ch04-pca}
 \end{figure}
 
-\paragraph{Most variance, least error.}
-Panel (b) shows two ways to describe the best line. For each centered
-point, the projection onto $\vect{w}$ and the leftover perpendicular piece
-form a right triangle, so by Pythagoras
+\paragraph{方差最大，误差最小。}
+图 (b) 展示了同一条最佳直线的两种定义。对每个中心化数据点，它在 $\vect{w}$ 上的投影和余下的垂直分量构成直角三角形。由勾股定理，
 \[
   \|\tilde{\vect{x}}_i\|^2
   = \underbrace{(\vect{w}^\top \tilde{\vect{x}}_i)^2}_{\text{projection}}
   + \underbrace{\|\tilde{\vect{x}}_i - (\vect{w}^\top \tilde{\vect{x}}_i)
     \vect{w}\|^2}_{\text{squared distance to the line}} .
 \]
-The left side does not depend on $\vect{w}$. Summed over all points, a line
-that makes the projections large must make the distances small. Maximizing
-the variance of the projections and minimizing the total squared distance
-from the points to the line are the same problem, and PCA solves both.
-The second view is often the more useful one: PCA finds the
-$k$-dimensional flat surface through the mean that fits the data best.
+左边不随 $\vect{w}$ 改变。把所有点的等式加起来可知，投影的平方和越大，垂直距离的平方和就越小。最大化投影的方差和最小化数据点到直线的距离平方和，其实是同一个问题，PCA 同时解决了两者。第二种理解往往更实用：PCA 找到的是一个经过均值、最贴合数据的 $k$ 维平坦子空间。
 
-Notice that the distances are measured perpendicular to the line. This
-is not the line that linear regression fits, which minimizes vertical
-distances because it predicts one variable from the others. PCA treats all
-features alike and predicts none.
+注意，这里测量的是垂直于直线的距离。线性回归拟合的不是同一条线：它用其他变量预测一个变量，所以最小化的是预测方向上的距离。PCA 同等看待各项特征，不以预测其中一项为目标。
 
-\paragraph{A rotation of the coordinates.}
-Keeping all $d$ components, $Z = \tilde{X}Q$ is just the data written in
-new coordinates: since $Q$ is orthogonal, this rotates (or reflects) the
-cloud so that its principal axes line up with the coordinate axes. In
-the new coordinates the features are \emph{uncorrelated}. The covariance
-matrix of the scores is
+\paragraph{旋转坐标系。}
+若保留全部 $d$ 个主成分，$Z = \tilde{X}Q$ 只是用新坐标表示原数据。由于 $Q$ 是正交矩阵，这等价于旋转或反射点云，让主轴与坐标轴对齐。在新坐标下，各项特征\emph{互不相关}。得分的协方差矩阵为
 \[
   \frac{1}{N - 1} Z^\top Z = Q^\top C\, Q = \Lambda ,
 \]
-which is diagonal: the variances $\lambda_j$ on the diagonal and zero
-covariance between any two components. Dimensionality reduction then
-simply drops the coordinates with the smallest variance.
+这是一个对角矩阵：对角线上是方差 $\lambda_j$，任意两个主成分的协方差都是零。降维时只需去掉方差最小的几个坐标。
 
-\paragraph{What PCA cannot see.}
-The geometric picture also shows PCA's limits.
+\paragraph{PCA 有哪些局限？}
+从几何上也能看出 PCA 的局限。
 \begin{itemize}
-  \item \emph{It depends on units.} Variance is measured in the squared
-    units of each feature. In the house data of \Cref{sec:ch03-matrices},
-    areas in square meters vary far more than bedroom counts, so the
-    first component is almost exactly the area axis and explains $98.5\%$
-    of the variance. When features are measured in different units, divide
-    each by its standard deviation first, so that every feature has
-    variance $1$. Then the first component of the house data weighs all
-    three features about equally and explains $92.5\%$.
-  \item \emph{It finds flat structure only.} Points spread around a
-    circle or along a curved surface have no single best line or plane,
-    and PCA will report several components of similar size.
-  \item \emph{Large variance is not the same as importance.} PCA keeps the
-    directions in which the data varies most, which need not be the ones
-    that matter for a given prediction task.
+  \item \emph{结果受计量单位影响。} 方差的单位是各特征原单位的平方。在 \Cref{sec:ch03-matrices} 的房屋数据里，以平方米计的面积数值比卧室数分散得多，因此第一主成分几乎就是面积轴，并解释了 $98.5\%$ 的方差。当各特征的单位不同时，可以先将每个特征除以各自的标准差，使各特征的方差都变成 $1$。这样一来，房屋数据的第一主成分对三个特征的权重大致相当，解释了 $92.5\%$ 的方差。
+  \item \emph{只能发现线性结构。} 如果数据点沿圆周或曲面分布，未必有一条直线或一个平面能明显优于其他选择。这时 PCA 会给出几个方差相近的主成分。
+  \item \emph{方差大不等于重要。} PCA 保留的是数据变化最大的方向，但这些方向未必对特定预测任务最有用。
 \end{itemize}
 
 \begin{aibox}
-  PCA is the first thing to try when looking at high-dimensional data. To
-  see how a model organizes its embeddings, project them onto their first
-  two principal components and plot them; clusters and directions such as
-  ``singular to plural'' can show up immediately. Researchers studying
-  the internals of neural networks run PCA on hidden activations for the
-  same reason, and nonlinear tools such as
-  t-SNE~\cite{vandermaaten2008tsne} and UMAP~\cite{mcinnes2018umap} are
-  usually run
-  on the top $50$ or so principal components rather than on the raw
-  data. Before deep learning, PCA was also a standard preprocessing step,
-  used to shrink inputs and remove noise before training a model.
+  探索高维数据时，可以从 PCA 入手。想看模型如何组织嵌入向量，可以把它们投影到前两个主成分上并画出来；有些聚类，或者“从单数到复数”这样的变化方向，可能一下就看出来了。研究神经网络内部机制的人也会对隐藏层的激活值做 PCA。t-SNE~\cite{vandermaaten2008tsne} 和 UMAP~\cite{mcinnes2018umap} 等非线性方法通常先取大约前 $50$ 个主成分，再运行算法，而不是直接处理原始数据。深度学习普及之前，PCA 也是常用的预处理方法，在模型训练前用来降低输入维数和去除噪声。
 \end{aibox}
 
-\subsection{In Code: PCA from Scratch and with scikit-learn}
+\subsection{代码示例：手写 PCA 与使用 scikit-learn}
 \label{sec:ch04-pca-code}
 
-PCA takes a few lines on top of the SVD. The function returns the mean,
-the first $k$ principal components as the columns of \texttt{W}, and the
-variance along every component:
+用奇异值分解做 PCA 只要几行代码。下面的函数返回均值、以 \texttt{W} 的各列表示的前 $k$ 个主成分，以及沿每个主成分的方差：
 
 \begin{lstlisting}
 def pca(X, k):
@@ -1260,7 +848,7 @@ def pca(X, k):
     return mu, W, var
 \end{lstlisting}
 
-On the five points of \Cref{ex:ch04-pca-data}:
+在 \Cref{ex:ch04-pca-data} 的五个点上运行：
 
 \begin{lstlisting}
 X = np.array([[7.0, 5.0], [3.0, 1.0], [6.0, 2.0],
@@ -1277,10 +865,7 @@ X_hat = Z @ W.T + mu       # [[7, 5], [3, 1], [5, 3], [5, 3], [5, 3]]
 ((X - X_hat)**2).sum()     # 4.0: squared distance lost
 \end{lstlisting}
 
-The SVD has returned $-\vect{q}_1$, so the scores have the opposite sign
-from \Cref{ex:ch04-pca}; the projections \texttt{X\_hat} are unchanged.
-Going through the covariance matrix gives the same variances, in
-ascending order:
+奇异值分解返回的是 $-\vect{q}_1$，因此得分与 \Cref{ex:ch04-pca} 符号相反，但投影 \texttt{X\_hat} 没变。通过协方差矩阵计算可得相同的方差，只是按升序排列：
 
 \begin{lstlisting}
 C = np.cov(X, rowvar=False)        # rows are observations
@@ -1289,20 +874,11 @@ np.linalg.eigvalsh(C)              # [1., 4.]
 \end{lstlisting}
 
 \begin{note}
-  \texttt{np.cov} assumes by default that each \emph{row} is a variable
-  and each column an observation, the opposite of the data-matrix
-  convention used in this book and in scikit-learn. Pass
-  \texttt{rowvar=False}, or you get an $N \times N$ matrix instead of a
-  $d \times d$ one.
+  \texttt{np.cov} 默认每一\emph{行}是一个变量，每一列是一次观测，这与本书和 scikit-learn 的数据矩阵约定相反。请传入 \texttt{rowvar=False}，否则得到的是 $N \times N$ 矩阵，而非所需的 $d \times d$ 矩阵。
 \end{note}
 
-\paragraph{A real dataset.}
-The digits dataset that ships with scikit-learn~\cite{pedregosa2011sklearn},
-a copy of the UCI Optical Recognition of Handwritten Digits
-data~\cite{alpaydin1998digits}, has $1797$ images of
-handwritten digits, each $8 \times 8$ pixels, flattened into vectors in
-$\R^{64}$ as in \Cref{sec:ch03-examples}. How many directions does the
-data really use?
+\paragraph{真实数据集。}
+scikit-learn 自带的手写数字数据集~\cite{pedregosa2011sklearn}来自 UCI 手写数字光学识别数据集~\cite{alpaydin1998digits}。它包含 $1797$ 张手写数字图像，每张有 $8 \times 8$ 个像素，按照 \Cref{sec:ch03-examples} 的方法展平成 $\R^{64}$ 中的向量。这些数据实际上用到了多少个方向？
 
 \begin{lstlisting}
 from sklearn.datasets import load_digits
@@ -1318,31 +894,17 @@ np.searchsorted(np.cumsum(ratio), 0.9) + 1    # 21 components for 90%
 Z = (X - mu) @ W               # shape (1797, 2): each image as 2 numbers
 \end{lstlisting}
 
-Twenty-one of the $64$ directions hold $90\%$ of the variance. Two hold
-only $28.5\%$, but even they separate the digits surprisingly well.
-\Cref{fig:ch04-digits} plots $300$ of the images by their two scores.
-Zeros, fours, and sixes form their own regions, and the overlapping groups
-in the middle are digits that look alike in a blurry $8 \times 8$
-picture.
+$64$ 个方向中，前 21 个就解释了 $90\%$ 的方差。前两个只解释了 $28.5\%$，却已能把不少数字区分开。\Cref{fig:ch04-digits} 按两项得分画出了 $300$ 张图像。数字 0、4 和 6 各自聚在不同区域，而中间重叠的几组数字，在模糊的 $8 \times 8$ 图像中本来就比较相像。
 
 \begin{figure}[ht]
   \centering
-  \colorlet{digit0}{blue!70!black}
-  \colorlet{digit1}{orange!85!black}
-  \colorlet{digit2}{green!50!black}
-  \colorlet{digit3}{red!75!black}
-  \colorlet{digit4}{violet!80!black}
-  \colorlet{digit5}{brown!80!black}
-  \colorlet{digit6}{magenta!75!black}
-  \colorlet{digit7}{gray!60!black}
-  \colorlet{digit8}{olive!85!black}
-  \colorlet{digit9}{cyan!60!black}
+  \colorlet{digit0}{blue!70!black} \colorlet{digit1}{orange!85!black} \colorlet{digit2}{green!50!black} \colorlet{digit3}{red!75!black} \colorlet{digit4}{violet!80!black} \colorlet{digit5}{brown!80!black} \colorlet{digit6}{magenta!75!black} \colorlet{digit7}{gray!60!black} \colorlet{digit8}{olive!85!black} \colorlet{digit9}{cyan!60!black}
   \begin{tikzpicture}[
     digitlabel/.style={font=\scriptsize\bfseries\sffamily, inner sep=0pt}]
     \begin{axis}[
       width=0.72\textwidth, height=0.6\textwidth,
       xmin=-34, xmax=34, ymin=-32, ymax=30,
-      xlabel={first principal component}, ylabel={second principal component},
+      xlabel={第一主成分}, ylabel={第二主成分},
       tick label style={font=\footnotesize},
       label style={font=\small},
       axis lines=box,
@@ -1405,18 +967,11 @@ picture.
       }
     \end{axis}
   \end{tikzpicture}
-  \caption{$300$ handwritten digits from the UCI digits
-    dataset~\cite{alpaydin1998digits}, as distributed with scikit-learn,
-    each $64$-dimensional image placed at its scores on the first two
-    principal components and drawn as its label. The two directions
-    explain only $28.5\%$ of the variance, yet several digits already
-    occupy their own regions.}
+  \caption{scikit-learn 收录的 UCI 手写数字数据集~\cite{alpaydin1998digits}中的 $300$ 个数字。每个 $64$ 维图像的位置由前两个主成分的得分决定，图中用对应的数字标签表示。尽管这两个方向只解释了 $28.5\%$ 的方差，仍有几类数字已经分出了各自的区域。}
   \label{fig:ch04-digits}
 \end{figure}
 
-Reconstructing from $k$ components and measuring the error relative to
-the spread of the data shows the trade-off. By Eckart--Young, the error is
-exactly $\sqrt{1 - \text{(proportion of variance kept)}}$:
+用 $k$ 个主成分重建数据，再把误差与数据的整体离散程度相比，就可以看出保留维度与重建精度之间的取舍。根据 Eckart–Young 定理，误差恰好为 $\sqrt{1 - \text{(proportion of variance kept)}}$：
 
 \begin{lstlisting}
 for k in [2, 10, 21, 30]:
@@ -1430,9 +985,7 @@ for k in [2, 10, 21, 30]:
 # 30  0.202
 \end{lstlisting}
 
-In practice, use scikit-learn's \texttt{PCA}, which wraps the same SVD,
-picks consistent signs, and can choose $k$ for you from a target
-proportion of variance:
+实际应用中可用 scikit-learn 的 \texttt{PCA}。它封装了同样的奇异值分解，按一致的约定选取符号，还能按目标方差解释率确定 $k$：
 
 \begin{lstlisting}
 from sklearn.decomposition import PCA
@@ -1446,62 +999,20 @@ Z = pca2.transform(X)              # centers, then projects
 PCA(n_components=0.9).fit(X).n_components_   # 21
 \end{lstlisting}
 
-Note that \texttt{components\_} stores the principal components as rows,
-like \texttt{Vt}, so it is the transpose of our \texttt{W}. When features
-are measured in different units, standardize them first, for example with
-\texttt{StandardScaler} from \texttt{sklearn.preprocessing}, as discussed in
-\Cref{sec:ch04-pca-geometry}.
+注意，\texttt{components\_} 像 \texttt{Vt} 一样，把每个主成分存为一行，所以它是前面 \texttt{W} 的转置。若各特征的计量单位不同，先做标准化，例如使用 \texttt{sklearn.preprocessing} 的 \texttt{StandardScaler}，见 \Cref{sec:ch04-pca-geometry} 的讨论。
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch04-summary}
 
 \begin{itemize}
-  \item An \emph{eigenvector} of a square matrix is a nonzero vector whose
-    direction the matrix does not change: $A\vect{v} = \lambda\vect{v}$.
-    The \emph{eigenvalue} $\lambda$ says whether vectors along it are
-    stretched, shrunk, flipped, or crushed to zero.
-  \item Repeated multiplication acts on eigenvectors as powers,
-    $A^k\vect{v} = \lambda^k\vect{v}$, so the eigenvalue of largest size
-    dominates over many steps. This drives power iteration, the exploding
-    and vanishing gradients of recurrent networks, and the step-size limit
-    of gradient descent, which is set by the largest eigenvalue of the
-    matrix of second derivatives.
-  \item Eigenvalues solve $\det(A - \lambda I) = 0$. They add up to the
-    trace and multiply to the determinant. In practice, compute them with
-    \texttt{np.linalg.eigh} for symmetric matrices, which returns them in
-    increasing order, and \texttt{np.linalg.eig} otherwise.
-  \item A general matrix may have too few eigenvectors, or none, but a
-    \emph{symmetric} matrix has $n$ orthogonal ones (the \emph{spectral
-    theorem}). It factors as $A = Q\Lambda Q^\top$: rotate, stretch along
-    the axes, rotate back.
-  \item Every matrix, of any shape, has a \emph{singular value
-    decomposition} $A = U\Sigma V^\top$, with orthogonal $U$ and $V$ and
-    singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$. It pairs input
-    directions with output directions, $A\vect{v}_i = \sigma_i\vect{u}_i$.
-    The $\vect{v}_i$ are eigenvectors of $A^\top A$, with eigenvalues
-    $\sigma_i^2$.
-  \item Geometrically, every matrix is a rotation, a stretch along the
-    axes, and another rotation. It maps the unit sphere to an ellipsoid
-    whose half-axes are $\sigma_i \vect{u}_i$; $\sigma_1$ is the largest
-    stretch, and the number of nonzero singular values is the
-    \emph{rank}.
-  \item The SVD writes a matrix as a sum of rank-one pieces
-    $\sigma_i \vect{u}_i \vect{v}_i^\top$. Keeping the $k$ largest gives the
-    best rank-$k$ approximation (Eckart--Young), with an error made of the
-    discarded singular values. This underlies compression, denoising, and
-    LoRA.
-  \item \emph{Principal component analysis} centers the data and finds the
-    directions of greatest variance: the eigenvectors of the covariance
-    matrix $C = \tilde{X}^\top\tilde{X}/(N - 1)$, or equivalently the right
-    singular vectors of the centered data. Eigenvalue $\lambda_j$ is the
-    variance along component $j$.
-  \item Projecting onto the first $k$ components keeps as much variance as
-    possible and, equivalently, minimizes the squared perpendicular
-    distance from the points to a $k$-dimensional flat surface. The new
-    coordinates are uncorrelated.
-  \item PCA depends on the units of the features, so standardize features
-    measured in different units. It finds only flat structure, and large
-    variance need not mean importance. In code, mind that
-    \texttt{np.linalg.svd} returns $V^\top$, and that both it and
-    scikit-learn's \texttt{PCA} store components as rows.
+  \item 方阵的\emph{特征向量}是一个非零向量：矩阵作用于它，只改变它的长度或正负，不把它转到其他轴向，即 $A\vect{v} = \lambda\vect{v}$。\emph{特征值} $\lambda$ 决定沿该方向的向量被拉长、缩短、反向，还是压成零。
+  \item 矩阵反复作用在特征向量上，相当于以特征值的幂来缩放，即 $A^k\vect{v} = \lambda^k\vect{v}$。因此经过多步后，绝对值最大的特征值会主导结果。这一现象解释了幂迭代的原理和循环网络中的梯度爆炸与消失，也关系到梯度下降的步长上限：这个上限由二阶导数矩阵的最大特征值决定。
+  \item 解 $\det(A - \lambda I) = 0$ 可得特征值。特征值之和等于迹，乘积等于行列式。实际计算时，对称矩阵用 \texttt{np.linalg.eigh}，结果按升序返回；其他矩阵用 \texttt{np.linalg.eig}。
+  \item 一般矩阵可能没有足够的特征向量，甚至在实数域内一个也没有。但\emph{对称}矩阵有 $n$ 个相互正交的特征向量，这就是\emph{谱定理}。分解 $A = Q\Lambda Q^\top$ 表示先旋转到坐标轴，沿轴缩放，再旋转回来。
+  \item 任意形状的矩阵都有\emph{奇异值分解} $A = U\Sigma V^\top$，其中 $U$ 与 $V$ 是正交矩阵，$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$ 为奇异值。它把输入方向与输出方向一一配对，即 $A\vect{v}_i = \sigma_i\vect{u}_i$。$\vect{v}_i$ 是 $A^\top A$ 的特征向量，特征值为 $\sigma_i^2$。
+  \item 从几何上看，任意矩阵都可以拆成旋转、沿坐标轴伸缩，再旋转。它把单位球面映成椭球面（可能退化），半轴长度为 $\sigma_i \vect{u}_i$。$\sigma_1$ 是最大伸缩倍数，非零奇异值的个数就是矩阵的\emph{秩}。
+  \item 奇异值分解把矩阵写成一系列秩一矩阵 $\sigma_i \vect{u}_i \vect{v}_i^\top$ 的和。保留奇异值最大的前 $k$ 项，就得到最佳秩 $k$ 近似（Eckart–Young 定理），且误差完全由舍弃的奇异值决定。这是压缩、去噪和 LoRA 背后的共同思路。
+  \item \emph{主成分分析}先将数据中心化，再找出方差最大的方向。这些方向是协方差矩阵 $C = \tilde{X}^\top\tilde{X}/(N - 1)$ 的特征向量，也就是中心化数据矩阵的右奇异向量。特征值 $\lambda_j$ 是数据沿主成分 $j$ 的方差。
+  \item 投影到前 $k$ 个主成分上，可以尽量保留方差；等价地，它最小化了各点到一个 $k$ 维平坦子空间的垂直距离平方和。新坐标互不相关。
+  \item PCA 的结果受特征单位影响，单位不同时应先标准化。它只能找出线性结构，且方差最大的方向不一定最重要。编程时注意，\texttt{np.linalg.svd} 返回的是 $V^\top$，而且它和 scikit-learn 的 \texttt{PCA} 都按行存放主成分。
 \end{itemize}

@@ -1,59 +1,53 @@
-# Practical Math for AI
+# 人工智能实用数学
 
-The math behind modern machine learning, taught through working code. Written for software engineers moving into AI: each chapter pairs the notation and intuition with runnable Python and a pointer to where the idea shows up in real AI systems.
+本书讲解现代机器学习所需的数学，面向打算转入人工智能领域的软件工程师。各章从数学符号和直观理解讲起，配有可运行的 Python 示例，并指出这些概念在实际 AI 系统中的用途。
 
-The book is written in LaTeX.
+本分支为简体中文版，包含前言、数学符号表与全部七章。原作者为 Jiangbo Qiu，英文原版保留在 `main` 分支。中文化涵盖正文、目录、图表说明与图中标签；公式、示例代码和参考文献条目保留原样。
 
-## Building
+## 阅读与编译
 
-Requires a TeX distribution (e.g. MacTeX or TeX Live) with `latexmk`.
+直接打开 [中文版教材 PDF](main.pdf)。从源码编译需要安装 TeX Live 或 MacTeX，并确保包含 XeLaTeX、`latexmk`、`ctex` 和 Fandol 字体。
 
-```sh
-make        # build main.pdf
-make watch  # rebuild on save
-make clean  # remove build artifacts
+在仓库根目录运行：
+
+```powershell
+latexmk -xelatex main.tex
 ```
 
-To build only the chapter you are drafting, uncomment the `\includeonly{...}` line in `main.tex`.
+使用 Make 时，`make` 生成 PDF，`make watch` 在保存后重新编译，`make clean` 清理生成文件。若只编译指定章节，可在 `main.tex` 中取消相应 `\includeonly{...}` 设置的注释。
 
-## Table of Contents
+## 目录
 
-**Front matter:** Preface, Notation
+**卷首：** 前言、数学符号
 
-**Part I: Functions and Derivatives**
+**第一篇　函数与导数**
 
-1. Convex Functions — why convexity matters for AI, common functions in AI, definition of a convex function
-2. Derivatives and Gradients — single-variable derivatives, partial derivatives and gradients, gradient descent
+1. 凸函数：凸性在 AI 中的作用、常用函数与凸函数的定义
+2. 导数与梯度：一元函数的导数、偏导数、梯度与梯度下降
 
-**Part II: Linear Algebra**
+**第二篇　线性代数**
 
-3. Vectors and Matrices — vectors and the inner product, matrices, matrix–vector multiplication as a linear transformation, matrix multiplication, the determinant
-4. Matrix Decompositions: Eigenvalues, SVD, and PCA
+3. 向量与矩阵：向量、内积、矩阵及矩阵乘法、矩阵与线性变换、行列式
+4. 矩阵分解：特征值、奇异值分解与主成分分析
 
-**Part III: Probability and Statistics**
+**第三篇　概率与统计**
 
-5. Probability Fundamentals — random variables, common distributions, conditional probability and Bayes' rule
-6. Statistics and Estimation — maximum likelihood (MLE) and maximum a posteriori (MAP) estimation
-7. Information Theory: Entropy, Cross-Entropy, and KL Divergence
+5. 概率基础：随机变量、常见分布、条件概率与贝叶斯公式
+6. 统计与估计：最大似然估计（MLE）与最大后验估计（MAP）
+7. 信息论：熵、交叉熵与 KL 散度
 
-## Layout
+## 文件结构
 
-```
-.
-├── main.tex            # Book root: parts and chapter includes
-├── preamble.tex        # Packages, theorem environments, notation macros
-├── references.bib      # Bibliography
-├── Makefile            # latexmk wrappers
-├── LICENSE             # MIT License
-├── frontmatter/        # Preface and notation
-├── assets/             # Shared images (on \graphicspath)
-└── chapters/
-    └── chNN-name/
-        └── chNN-name.tex   # Chapter source, with inline code listings
-```
+- `main.tex`：全书入口，组织各篇、各章。
+- `preamble.tex`：导言区，配置排版、定理环境和数学符号。
+- `references.bib`：参考文献数据。
+- `Makefile`：常用构建命令。
+- `frontmatter/`：前言和符号表。
+- `chapters/`：各章 LaTeX 源码，内含示例代码。
+- `assets/`：共用插图目录。
 
-## License
+## 许可证
 
-This book is open source and free to use under the [MIT License](LICENSE). That covers the text, figures, and code examples: you may use, copy, modify, and redistribute them for any purpose, as long as the copyright notice is kept.
+本书的正文、插图和代码示例均按 [MIT 许可证](LICENSE) 提供。可使用、复制、修改和再分发，但须保留原著作权声明及许可声明。
 
 Copyright © 2026 Jiangbo Qiu.

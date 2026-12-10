@@ -1,64 +1,37 @@
-\chapter{Statistics and Estimation}
+\chapter{统计与估计}
 \label{chap:ch06}
 
 % Chapter goal: turn data into parameter values. Show that maximum
 % likelihood and its relatives are where the standard loss functions
 % of machine learning come from.
 
-\Cref{chap:ch05} always knew the distribution. The coin had probability
-of heads $\theta = 0.8$, the waiting time had rate $\lambda = 2$, the
-Gaussian had mean $\mu$ and variance $\sigma^2$, and the questions were
-about the data those distributions would produce. Real problems run the
-other way. We have the data, a list of flips, measured times, or
-labeled images, and we do not know the parameters. \emph{Statistics} is
-the art of going from data back to the distribution that produced it,
-and \emph{estimation} is the part of it that names a value for each
-unknown parameter.
+在 \Cref{chap:ch05} 中，我们始终知道数据的分布：硬币正面朝上的概率为 $\theta = 0.8$，等待时间的速率参数为 $\lambda = 2$，高斯分布的均值是 $\mu$、方差是 $\sigma^2$。所问的都是这些分布会产生什么数据。实际问题常常反过来。我们手里有数据，如一串抛硬币的结果、一组测得的时间或一批标注图像，却不知道参数。\emph{统计}研究如何从数据反推产生它的分布，而\emph{估计}则是为各个未知参数给出一个具体值。
 
-This is also what training a model is. A neural network is a
-distribution with millions of parameters, and training picks their
-values from data. This chapter shows how that choice is made, and why
-the loss functions you meet in practice, squared error and
-cross-entropy, are not arbitrary: both fall out of one principle,
-maximum likelihood.
+训练模型也是如此。以神经网络为例，它可以定义一个有数百万参数的分布，训练就是用数据确定这些参数的值。本章将说明这些值是如何选出来的，以及实际使用的平方误差和交叉熵为何不是随意选定的：两者都可以从同一个原则推导出来，即最大似然。
 
-\section{Maximum Likelihood Estimation}
+\section{最大似然估计}
 \label{sec:ch06-mle}
 
-\subsection{The Idea}
+\subsection{基本思路}
 \label{sec:ch06-mle-idea}
 
-Someone hands us a coin and we flip it $N = 10$ times:
+有人给了我们一枚硬币，我们把它抛了 $N = 10$ 次：
 \[
   \text{H, T, H, H, H, T, H, H, T, H} ,
 \]
-$k = 7$ heads in all. What is the probability $\theta$ of heads for
-this coin? Most people answer $0.7$ without thinking. Maximum
-likelihood explains why that answer is right, and gives a recipe that
-works in cases where intuition has nothing to say.
+一共 $k = 7$ 次正面朝上。这枚硬币正面朝上的概率 $\theta$ 是多少？大多数人脱口而出的答案是 $0.7$。最大似然不仅解释了这个答案，还给出了一套方法，即使直觉不够用，也能据此估计参数。
 
-The idea is to try out candidate values of $\theta$ and ask, for each
-one: \emph{if this were the true value, how probable would the data we
-actually saw be?} The flips are independent, so by
-\Cref{sec:ch05-independence} the probability of this exact sequence is
-the product of the probabilities of its flips, $\theta$ for each head and
-$1 - \theta$ for each tail:
+思路是试几个 $\theta$ 的候选值，对每个值都问：\emph{如果它是真值，实际观测到的这串结果会以多大的概率出现？}各次投掷相互独立，所以根据 \Cref{sec:ch05-independence}，这个特定序列的概率是各次投掷结果的概率之积：每次正面对应 $\theta$，每次反面对应 $1 - \theta$。
 \[
   L(\theta) = \theta^7 (1 - \theta)^3 .
 \]
-Some values of $\theta$ make the data quite plausible and others make it
-very surprising:
+有些 $\theta$ 会让这串结果相对常见，有些则会让它很难出现：
 \[
   L(0.5) \approx 0.00098, \qquad
   L(0.7) \approx 0.00222, \qquad
   L(0.9) \approx 0.00048 .
 \]
-A fair coin produces exactly this sequence about once in a thousand
-tries; a coin with $\theta = 0.7$ does so more than twice as often. A
-coin with $\theta = 0.9$ would rarely give as many as three tails. The
-\emph{maximum likelihood estimate} is the value that makes the observed
-data most probable, and \Cref{fig:ch06-likelihood} shows that it is
-$\theta = 0.7$.
+用公平硬币投掷，平均约一千次试验才会出现一次完全相同的序列；若硬币的参数为 $\theta = 0.7$，同一序列出现的概率是它的两倍多。若参数为 $\theta = 0.9$，就很少出现多达三次的反面。\emph{最大似然估计}选取最有可能产生已观测数据的参数。由 \Cref{fig:ch06-likelihood} 可见，这个值是 $\theta = 0.7$。
 
 \begin{figure}[ht]
   \centering
@@ -68,7 +41,7 @@ $\theta = 0.7$.
       xmin=0, xmax=1, ymin=0, ymax=2.6,
       xtick={0, 0.5, 0.7, 1}, ytick={0, 1, 2},
       xlabel={$\theta$}, ylabel={$L(\theta) \times 10^3$},
-      axis lines*=left, title={\small likelihood},
+      axis lines*=left, title={\small 似然},
     ]
       \addplot[very thick, blue!60!black, domain=0:1, samples=150]
         {1000*x^7*(1-x)^3};
@@ -83,7 +56,7 @@ $\theta = 0.7$.
       xmin=0, xmax=1, ymin=-22, ymax=-4,
       xtick={0, 0.5, 0.7, 1}, ytick={-20, -15, -10, -5},
       xlabel={$\theta$}, ylabel={$\ell(\theta)$},
-      axis lines*=left, title={\small log-likelihood},
+      axis lines*=left, title={\small 对数似然},
     ]
       \addplot[very thick, blue!60!black, domain=0.04:0.985, samples=150]
         {7*ln(x) + 3*ln(1-x)};
@@ -91,150 +64,93 @@ $\theta = 0.7$.
       \fill[accent] (axis cs:0.7,-6.109) circle (2pt);
     \end{axis}
   \end{tikzpicture}
-  \caption{The likelihood $L(\theta) = \theta^7(1 - \theta)^3$ of $7$
-    heads in $10$ flips (left) and its logarithm $\ell(\theta)$ (right).
-    Both peak at the same place, $\hat\theta = 0.7$ (red). The dots on
-    the left mark $\theta = 0.5$ and $\theta = 0.9$, which explain the
-    data less well.}
+  \caption{$10$ 次投掷中出现 $7$ 次正面的似然 $L(\theta) = \theta^7(1 - \theta)^3$（左）及其对数 $\ell(\theta)$（右）。两条曲线在同一个位置 $\hat\theta = 0.7$ 达到峰值（红色）。左图还标出了 $\theta = 0.5$ 和 $\theta = 0.9$，这两个值对观测结果的解释都不如峰值处的参数。}
   \label{fig:ch06-likelihood}
 \end{figure}
 
-Notice what has changed since \Cref{chap:ch05}. There, $\theta$ was
-fixed and the data varied: $\theta^7(1 - \theta)^3$ was the probability
-of a sequence. Here the data are fixed, because they have already
-happened, and we vary $\theta$. The same formula, read as a function of
-the parameter, is called the \emph{likelihood}. It is a score for each
-candidate parameter, not a probability distribution over parameters: the
-area under the left curve of \Cref{fig:ch06-likelihood} is not $1$, and
-$L(0.7) = 0.0022$ does not mean ``$\theta$ is $0.7$ with probability
-$0.0022$''. Turning a likelihood into probabilities about $\theta$
-requires a prior and Bayes' rule, the subject of the next section.
+注意，与 \Cref{chap:ch05} 相比，这里的问题变了。前面是 $\theta$ 固定、数据可变，$\theta^7(1 - \theta)^3$ 表示某个序列的概率。现在观测已经发生，数据固定，变化的是 $\theta$。同一个公式作为参数的函数时，称为\emph{似然}。它给每个候选参数打分，并不是参数上的概率分布：\Cref{fig:ch06-likelihood} 左图曲线下的面积不是 $1$，而 $L(0.7) = 0.0022$ 的意思也不是“$\theta$ 以 $0.0022$ 的概率等于 $0.7$”。要用似然得到关于 $\theta$ 的概率，需要引入先验并应用贝叶斯公式，这正是下一节的内容。
 
-\subsection{The Mathematical Flow}
+\subsection{计算步骤}
 \label{sec:ch06-mle-flow}
 
-The coin shows the whole method in miniature. In general we have data
-$x_1, \dots, x_N$ and a family of distributions $p(x; \theta)$ from
-\Cref{sec:ch05-distributions}, and we assume the data points were drawn
-\emph{independently} from one member of the family. Such data are called
-\emph{independent and identically distributed}, or \emph{i.i.d.}
+抛硬币的例子把整套方法压缩到一个简单场景中。一般来说，我们有数据 $x_1, \dots, x_N$ 和 \Cref{sec:ch05-distributions} 介绍的一个分布族 $p(x; \theta)$，并假设各数据点都是从这个分布族的同一个成员中\emph{独立}抽取的。这样的数据称为\emph{独立同分布}，简称\emph{i.i.d.}。
 
-\begin{definition}[Likelihood and maximum likelihood estimate]
+\begin{definition}[似然与最大似然估计]
   \label{def:mle}
-  The \emph{likelihood} of a parameter value $\theta$ for i.i.d.\ data
-  $x_1, \dots, x_N$ is
+  对于独立同分布的\ 数据 $x_1, \dots, x_N$，参数值 $\theta$ 的\emph{似然}为
   \[
     L(\theta) = \prod_{i=1}^{N} p(x_i; \theta) ,
   \]
-  and the \emph{log-likelihood} is its logarithm,
+  对它取对数，就得到\emph{对数似然}：
   \[
     \ell(\theta) = \log L(\theta) = \sum_{i=1}^{N} \log p(x_i; \theta) .
   \]
-  The \emph{maximum likelihood estimate} (MLE) is the parameter value
-  that maximizes them,
+  \emph{最大似然估计}（MLE）就是使这两个函数取得最大值的参数：
   \[
     \hat\theta = \operatorname*{arg\,max}_{\theta}\, \ell(\theta) .
   \]
 \end{definition}
 
-The hat in $\hat\theta$ marks an estimate computed from data, as opposed
-to the true but unknown $\theta$. The notation $\operatorname*{arg\,max}$
-means ``the value of $\theta$ at which the maximum is reached'', not
-the maximum itself. For a continuous distribution, $p(x; \theta)$ is a
-density, and the likelihood is a product of densities; nothing else
-changes.
+$\hat\theta$ 上的帽子表示它是由数据得到的估计值，区别于真实但未知的 $\theta$。记号 $\operatorname*{arg\,max}$ 表示“取到最大值时的 $\theta$”，而不是最大值本身。如果是连续分布，$p(x; \theta)$ 表示密度，似然便是各密度值的乘积，其他步骤不变。
 
-\paragraph{Why take the logarithm?}
-The logarithm is increasing, so $L$ and $\ell = \log L$ go up and down
-together and peak at the same $\theta$, as \Cref{fig:ch06-likelihood}
-shows. We lose nothing by maximizing $\ell$ instead, and we gain three
-things.
+\paragraph{为什么要取对数？}
+对数函数单调递增，所以 $L$ 与 $\ell = \log L$ 同增同减，并在同一个 $\theta$ 处达到最大值，如 \Cref{fig:ch06-likelihood} 所示。改为最大化 $\ell$ 不改变结果，还带来三点好处。
 \begin{itemize}
-  \item \emph{Sums are easier than products.} The log of a product is a
-    sum of logs, and the derivative of a sum is the sum of the
-    derivatives, one per data point.
-  \item \emph{Exponents come down.} Many densities, such as the
-    Gaussian, are exponentials, and the logarithm undoes them, leaving
-    simple polynomials.
-  \item \emph{Numbers stay representable.} A product of a thousand
-    probabilities is far below the smallest number a computer can store,
-    and it rounds to $0$. The sum of their logarithms is an ordinary
-    negative number.
+  \item \emph{求和比连乘容易处理。} 乘积的对数等于各项对数之和；和的导数又等于各项导数之和，每个数据点对应其中一项。
+  \item \emph{可以把指数取下来。} 高斯密度等许多密度函数含有指数，取对数后指数被消去，只剩简单的多项式。
+  \item \emph{避免数值下溢。} 一千个概率的乘积可能远低于计算机能表示的最小正数，只能舍入为 $0$；而这些概率的对数之和仍是计算机能正常表示的负数。
 \end{itemize}
-Optimization software, and machine learning in general, prefers to
-minimize, so in practice we minimize the \emph{negative log-likelihood}
-(NLL) $-\ell(\theta)$, often divided by $N$ to make it an average over the
-data. Maximizing $\ell$ and minimizing $-\ell$ are the same problem.
+机器学习的优化软件通常按最小化问题来设计，实际中会最小化\emph{负对数似然}（NLL）$-\ell(\theta)$，并常除以 $N$，得到每个数据点的平均值。最大化 $\ell$ 与最小化 $-\ell$ 是同一个问题。
 
-\paragraph{The recipe.}
-Every maximum likelihood problem follows the same five steps.
+\paragraph{操作步骤。}
+求最大似然估计通常可以按下面五步进行。
 \begin{enumerate}
-  \item \emph{Choose a model.} Pick a family $p(x; \theta)$ that suits the
-    data: Bernoulli for yes-or-no outcomes, Gaussian for measurements,
-    and so on (\Cref{tab:ch05-distributions}).
-  \item \emph{Write the likelihood.} Assuming i.i.d.\ data, $L(\theta) =
-    \prod_i p(x_i; \theta)$.
-  \item \emph{Take the logarithm}, turning the product into the sum
-    $\ell(\theta) = \sum_i \log p(x_i; \theta)$, and simplify.
-  \item \emph{Maximize.} Set the derivative to zero, $\ell'(\theta) = 0$,
-    or the gradient $\nabla \ell(\theta) = \vect{0}$ when there are several
-    parameters (\Cref{sec:ch02-gradient}), and solve. When the equation
-    cannot be solved by hand, run gradient descent on $-\ell$
-    (\Cref{sec:ch02-gd}) instead.
-  \item \emph{Check.} Make sure the solution is a maximum and not a
-    minimum, for example with the second derivative, and that it makes
-    sense.
+  \item \emph{选模型。} 针对数据选合适的分布族 $p(x; \theta)$：二元结果可以用伯努利分布，连续测量值可以从高斯分布考虑，等等（见 \Cref{tab:ch05-distributions}）。
+  \item \emph{写似然。} 假设数据独立同分布\ ，则 $L(\theta) =
+    \prod_i p(x_i; \theta)$。
+  \item \emph{取对数}，把乘积写成和 $\ell(\theta) = \sum_i \log p(x_i; \theta)$，再化简。
+  \item \emph{求最大值。} 令导数为零，$\ell'(\theta) = 0$；有多个参数时，令梯度 $\nabla \ell(\theta) = \vect{0}$ 为零（见 \Cref{sec:ch02-gradient}），再求解。无法手算时，可对 $-\ell$ 跑梯度下降（见 \Cref{sec:ch02-gd}）。
+  \item \emph{检验。} 确认求出的是最大值而不是最小值，例如检查二阶导数，同时看看解是否符合问题设定。
 \end{enumerate}
-The examples below run through this recipe for the distributions of
-\Cref{chap:ch05}.
+下面用 \Cref{chap:ch05} 的几种分布演示这套步骤。
 
-\begin{example}[Bernoulli]
+\begin{example}[伯努利分布]
   \label{ex:ch06-mle-bernoulli}
-  We observe $N$ coin flips $x_i \in \{0, 1\}$, $k$ of them heads. The
-  model is Bernoulli, $p(x; \theta) = \theta^x (1 - \theta)^{1 - x}$, so
-  the likelihood is $\theta^k (1 - \theta)^{N - k}$ and
+  观测到 $N$ 次抛硬币结果 $x_i \in \{0, 1\}$，其中有 $k$ 次正面。模型采用伯努利分布 $p(x; \theta) = \theta^x (1 - \theta)^{1 - x}$，所以似然为 $\theta^k (1 - \theta)^{N - k}$，而且
   \[
     \ell(\theta) = k \log\theta + (N - k) \log(1 - \theta) .
   \]
-  Its derivative is
+  它的导数为
   \[
     \ell'(\theta) = \frac{k}{\theta} - \frac{N - k}{1 - \theta} .
   \]
-  Setting it to zero gives $k(1 - \theta) = (N - k)\theta$, which
-  simplifies to $k = N\theta$, so
+  令导数为零得到 $k(1 - \theta) = (N - k)\theta$，化简为 $k = N\theta$，因此
   \[
     \hat\theta = \frac{k}{N} ,
   \]
-  the fraction of heads. With $k = 7$ and $N = 10$ this is $0.7$, the
-  intuitive answer. To check that it is a maximum, the second derivative
-  $\ell''(\theta) = -k/\theta^2 - (N - k)/(1 - \theta)^2$ is negative for
-  every $\theta$, so $\ell$ is concave (\Cref{sec:ch01-concave}), and the
-  point where its slope is zero is its only maximum.
+  这就是正面出现的比例。当 $k = 7$ 且 $N = 10$ 时，结果为 $0.7$，符合直觉。为确认它确实给出最大值，注意二阶导数 $\ell''(\theta) = -k/\theta^2 - (N - k)/(1 - \theta)^2$ 对任意 $\theta$ 都为负。因此 $\ell$ 是凹函数（见 \Cref{sec:ch01-concave}），斜率为零的点是它唯一的最大值点。
 \end{example}
 
-\begin{example}[Gaussian]
+\begin{example}[高斯分布]
   \label{ex:ch06-mle-gaussian}
-  A sensor reports five readings of the same quantity,
+  某传感器对同一个量给出五次读数：
   \[
     2.1, \quad 1.7, \quad 2.6, \quad 2.2, \quad 1.9 ,
   \]
-  and we model them as draws from $\mathcal{N}(\mu, \sigma^2)$ with both
-  parameters unknown. The log of the Gaussian density of
-  \Cref{def:gaussian} is $-\tfrac12\log(2\pi\sigma^2) - (x -
-  \mu)^2/(2\sigma^2)$, so for $N$ data points
+  假定这些读数来自 $\mathcal{N}(\mu, \sigma^2)$，且两个参数都未知。\Cref{def:gaussian} 中的高斯密度取对数后为 $-\tfrac12\log(2\pi\sigma^2) - (x -
+  \mu)^2/(2\sigma^2)$，因此对 $N$ 个数据点有
   \[
     \ell(\mu, \sigma^2) = -\frac{N}{2}\log(2\pi\sigma^2)
       - \frac{1}{2\sigma^2}\sum_{i=1}^{N} (x_i - \mu)^2 .
   \]
-  There are two parameters, so we set both partial derivatives to zero.
-  For $\mu$,
+  由于有两个参数，把两个偏导数分别设为零。先对 $\mu$ 求解：
   \[
     \frac{\partial \ell}{\partial \mu}
     = \frac{1}{\sigma^2} \sum_{i=1}^{N} (x_i - \mu) = 0
     \quad\Longrightarrow\quad
     \hat\mu = \frac{1}{N}\sum_{i=1}^{N} x_i = \bar{x} ,
   \]
-  the sample mean. For $\sigma^2$, treating it as a single variable,
+  这就是样本均值。再把 $\sigma^2$ 看作一个整体变量来求解：
   \[
     \frac{\partial \ell}{\partial \sigma^2}
     = -\frac{N}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^{N} (x_i - \mu)^2
@@ -242,190 +158,105 @@ The examples below run through this recipe for the distributions of
     \quad\Longrightarrow\quad
     \hat\sigma^2 = \frac{1}{N}\sum_{i=1}^{N} (x_i - \hat\mu)^2 ,
   \]
-  the average squared distance from the sample mean. For the five
-  readings, $\hat\mu = 10.5/5 = 2.1$, the deviations are $0$, $-0.4$,
-  $0.5$, $0.1$, $-0.2$, and $\hat\sigma^2 = 0.46/5 = 0.092$, a standard
-  deviation of $\hat\sigma \approx 0.30$.
+  即各读数到样本均值的平方距离的平均值。对于这五个读数，$\hat\mu = 10.5/5 = 2.1$，各读数与均值的差为 $0$、$-0.4$、$0.5$、$0.1$、$-0.2$；由此得到 $\hat\sigma^2 = 0.46/5 = 0.092$，标准差为 $\hat\sigma \approx 0.30$。
 \end{example}
 
-The maximum likelihood estimate of the variance divides by $N$, while
-the sample covariance of \Cref{sec:ch04-pca-variance} divided by $N -
-1$. Both are in use. Dividing by $N$ gives the parameter that makes the
-data most probable; dividing by $N - 1$ corrects a small tendency of
-$\hat\sigma^2$ to come out too low, because the deviations are measured
-from $\bar{x}$, which sits in the middle of the data, rather than from
-the true mean. The difference vanishes as $N$ grows; we return to it
-later in the chapter.
+方差的最大似然估计除以 $N$，而 \Cref{sec:ch04-pca-variance} 中的样本协方差除以 $N -
+1$。两种定义都很常见。除以 $N$ 得到最有可能产生观测数据的参数；除以 $N - 1$ 则纠正 $\hat\sigma^2$ 略偏小的倾向。偏小是因为偏差是相对于位于样本中心的 $\bar{x}$ 计算的，而不是相对于真实均值。随着 $N$ 增大，两种结果趋于一致，本章后面还会讨论。
 
-\begin{example}[Exponential]
+\begin{example}[指数分布]
   \label{ex:ch06-mle-exponential}
-  The gaps between five requests to the server of
-  \Cref{ex:ch05-exponential} are $0.3$, $0.8$, $0.1$, $0.6$, and $0.2$
-  seconds. With the exponential density $\lambda e^{-\lambda t}$,
+  \Cref{ex:ch05-exponential} 中，服务器请求的五次间隔为 $0.3$、$0.8$、$0.1$、$0.6$ 和 $0.2$ 秒。采用指数密度 $\lambda e^{-\lambda t}$，可得
   \[
     \ell(\lambda) = \sum_{i=1}^{N} \bigl(\log\lambda - \lambda t_i\bigr)
     = N\log\lambda - \lambda \sum_{i=1}^{N} t_i ,
     \qquad
     \ell'(\lambda) = \frac{N}{\lambda} - \sum_{i=1}^{N} t_i .
   \]
-  Setting the derivative to zero gives $\hat\lambda = N / \sum_i t_i =
-  1/\bar{t}$. The average gap is $2/5 = 0.4$ seconds, so $\hat\lambda =
-  2.5$ requests per second. Since the mean of the exponential is
-  $1/\lambda$, the estimate simply matches the model's mean to the
-  sample mean.
+  令导数为零得到 $\hat\lambda = N / \sum_i t_i =
+  1/\bar{t}$。平均间隔为 $2/5 = 0.4$ 秒，因此请求速率估计为每秒 $\hat\lambda =
+  2.5$ 次。由于指数分布的均值为 $1/\lambda$，这一估计实际上就是令模型均值等于样本均值。
 \end{example}
 
-In all three examples the maximum likelihood estimate turned out to be
-a natural summary of the data: a fraction, an average, an average squared
-deviation. That is reassuring, but the method's real value is that it
-keeps working when no natural summary suggests itself, as in the models
-of the next subsection.
+以上三个例子的最大似然估计都是自然的统计量：样本比例、样本均值或平均平方偏差。但这个方法真正有用的地方，在于即使看不出该用哪个统计量，它依然能给出估计。下一小节的模型就是例子。
 
-\subsection{Maximum Likelihood in Machine Learning}
+\subsection{机器学习中的最大似然}
 \label{sec:ch06-mle-ml}
 
-A supervised model does not describe the inputs $\vect{x}$; it
-describes the label $y$ \emph{given} the input, through a conditional
-distribution $p(y \mid \vect{x}; \vect{w})$ whose parameters $\vect{w}$
-are the model's weights. The data are pairs $(\vect{x}_i, y_i)$, and the
-log-likelihood is
+监督学习模型不描述输入 $\vect{x}$ 本身，而是通过条件分布 $p(y \mid \vect{x}; \vect{w})$ 描述\emph{给定}输入时的标签 $y$。这个分布的参数 $\vect{w}$ 就是模型权重。数据由成对观测 $(\vect{x}_i, y_i)$ 组成，对数似然为
 \[
   \ell(\vect{w}) = \sum_{i=1}^{N} \log p(y_i \mid \vect{x}_i; \vect{w}) .
 \]
-Training by maximum likelihood means choosing the weights that make the
-observed labels most probable. Two choices of $p(y \mid \vect{x};
-\vect{w})$ give the two most common loss functions.
+用最大似然训练，就是选择一组权重，使模型给实际观测标签赋予尽可能高的概率。为 $p(y \mid \vect{x};
+\vect{w})$ 选取不同的分布，就会推导出两种最常见的损失函数。
 
-\paragraph{Regression: Gaussian noise gives squared error.}
-Suppose the target is a linear function of the input plus Gaussian
-noise,
+\paragraph{回归：高斯噪声导出平方误差。}
+假设目标等于输入的线性函数加上高斯噪声：
 \[
   y = \vect{w}^\top\vect{x} + b + \varepsilon,
   \qquad \varepsilon \sim \mathcal{N}(0, \sigma^2) .
 \]
-By \cref{eq:ch05-gaussian-affine}, $y$ given $\vect{x}$ is then
-Gaussian with mean $\hat{y} = \vect{w}^\top\vect{x} + b$, the model's
-prediction, and variance $\sigma^2$. The log-likelihood is the one of
-\Cref{ex:ch06-mle-gaussian}, with each data point having its own mean
-$\hat{y}_i$:
+根据 \cref{eq:ch05-gaussian-affine}，给定 $\vect{x}$ 时，$y$ 服从高斯分布，均值是模型的预测值 $\hat{y} = \vect{w}^\top\vect{x} + b$，方差为 $\sigma^2$。对数似然与 \Cref{ex:ch06-mle-gaussian} 的写法一样，只是每个数据点都有自己的均值 $\hat{y}_i$：
 \[
   \ell(\vect{w}, b) = -\frac{N}{2}\log(2\pi\sigma^2)
     - \frac{1}{2\sigma^2}\sum_{i=1}^{N} (y_i - \hat{y}_i)^2 .
 \]
-The first term does not involve the weights, and the second is a
-negative constant times the sum of squared errors. So
+第一项与权重无关，第二项等于一个负常数乘以误差平方和。因此
 \[
   \text{maximizing the likelihood}
   \quad\Longleftrightarrow\quad
   \text{minimizing } \sum_{i=1}^{N} (y_i - \hat{y}_i)^2 .
 \]
-\emph{Least squares is maximum likelihood under Gaussian noise.} The
-squared error is not an arbitrary choice of loss; it is what the
-Gaussian assumption implies. As a bonus, maximizing over $\sigma^2$ as
-in \Cref{ex:ch06-mle-gaussian} gives $\hat\sigma^2 = \frac1N\sum_i (y_i
-- \hat{y}_i)^2$, the mean squared error of the fitted model, which tells
-us how much noise is left.
+\emph{在高斯噪声假设下，最小二乘就是最大似然估计。} 平方误差是从高斯假设推导出来的，并非随意指定。进一步，照 \Cref{ex:ch06-mle-gaussian} 的方法对 $\sigma^2$ 求最大值，可得 $\hat\sigma^2 = \frac1N\sum_i (y_i
+- \hat{y}_i)^2$，也就是模型拟合后的均方误差，用来衡量剩余噪声的大小。
 
-The derivation also says when squared error is the wrong loss. Gaussian
-tails are thin (\Cref{sec:ch05-gaussian}), so the Gaussian model regards
-a residual of five standard deviations as almost impossible, and the
-squared error punishes it heavily. If the data contain occasional wild
-outliers, a few bad points can drag the whole fit. Assuming
-heavier-tailed noise, such as the Laplace distribution with density
-proportional to $e^{-|\varepsilon|/s}$, leads by the same steps to the
-absolute error $\sum_i |y_i - \hat{y}_i|$, which is far less sensitive
-to outliers.
+这一推导也说明了平方误差何时不合适。高斯分布的尾部很薄（见 \Cref{sec:ch05-gaussian}），所以高斯模型认为偏离五个标准差的残差几乎不可能，平方误差会给它很大的惩罚。如果数据中偶尔有极端离群值，少数异常点就可能把整个拟合结果拉偏。若采用尾部较厚的噪声分布，例如密度正比于 $e^{-|\varepsilon|/s}$ 的拉普拉斯分布，用同样的步骤就会得到绝对误差 $\sum_i |y_i - \hat{y}_i|$，它对离群值没那么敏感。
 
-\paragraph{Classification: Bernoulli labels give cross-entropy.}
-For a label $y \in \{0, 1\}$, logistic regression
-(\Cref{sec:ch01-ai-functions}) predicts the probability of $y = 1$,
+\paragraph{分类：伯努利标签导出交叉熵。}
+对于标签 $y \in \{0, 1\}$，逻辑回归（\Cref{sec:ch01-ai-functions}）预测 $y = 1$ 的概率：
 \[
   \hat{p} = \sigma(\vect{w}^\top\vect{x} + b),
 \]
-and models the label as Bernoulli with parameter $\hat{p}$. The log of
-the Bernoulli PMF $\hat{p}^{y}(1 - \hat{p})^{1 - y}$ is $y \log\hat{p} +
-(1 - y)\log(1 - \hat{p})$, so the average negative log-likelihood is
+并假设该标签服从参数为 $\hat{p}$ 的伯努利分布。伯努利概率质量函数 $\hat{p}^{y}(1 - \hat{p})^{1 - y}$ 的对数为 $y \log\hat{p} +
+(1 - y)\log(1 - \hat{p})$，所以平均负对数似然为
 \[
   -\frac{1}{N}\,\ell(\vect{w}, b)
   = -\frac{1}{N}\sum_{i=1}^{N}
     \Bigl[\, y_i \log\hat{p}_i + (1 - y_i)\log(1 - \hat{p}_i) \Bigr] .
 \]
-This is the \emph{binary cross-entropy} loss. For $K$ classes, with a
-softmax output $\hat{\vect{p}}_i$ and one-hot labels $\vect{y}_i$, the
-categorical log-PMF of \Cref{sec:ch05-categorical} gives the
-\emph{cross-entropy} loss $-\frac1N\sum_i\sum_k y_{ik}\log\hat{p}_{ik}$ in
-the same way. Unlike least squares, there is no formula for the best
-weights, but the gradient is simple. With $z = \vect{w}^\top\vect{x} +
-b$ and the sigmoid derivative $\sigma'(z) = \sigma(z)(1 - \sigma(z))$ of
-\Cref{ex:ch02-sigmoid}, the loss of one example has
+这就是\emph{二元交叉熵}损失。对 $K$ 个类别，设 softmax 输出为 $\hat{\vect{p}}_i$，独热标签为 $\vect{y}_i$，用 \Cref{sec:ch05-categorical} 中类别分布的对数概率质量函数，同样可推出\emph{交叉熵}损失 $-\frac1N\sum_i\sum_k y_{ik}\log\hat{p}_{ik}$。与最小二乘不同，最优权重没有闭式公式，不过梯度很简单。利用 $z = \vect{w}^\top\vect{x} +
+b$ 以及 \Cref{ex:ch02-sigmoid} 中的 Sigmoid 导数 $\sigma'(z) = \sigma(z)(1 - \sigma(z))$，可得单个样本的损失满足
 \[
   \frac{\partial}{\partial z}
   \Bigl(-y\log\sigma(z) - (1 - y)\log\bigl(1 - \sigma(z)\bigr)\Bigr)
   = \hat{p} - y ,
 \]
-so by the chain rule the gradient with respect to $\vect{w}$ is
-$(\hat{p} - y)\,\vect{x}$: prediction minus label, times the input.
-Gradient descent on this loss is how logistic regression is trained.
-The negative log-likelihood is also convex in $(\vect{w}, b)$, so by
-\Cref{thm:ch01-local-global} gradient descent cannot get stuck in a
-poor local minimum.
+所以，根据链式法则，对 $\vect{w}$ 的梯度为 $(\hat{p} - y)\,\vect{x}$，即预测值减去标签，再乘以输入。逻辑回归就是对这一损失做梯度下降来训练的。负对数似然关于 $(\vect{w}, b)$ 还是凸的，因此由 \Cref{thm:ch01-local-global} 可知，梯度下降不会卡在比全局最优更差的局部极小值。
 
 \begin{aibox}
-  Almost every model you will train is fit by maximum likelihood, even
-  when the documentation only mentions a loss function.
+  即使文档只列出了损失函数，你训练的许多模型实际也是按最大似然拟合的。
   \begin{itemize}
-    \item \texttt{MSELoss} in PyTorch is the negative log-likelihood of a
-      Gaussian with fixed variance, up to constants.
-    \item \texttt{BCEWithLogitsLoss} and \texttt{CrossEntropyLoss} are
-      the negative log-likelihoods of Bernoulli and categorical labels.
-    \item Pretraining a language model is maximum likelihood on text.
-      By the chain rule of \Cref{sec:ch05-conditional}, the
-      log-likelihood of a document is the sum of the log-probabilities
-      of each token given the ones before it, and the training loss is
-      its negative, averaged over tokens. The \emph{perplexity} that
-      language-model papers report is $e$ raised to this average.
+    \item PyTorch 中的 \texttt{MSELoss} 与方差固定的高斯模型的负对数似然仅差常数项和比例因子。
+    \item \texttt{BCEWithLogitsLoss} 和 \texttt{CrossEntropyLoss} 分别对应伯努利标签与类别标签的负对数似然。
+    \item 语言模型的预训练就是对文本做最大似然估计。按 \Cref{sec:ch05-conditional} 的链式法则，文档的对数似然等于各词元在给定前文时的对数概率之和。训练损失取其负值，再对词元数求平均。语言模型论文常报告的\emph{困惑度}就是以 $e$ 为底、以这个平均值为指数得到的数。
   \end{itemize}
-  Choosing a loss is choosing a noise model. When a loss seems not to
-  fit the problem, ask what distribution it assumes.
+  选择损失函数，也是在选择噪声模型。如果损失函数似乎不适合当前问题，不妨先问问它假定了怎样的分布。
 \end{aibox}
 
-\subsection{When Maximum Likelihood Goes Wrong}
+\subsection{最大似然什么时候会失灵？}
 \label{sec:ch06-mle-limits}
 
-Maximum likelihood trusts the data completely, and that is both its
-strength and its weakness. Flip a new coin three times and get three
-heads. The estimate of \Cref{ex:ch06-mle-bernoulli} is $\hat\theta = 3/3
-= 1$: the coin always lands heads, and a tail is impossible. Nobody
-believes this after three flips, yet nothing in the method objects. With
-little data, the parameter that fits the data best fits the accidents
-of the sample along with the truth. This is \emph{overfitting}, and it
-gets worse as the number of parameters grows relative to the number of
-data points. A model with millions of weights trained by pure maximum
-likelihood on a small data set can memorize the training labels and
-predict poorly on anything new.
+最大似然完全相信观测数据，这既是优点，也是缺点。拿一枚新硬币抛三次，三次都是正面。\Cref{ex:ch06-mle-bernoulli} 的最大似然估计为 $\hat\theta = 3/3
+= 1$，意思是这枚硬币永远只出正面，不可能出反面。只抛三次，没有人会相信这个结论，但最大似然本身无法排除它。数据很少时，最贴合样本的参数会把真实规律和样本中的偶然现象一起拟合进去。这就是\emph{过拟合}。参数相对于数据越多，问题往往越严重。一个有数百万个权重的模型，如果只在小数据集上做最大似然训练，可能记住训练标签，却对新样本预测不准。
 
-The other weakness is that the answer can only be as good as the model.
-Maximum likelihood finds the best parameters \emph{within the chosen
-family}. If the data are not Gaussian, the best Gaussian may still
-describe them badly, and if the data are not independent, the product
-formula for the likelihood is wrong to begin with.
+另一个缺点是，结果受限于模型本身。最大似然只能在\emph{选定的分布族内}找到最好的参数。如果数据不服从高斯分布，即使拟合最好的高斯分布也可能描述得很差；如果数据并不独立，似然从一开始就不能直接写成各项边缘概率的乘积。
 
-On the positive side, when the model is right and the data are
-plentiful, maximum likelihood is hard to beat. As $N$ grows, the
-estimate converges to the true parameter, and no other reasonable
-estimator gets there with smaller error. The problems above are
-problems of small data and wrong models. The first one has a principled
-fix: combine the likelihood with a prior that says, for example, that
-coins are usually close to fair. That is the subject of the next
-section.
+另一方面，当模型设定正确且数据充足时，最大似然估计通常很难被超越。在常见的正则条件下，随着 $N$ 增大，估计会收敛到真实参数，并达到最优的渐近效率。上面的问题来自数据过少或模型假设不当。对于前一个问题，有个有根据的改进办法：把似然与先验结合，例如先验可以表达“硬币一般接近公平”。这就是下一节的主题。
 
-\subsection{In Code: Fitting Distributions and Models}
+\subsection{代码示例：拟合分布与模型}
 \label{sec:ch06-mle-code}
 
-For the distributions of \Cref{sec:ch06-mle-flow}, the maximum
-likelihood estimates are one-line summaries of the data. Simulating data
-from known parameters and estimating them back is the best way to check
-a formula:
+对于 \Cref{sec:ch06-mle-flow} 中的分布，最大似然估计通常只需一行代码来计算样本统计量。用已知参数模拟数据，再反过来估计这些参数，是检查公式的好办法：
 
 \begin{lstlisting}
 import numpy as np
@@ -443,18 +274,10 @@ t = rng.exponential(scale=0.5, size=1000)   # rate 2 (scale = 1/rate)
 \end{lstlisting}
 
 \begin{warning}
-  \texttt{np.std} and \texttt{np.var} divide by $N$ by default, which is
-  the maximum likelihood estimate, while \texttt{np.cov}, pandas'
-  \texttt{.std()}, and \texttt{torch.std} divide by $N - 1$. Pass
-  \texttt{ddof=1} or \texttt{ddof=0} to choose explicitly. For the five
-  sensor readings of \Cref{ex:ch06-mle-gaussian}, the two give variances
-  $0.092$ and $0.115$.
+  \texttt{np.std} 和 \texttt{np.var} 默认除以 $N$，得到最大似然估计；\texttt{np.cov}、pandas 的 \texttt{.std()} 以及 \texttt{torch.std} 则默认除以 $N - 1$。可以显式传入 \texttt{ddof=1} 或 \texttt{ddof=0} 来选择。对 \Cref{ex:ch06-mle-gaussian} 的五条传感器读数，两种做法得到的方差分别是 $0.092$ 和 $0.115$。
 \end{warning}
 
-When no formula is available, minimize the negative log-likelihood
-numerically. Here it is done for the Gaussian, where we can compare with
-the formula. The standard deviation must be positive, so we optimize its
-logarithm, which can be any real number:
+没有现成公式时，可以用数值方法最小化负对数似然。这里以高斯分布为例，因为有解析结果可供核对。标准差必须为正，所以优化它的对数，后者可以是任意实数：
 
 \begin{lstlisting}
 from scipy import optimize, stats
@@ -469,10 +292,7 @@ res.x[0], np.exp(res.x[1])          # 4.98, 2.05: same as the formulas
 stats.norm.fit(x)                   # (4.98, 2.05): SciPy's built-in MLE
 \end{lstlisting}
 
-Every distribution in \texttt{scipy.stats} has a \texttt{fit} method
-that does exactly this. For linear regression with Gaussian noise,
-maximum likelihood is least squares, which NumPy solves directly. The
-noise level comes out as the root mean squared residual:
+\texttt{scipy.stats} 中的每个分布都提供 \texttt{fit} 方法来完成拟合。对于高斯噪声下的线性回归，最大似然估计就是最小二乘，NumPy 可以直接求解。噪声标准差的估计值等于残差的均方根：
 
 \begin{lstlisting}
 N = 200
@@ -486,9 +306,8 @@ resid = y - X @ w_hat
 np.sqrt(np.mean(resid**2))              # 1.56: sigma_hat
 \end{lstlisting}
 
-Logistic regression has no formula, so we minimize the binary
-cross-entropy by gradient descent, using the gradient $(\hat{p} -
-y)\,\vect{x}$ derived above, averaged over the data:
+逻辑回归没有闭式解，因此用梯度下降最小化二元交叉熵。梯度采用前面推导的 $(\hat{p} -
+y)\,\vect{x}$，再对数据取平均：
 
 \begin{lstlisting}
 N = 500
@@ -506,70 +325,41 @@ for step in range(2000):
 w, b                                    # [1.92 -1.00], 0.51
 \end{lstlisting}
 
-The estimates land close to the true weights $(2, -1)$ and bias $0.5$,
-and they get closer as $N$ grows. Libraries such as scikit-learn's
-\texttt{LogisticRegression} solve the same problem with faster
-optimizers, and, by default, with a penalty on large weights, which the
-next section explains as a prior.
+估计接近真实权重 $(2, -1)$ 和偏置 $0.5$，而且随着 $N$ 增大会更接近。scikit-learn 的 \texttt{LogisticRegression} 等实现使用更快的优化方法，默认还会惩罚较大的权重。下一节将说明这种惩罚如何解释为先验。
 
-\section{Maximum A Posteriori Estimation}
+\section{最大后验估计}
 \label{sec:ch06-map}
 
-\subsection{The Idea}
+\subsection{基本思路}
 \label{sec:ch06-map-idea}
 
-Flip a coin three times and get three heads. Maximum likelihood
-concludes that the coin always lands heads (\Cref{sec:ch06-mle-limits}),
-and we reject that conclusion at once. Why? Not because of anything in
-the three flips, which really are best explained by $\theta = 1$, but
-because of what we knew \emph{before} flipping: almost every coin is
-close to fair, and coins that never land tails essentially do not
-exist. Three heads in a row happens to a fair coin one time in eight.
-That is unusual, but much less unusual than a two-headed coin.
+抛一枚硬币三次，三次都是正面。最大似然估计说，这枚硬币永远只会出正面（\Cref{sec:ch06-mle-limits}），而我们立刻会否定这个结论。为什么？不是因为这三次结果，单看数据，$\theta = 1$ 确实最容易产生它们。我们还知道抛硬币\emph{之前}的信息：绝大多数硬币接近公平，几乎不存在永远不会出反面的硬币。公平硬币连续三次出正面的概率是八分之一，虽然不算常见，却比一枚两面都是正面的硬币常见得多。
 
-Maximum likelihood has no place to put this kind of knowledge. Bayes'
-rule does. In \Cref{sec:ch05-bayes-rule}, we combined a \emph{prior}, how
-plausible each hypothesis was before seeing the evidence, with a
-\emph{likelihood}, how well each hypothesis explains the evidence, to
-get a \emph{posterior}:
+最大似然无法纳入这类信息，但贝叶斯公式可以。在 \Cref{sec:ch05-bayes-rule} 中，我们把\emph{先验}（看数据之前各假设有多可信）与\emph{似然}（各假设与证据有多吻合）结合起来，得到\emph{后验}：
 \[
   \text{posterior} \;\propto\; \text{likelihood} \times \text{prior} .
 \]
-\Cref{ex:ch05-coins} already did this for a bag of three coins. The
-hypotheses were three values of $\theta$, and after three heads the
-posterior put probability $0.794$ on $\theta = 0.8$, the most probable
-value. Choosing the parameter with the highest posterior probability is
-\emph{maximum a posteriori} estimation, or \emph{MAP}. (\emph{A
-posteriori} is Latin for ``from what comes after'': after the data.)
+\Cref{ex:ch05-coins} 已用这个方法处理过袋子里有三枚硬币的例子。三个假设对应 $\theta$ 的三个取值。连续三次掷出正面后，后验概率最大的取值是 $\theta = 0.8$，其概率为 $0.794$。选取后验概率最大的参数，就是\emph{最大后验}估计，简称\emph{MAP}。（\emph{A posteriori} 是拉丁文，意为“依据后来的信息”，这里指观察数据之后。）
 
-The only thing that changes for a real coin is that $\theta$ can be any
-number in $[0, 1]$, not one of three, so the prior has to be a density
-over $[0, 1]$. Then MAP picks the peak of the posterior density. In
-short:
+对于一枚真实硬币，差别只在于 $\theta$ 能取 $[0, 1]$ 中的任意实数，而不是三个固定值之一。因此先验必须用 $[0, 1]$ 上的密度表示，MAP 选取的是后验密度的峰值所在位置。简单说：
 \begin{itemize}
-  \item MLE asks: which parameter makes the data most probable?
-  \item MAP asks: which parameter is most probable, given the data
-    \emph{and} what we knew before?
+  \item 最大似然估计问的是：哪个参数最有可能产生这批数据？
+  \item 最大后验估计问的是：结合观测数据\emph{和}已有知识，哪个参数最可信？
 \end{itemize}
 
-\subsection{The Mathematical Flow}
+\subsection{计算步骤}
 \label{sec:ch06-map-flow}
 
-Write $\mathcal{D} = \{x_1, \dots, x_N\}$ for the data and $p(\theta)$
-for the prior density of the parameter. Bayes' rule for densities
-(\Cref{sec:ch05-bayes-rule}) gives the posterior
+用 $\mathcal{D} = \{x_1, \dots, x_N\}$ 表示数据，用 $p(\theta)$ 表示参数的先验密度。将贝叶斯公式用于概率密度（见 \Cref{sec:ch05-bayes-rule}），得到后验密度
 \[
   p(\theta \mid \mathcal{D})
   = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\mathcal{D})} .
 \]
-The likelihood $p(\mathcal{D} \mid \theta)$ is the $L(\theta)$ of
-\Cref{def:mle}, now written as a conditional, since $\theta$ is treated
-as a random quantity with its own distribution.
+似然 $p(\mathcal{D} \mid \theta)$ 就是 \Cref{def:mle} 中的 $L(\theta)$。这里将它写成条件分布的形式，因为我们把 $\theta$ 当成一个带有自身分布的随机量。
 
-\begin{definition}[Maximum a posteriori estimate]
+\begin{definition}[最大后验估计]
   \label{def:map}
-  The \emph{maximum a posteriori} (MAP) estimate of $\theta$ is the
-  value that maximizes the posterior density,
+  $\theta$ 的\emph{最大后验}（MAP）估计，是使后验密度最大的参数值：
   \[
     \hat\theta_{\text{MAP}}
     = \operatorname*{arg\,max}_{\theta}\, p(\theta \mid \mathcal{D})
@@ -579,22 +369,12 @@ as a random quantity with its own distribution.
   \]
 \end{definition}
 
-Two simplifications lead from the posterior to the bracket on the right,
-and they are the whole mathematical content of MAP.
+从后验密度变成右边括号中的目标函数，只做了两步化简：
 \begin{itemize}
-  \item \emph{Drop the evidence.} The denominator $p(\mathcal{D})$ is the
-    same number for every $\theta$, so dividing by it does not move the
-    peak. We can maximize $p(\mathcal{D} \mid \theta)\,p(\theta)$ instead,
-    and never compute the evidence, which is often an integral with no
-    formula.
-  \item \emph{Take the logarithm.} As for MLE, the logarithm keeps the peak
-    in place and turns the product into a sum. For i.i.d.\ data the
-    likelihood part becomes the log-likelihood $\ell(\theta)$.
+  \item \emph{去掉证据概率。} 分母 $p(\mathcal{D})$ 对任意 $\theta$ 都相同，除以它不会改变峰值的位置。因此可以直接最大化 $p(\mathcal{D} \mid \theta)\,p(\theta)$，不必计算证据概率；后者往往是一个没有闭式解的积分。
+  \item \emph{取对数。} 和最大似然一样，取对数不会改变峰值的位置，还能把乘积变成和。对于独立同分布的\ 数据，似然项变成对数似然 $\ell(\theta)$。
 \end{itemize}
-So the MAP objective is \emph{the log-likelihood plus the log-prior}.
-The first term rewards parameters that fit the data; the second rewards
-parameters that were plausible to begin with. Written as a quantity to
-minimize,
+因此，最大后验估计的目标是\emph{对数似然加对数先验}。第一项偏好与数据吻合的参数，第二项偏好本来就可信的参数。将它改写成最小化问题：
 \begin{equation}
   -\log p(\theta \mid \mathcal{D})
   = \underbrace{-\ell(\theta)}_{\text{data fit}}
@@ -602,73 +382,51 @@ minimize,
   \;+\; \text{const} .
   \label{eq:ch06-map-objective}
 \end{equation}
-The negative log-prior acts as a \emph{penalty} that grows as $\theta$
-moves away from values the prior favors.
+负对数先验相当于一个\emph{惩罚项}：$\theta$ 越偏离先验偏好的取值，惩罚就越大。
 
-\paragraph{The recipe.}
-MAP follows the recipe of \Cref{sec:ch06-mle-flow} with one new step.
+\paragraph{操作步骤。}
+最大后验估计沿用 \Cref{sec:ch06-mle-flow} 的步骤，但多了选择先验这一步。
 \begin{enumerate}
-  \item \emph{Choose a model} $p(x \mid \theta)$ for the data.
-  \item \emph{Choose a prior} $p(\theta)$ that encodes what is known
-    about the parameter before seeing the data.
-  \item \emph{Write the log-posterior}, up to a constant: $\ell(\theta) +
-    \log p(\theta)$.
-  \item \emph{Maximize} it, by setting the derivative or gradient to zero
-    or by gradient descent on its negative.
-  \item \emph{Check} that the result is a maximum and makes sense.
+  \item \emph{选择模型} $p(x \mid \theta)$来描述数据。
+  \item \emph{选择先验} $p(\theta)$，用来表达看到数据前对参数的了解。
+  \item \emph{写出对数后验}，略去与参数无关的常数：$\ell(\theta) +
+    \log p(\theta)$。
+  \item \emph{求最大值}：令导数或梯度为零，或者对负对数后验做梯度下降。
+  \item \emph{检查}结果是不是最大值，也检查它是否合理。
 \end{enumerate}
-If the prior is flat, $p(\theta) = \text{const}$, the penalty is constant,
-and MAP gives the same answer as MLE. MAP is maximum likelihood with an
-opinion; a prior with no opinion leaves it unchanged.
+若先验密度平坦，即 $p(\theta) = \text{const}$，则惩罚为常数，最大后验估计和最大似然估计相同。可以把最大后验看成带有先验偏好的最大似然；先验没有偏好时，结果不变。
 
-\paragraph{A prior for a probability: the Beta distribution.}
-To run the recipe on the coin, we need a density on $[0, 1]$ that can
-express ``probably near $1/2$''. The standard choice is the \emph{Beta}
-distribution with parameters $a, b > 0$,
+\paragraph{给概率选择先验：Beta 分布。}
+要把这套步骤用在硬币上，需要 $[0, 1]$ 上的某种密度来表达“参数很可能接近 $1/2$”。标准做法是选取参数为 $a, b > 0$ 的\emph{Beta}分布：
 \[
   p(\theta) = \frac{1}{B(a, b)}\, \theta^{a - 1} (1 - \theta)^{b - 1},
   \qquad 0 \le \theta \le 1 ,
 \]
-where $B(a, b)$ is the constant that makes the area $1$. Its mean is
-$a/(a + b)$. With $a = b = 1$ it is the uniform density, no preference
-at all. With $a = b = 5$ it is a bump centered at $1/2$
-(\Cref{fig:ch06-map}), saying that the coin is probably near fair but
-could be off by $0.1$ or $0.2$. Larger equal values of $a$ and $b$ make
-the bump narrower and the opinion stronger.
+其中 $B(a, b)$ 是归一化常数，使曲线下面积为 $1$。均值为 $a/(a + b)$。当 $a = b = 1$ 时，密度均匀，没有偏好。当 $a = b = 5$ 时，密度在 $1/2$ 处形成一个峰（见 \Cref{fig:ch06-map}），表示硬币大致公平，但其正面概率仍可能偏离 $0.1$ 或 $0.2$。$a$ 和 $b$ 取相同且更大的值时，峰更窄，先验更确信硬币接近公平。
 
-\begin{example}[Coin with a Beta prior]
+\begin{example}[硬币与 Beta 先验]
   \label{ex:ch06-map-coin}
-  We observe $k$ heads in $N$ flips and use the prior $\text{Beta}(a,
-  b)$. The log-posterior, up to a constant, is
+  抛 $N$ 次硬币，观察到 $k$ 次正面，采用先验 $\text{Beta}(a,
+  b)$。略去常数后，对数后验为
   \[
     \underbrace{k\log\theta + (N - k)\log(1 - \theta)}_{\text{log-likelihood}}
     + \underbrace{(a - 1)\log\theta + (b - 1)\log(1 - \theta)}_{\text{log-prior}} .
   \]
-  It has the same form as the Bernoulli log-likelihood of
-  \Cref{ex:ch06-mle-bernoulli}, with $k + a - 1$ heads and $(N - k) + (b
-  - 1)$ tails. Setting the derivative to zero exactly as there gives
+  它与 \Cref{ex:ch06-mle-bernoulli} 中的伯努利对数似然形式相同，相当于出现了 $k + a - 1$ 次正面与 $(N - k) + (b
+  - 1)$ 次反面。像前面一样令导数为零，得到
   \[
     \hat\theta_{\text{MAP}} = \frac{k + a - 1}{N + a + b - 2} .
   \]
-  With the prior $\text{Beta}(5, 5)$ and three heads in three flips,
+  若采用先验 $\text{Beta}(5, 5)$，且三次投掷都是正面，则
   \[
     \hat\theta_{\text{MAP}} = \frac{3 + 4}{3 + 8} = \frac{7}{11}
     \approx 0.64 ,
   \]
-  compared with $\hat\theta_{\text{MLE}} = 1$. The data pull the estimate
-  above $1/2$, toward heads, but the prior keeps it far from the
-  extreme.
+  相比之下，最大似然估计为 $\hat\theta_{\text{MLE}} = 1$。数据把估计从 $1/2$ 往正面的方向拉高，但先验让结果离极端值还有很大距离。
 \end{example}
 
-The formula has a simple reading. The prior $\text{Beta}(a, b)$ acts
-like $a - 1$ heads and $b - 1$ tails that we pretend to have seen before
-the experiment, called \emph{pseudo-counts}. MAP then computes the
-fraction of heads among the real and imagined flips together. The prior
-$\text{Beta}(5, 5)$ is worth $4$ imagined heads and $4$ imagined tails.
-The posterior itself is also a Beta distribution, $\text{Beta}(a + k,
-b + N - k)$: the data simply add to the counts. A prior whose posterior
-stays in the same family is called \emph{conjugate}, and the Beta is the
-conjugate prior of the Bernoulli.
+这个公式可以这样理解：先验 $\text{Beta}(a, b)$ 相当于在试验前已经假想观测到 $a - 1$ 次正面和 $b - 1$ 次反面，称为\emph{伪计数}。最大后验估计就是实际投掷与假想投掷合计后的正面比例。先验 $\text{Beta}(5, 5)$ 相当于 $4$ 次假想正面、$4$ 次假想反面。后验本身仍然是 Beta 分布 $\text{Beta}(a + k,
+b + N - k)$：数据只是在已有计数上继续累加。如果后验与先验属于同一个分布族，就称该先验为\emph{共轭先验}。Beta 分布就是伯努利分布的共轭先验。
 
 \begin{figure}[ht]
   \centering
@@ -677,7 +435,7 @@ conjugate prior of the Bernoulli.
       width=0.72\textwidth, height=0.4\textwidth,
       xmin=0, xmax=1, ymin=0, ymax=4.3,
       xtick={0, 0.5, 0.636, 1}, xticklabels={$0$, $0.5$, $\tfrac{7}{11}$, $1$},
-      ytick={0, 1, 2, 3, 4}, xlabel={$\theta$}, ylabel={density},
+      ytick={0, 1, 2, 3, 4}, xlabel={$\theta$}, ylabel={密度},
       axis lines*=left,
       legend style={at={(0.02,0.98)}, anchor=north west, draw=none,
         font=\small, fill=none},
@@ -692,37 +450,26 @@ conjugate prior of the Bernoulli.
       \addplot[dashed, accent] coordinates {(0.636,0) (0.636,2.926)};
       \fill[accent] (axis cs:0.636,2.926) circle (2pt);
       \fill[gray] (axis cs:1,4) circle (2pt);
-      \legend{{prior $\text{Beta}(5, 5)$},
-        {likelihood $\theta^3$ (scaled)},
-        {posterior $\text{Beta}(8, 5)$}}
+      \legend{{先验 $\text{Beta}(5, 5)$},
+        {似然 $\theta^3$（已缩放）},
+        {后验 $\text{Beta}(8, 5)$}}
     \end{axis}
   \end{tikzpicture}
-  \caption{MAP for three heads in three flips. The likelihood (dotted,
-    scaled to area $1$) peaks at $\theta = 1$, the MLE. The prior
-    (dashed) favors values near $1/2$. Their product, the posterior
-    (solid), is a compromise, and its peak $7/11$ (red) is the MAP
-    estimate.}
+  \caption{三次投掷都是正面时的最大后验估计。似然曲线用点线表示，为便于比较已把曲线下面积调整为 $1$；它在最大似然估计 $\theta = 1$ 处达到峰值。先验（虚线）偏好接近 $1/2$ 的值。两者相乘后归一化得到后验（实线），其峰值所在的 $7/11$（红色）便是最大后验估计。}
   \label{fig:ch06-map}
 \end{figure}
 
-\paragraph{The data eventually win.}
-Keep the same $\text{Beta}(5, 5)$ prior and collect more flips, always
-with $70\%$ heads. \Cref{tab:ch06-map-vs-mle} shows the two estimates.
-With little data the prior dominates and pulls the estimate strongly
-toward $1/2$. As $N$ grows, the $8$ pseudo-counts are swamped by the real
-ones, and MAP approaches MLE. This is the behavior we want: a prior
-should guide the estimate when evidence is scarce and step aside when
-evidence is plentiful.
+\paragraph{样本足够多时，数据占主导。}
+保持先验 $\text{Beta}(5, 5)$ 不变，增加投掷次数，同时令正面比例始终为 $70\%$。\Cref{tab:ch06-map-vs-mle} 对比了两种估计。数据少时，先验占主导，把估计明显拉向 $1/2$。随着 $N$ 增大，原有的 $8$ 个伪计数相比实际计数越来越小，最大后验估计逐渐接近最大似然估计。这正是我们想要的：证据少时由先验提供指引，证据足够多时则主要由数据决定。
 
 \begin{table}[ht]
   \centering
   \small
-  \caption{MLE and MAP with a $\text{Beta}(5, 5)$ prior, for data with
-    $70\%$ heads (and for three heads in three flips).}
+  \caption{采用先验 $\text{Beta}(5, 5)$ 时，最大似然估计与最大后验估计的比较。正面比例为 $70\%$，另列出三次投掷全为正面的情形。}
   \label{tab:ch06-map-vs-mle}
   \begin{tabular}{@{}rrcc@{}}
     \toprule
-    Heads $k$ & Flips $N$ & $\hat\theta_{\text{MLE}} = k/N$
+    正面次数 $k$ & 投掷次数 $N$ & $\hat\theta_{\text{MLE}} = k/N$
       & $\hat\theta_{\text{MAP}} = (k + 4)/(N + 8)$ \\
     \midrule
     $3$ & $3$ & $1.000$ & $0.636$ \\
@@ -733,173 +480,104 @@ evidence is plentiful.
   \end{tabular}
 \end{table}
 
-\begin{example}[Gaussian mean with a Gaussian prior]
+\begin{example}[高斯均值与高斯先验]
   \label{ex:ch06-map-gaussian}
-  Return to the five sensor readings of \Cref{ex:ch06-mle-gaussian},
-  with mean $\bar{x} = 2.1$. Suppose the sensor's noise is known to have
-  standard deviation $\sigma = 0.3$, and the manufacturer says the
-  quantity being measured is usually about $\mu_0 = 2.5$, give or take
-  $\tau = 0.2$. We encode this as the prior $\mu \sim \mathcal{N}(\mu_0,
-  \tau^2)$. The log-posterior, dropping constants, is
+  回到 \Cref{ex:ch06-mle-gaussian} 中的五条传感器读数，均值为 $\bar{x} = 2.1$。假定已知传感器噪声的标准差是 $\sigma = 0.3$，制造商还说被测量通常为 $\mu_0 = 2.5$ 左右，波动大致为 $\tau = 0.2$。我们用先验 $\mu \sim \mathcal{N}(\mu_0,
+  \tau^2)$ 来表示这条信息。略去常数后的对数后验为
   \[
     -\frac{1}{2\sigma^2}\sum_{i=1}^{N} (x_i - \mu)^2
     - \frac{1}{2\tau^2}(\mu - \mu_0)^2 .
   \]
-  Its derivative with respect to $\mu$ is
+  它关于 $\mu$ 的导数为
   \[
     \frac{1}{\sigma^2}\sum_{i=1}^{N} (x_i - \mu) - \frac{1}{\tau^2}(\mu - \mu_0)
     = \frac{N}{\sigma^2}(\bar{x} - \mu) - \frac{1}{\tau^2}(\mu - \mu_0) ,
   \]
-  and setting it to zero gives
+  令导数为零，得到
   \[
     \hat\mu_{\text{MAP}}
     = \frac{\dfrac{N}{\sigma^2}\,\bar{x} + \dfrac{1}{\tau^2}\,\mu_0}
            {\dfrac{N}{\sigma^2} + \dfrac{1}{\tau^2}} ,
   \]
-  a weighted average of the sample mean and the prior mean. Here the
-  data weight is $N/\sigma^2 = 5/0.09 \approx 55.6$ and the prior weight
-  is $1/\tau^2 = 25$, so
+  这就是样本均值与先验均值的加权平均。这里数据权重为 $N/\sigma^2 = 5/0.09 \approx 55.6$，先验权重为 $1/\tau^2 = 25$，因此
   \[
     \hat\mu_{\text{MAP}} = \frac{55.6 \times 2.1 + 25 \times 2.5}{80.6}
     \approx 2.22 .
   \]
-  The data get about $69\%$ of the say and the prior $31\%$.
+  数据约占 $69\%$ 的权重，先验约占 $31\%$。
 \end{example}
 
-The weights in this example are \emph{precisions}, inverse variances,
-and they measure how much each source of information can be trusted. A
-precise prior (small $\tau$) or noisy data (large $\sigma$) shift the
-estimate toward $\mu_0$; more data (large $N$) shift it toward
-$\bar{x}$. Pulling an estimate from the raw data toward a prior value is
-called \emph{shrinkage}, and as $N \to \infty$ it disappears, just as in
-\Cref{tab:ch06-map-vs-mle}.
+这个例子里的权重是\emph{精度}，也就是方差的倒数，用来衡量相应信息有多可靠。先验越集中（$\tau$ 越小），或者数据噪声越大（$\sigma$ 越大），估计就越靠近 $\mu_0$；数据越多（$N$ 越大），估计就越靠近 $\bar{x}$。这种把基于数据的原始估计拉向某个先验值的做法称为\emph{收缩}。像 \Cref{tab:ch06-map-vs-mle} 的例子一样，当 $N \to \infty$ 时，收缩效应逐渐消失。
 
-\subsection{MAP in Machine Learning: Priors Are Regularizers}
+\subsection{机器学习中的最大后验估计：先验与正则化}
 \label{sec:ch06-map-ml}
 
-Apply the MAP objective \eqref{eq:ch06-map-objective} to the weights of
-a model. The data-fit term is the negative log-likelihood, which
-\Cref{sec:ch06-mle-ml} identified as the usual training loss. The
-penalty term comes from the prior on the weights. So
+对模型权重应用最大后验的目标函数 \eqref{eq:ch06-map-objective}。拟合数据的那一项是负对数似然，\Cref{sec:ch06-mle-ml} 已说明它就是常用的训练损失；惩罚项则来自权重的先验。因此
 \[
   \text{MAP training}
   \quad=\quad
   \text{loss} \;+\; \text{penalty on the weights}.
 \]
-Adding a penalty to the loss is called \emph{regularization}, and MAP
-explains where the common penalties come from.
+在损失中加入惩罚项叫作\emph{正则化}，最大后验估计可以解释常见惩罚项的来历。
 
-\paragraph{A Gaussian prior gives the $L_2$ penalty.}
-Take the linear regression model of \Cref{sec:ch06-mle-ml}, with noise
-$\mathcal{N}(0, \sigma^2)$, and put an independent Gaussian prior
-$\mathcal{N}(0, \tau^2)$ on each weight: before seeing data, we expect
-the weights to be small, of size about $\tau$. The log of this prior is
-$-\|\vect{w}\|^2/(2\tau^2)$ plus a constant. Multiplying the negative
-log-posterior by $2\sigma^2$, which does not move the minimum, gives
+\paragraph{高斯先验导出 $L_2$ 惩罚。}
+取 \Cref{sec:ch06-mle-ml} 中的线性回归模型，噪声为 $\mathcal{N}(0, \sigma^2)$。给每个权重设一个独立的高斯先验 $\mathcal{N}(0, \tau^2)$：在看到数据以前，我们估计权重较小，量级约为 $\tau$。这个先验的对数等于 $-\|\vect{w}\|^2/(2\tau^2)$ 加一个常数。给负对数后验乘以 $2\sigma^2$，不会改变最小值的位置，得到
 \[
   \sum_{i=1}^{N} (y_i - \vect{w}^\top\vect{x}_i)^2
   + \lambda\,\|\vect{w}\|^2,
   \qquad \lambda = \frac{\sigma^2}{\tau^2} .
 \]
-This is \emph{ridge regression}~\cite{hoerl1970ridge}: least squares plus an $L_2$ penalty. The
-strength $\lambda$ has a meaning now. It is large when the data are noisy
-(large $\sigma$) or when we are confident the weights are small (small
-$\tau$). Setting the gradient to zero, as for least squares, gives the
-solution
+这就是\emph{岭回归}~\cite{hoerl1970ridge}，即最小二乘加上 $L_2$ 惩罚。正则化强度 $\lambda$ 现在有了具体含义：数据噪声越大（$\sigma$ 越大），或者越确信权重很小（$\tau$ 越小），正则化就应越强。像最小二乘那样令梯度为零，可得
 \begin{equation}
   \hat{\vect{w}}_{\text{MAP}} = (X^\top X + \lambda I)^{-1} X^\top \vect{y},
   \label{eq:ch06-ridge}
 \end{equation}
-where the rows of $X$ are the inputs $\vect{x}_i^\top$. The added
-$\lambda I$ has another benefit. When there are more weights than data
-points, or when features are nearly copies of each other, $X^\top X$ is
-singular or nearly so (\Cref{chap:ch03}), and least squares has no
-unique answer. Adding $\lambda I$ raises every eigenvalue by $\lambda$,
-so $X^\top X + \lambda I$ is always invertible. The penalty also makes the
-objective strongly convex (\Cref{sec:ch01-strict-strong}), so there is
-exactly one minimizer.
+其中 $X$ 的每一行是一个输入 $\vect{x}_i^\top$。加上 $\lambda I$ 还有另一个好处：当权重比数据点多，或者某些特征几乎重复时，$X^\top X$ 可能奇异或接近奇异（见 \Cref{chap:ch03}），普通最小二乘可能无唯一解，或求解不稳定。加上 $\lambda I$ 后，各特征值均增加 $\lambda$，使 $X^\top X + \lambda I$ 可逆。惩罚项还使目标函数强凸（见 \Cref{sec:ch01-strict-strong}），因此最小值点唯一。
 
-\paragraph{A Laplace prior gives the $L_1$ penalty.}
-If instead each weight has the Laplace prior with density proportional
-to $e^{-|w_j|/s}$, the log-prior is $-\sum_j |w_j|/s$, and MAP becomes
-least squares plus $\lambda \sum_j |w_j|$, the \emph{lasso}~\cite{tibshirani1996lasso}. The Laplace
-density has a sharp peak at $0$, a strong belief that many weights are
-exactly zero, and the lasso solution reflects it: it sets many weights
-to exactly $0$, selecting a few features and discarding the rest.
+\paragraph{拉普拉斯先验导出 $L_1$ 惩罚。}
+若改为给各权重设拉普拉斯先验，其密度正比于 $e^{-|w_j|/s}$，对数先验就是 $-\sum_j |w_j|/s$。于是最大后验估计变成最小二乘加上 $\lambda \sum_j |w_j|$，即\emph{套索回归（lasso）}~\cite{tibshirani1996lasso}。拉普拉斯密度在 $0$ 处有一个尖峰，强烈偏好接近零的权重。这个尖点反映在套索回归的解上：许多权重恰好等于 $0$，相当于只选有限的特征来建立模型。
 
 \begin{aibox}
-  \emph{Weight decay}, the \texttt{weight\_decay} argument of PyTorch's
-  optimizers, adds $\lambda\|\vect{w}\|^2$ (up to a factor of $2$) to the
-  loss of a neural network. In MAP terms, it is a Gaussian prior centered
-  at zero on every weight. Training with cross-entropy plus weight decay
-  is MAP estimation of the weights.
+  \emph{权重衰减}是 PyTorch 优化器中常见的 \texttt{weight\_decay} 参数。对于把它实现为损失惩罚项的优化器，这相当于在神经网络的损失里加入 $\lambda\|\vect{w}\|^2$（相差一个 $2$ 因子）。从最大后验的角度看，它相当于给每个权重设一个以零为中心的高斯先验。在这种实现下，交叉熵加权重衰减就是对权重做最大后验估计。
 
-  The prior does not have to be centered at zero. When fine-tuning a
-  pretrained model, a penalty $\lambda\|\vect{w} - \vect{w}_0\|^2$ that
-  pulls the weights toward the pretrained ones $\vect{w}_0$ is a
-  Gaussian prior centered at $\vect{w}_0$: ``the new task probably needs
-  weights close to the ones that already work''. And pseudo-counts appear
-  in language modeling as \emph{add-one} (Laplace) smoothing, which adds
-  $1$ to every word count so that a word never seen in training does not
-  get probability $0$. That is MAP with one pseudo-count per word, under
-  the many-class version of the Beta prior, the \emph{Dirichlet}. It is
-  the same fix that kept the coin from landing heads forever.
+  先验不一定以零为中心。微调预训练模型时，可用惩罚 $\lambda\|\vect{w} - \vect{w}_0\|^2$ 将权重拉向预训练值 $\vect{w}_0$，这相当于设一个以 $\vect{w}_0$ 为中心的高斯先验：“新任务所需的权重，很可能接近原本就有效的权重。”语言建模中也会用到伪计数，例如\emph{加一}平滑（拉普拉斯平滑），即给每个词的计数加 $1$，避免未出现在训练集中的词被赋予概率 $0$。从最大后验估计的角度看，这相当于每个词有一个伪计数，采用的是 Beta 先验推广到多类别后的\emph{Dirichlet}先验。它和前面避免把硬币估计成只出正面的做法是同一个思路。
 \end{aibox}
 
-\subsection{MLE, MAP, and Beyond}
+\subsection{最大似然、最大后验与贝叶斯推断}
 \label{sec:ch06-map-compare}
 
-\Cref{tab:ch06-mle-map} sets the two methods side by side. They share
-the same machinery, a logarithm, a sum, and a maximization, and differ
-only in the prior term.
+\Cref{tab:ch06-mle-map} 并列比较了两种方法。两者都使用取对数、求和与最大化等步骤，区别只在于是否有先验项。
 
 \begin{table}[ht]
   \centering
   \small
-  \caption{Maximum likelihood and maximum a posteriori estimation.}
+  \caption{最大似然估计与最大后验估计。}
   \label{tab:ch06-mle-map}
   \begin{tabular}{@{}lll@{}}
     \toprule
-    & MLE & MAP \\
+    & 最大似然（MLE） & 最大后验（MAP） \\
     \midrule
-    Maximizes & $\ell(\theta) = \log p(\mathcal{D} \mid \theta)$
+    最大化目标 & $\ell(\theta) = \log p(\mathcal{D} \mid \theta)$
       & $\ell(\theta) + \log p(\theta)$ \\
-    Uses prior knowledge & no & yes, through $p(\theta)$ \\
-    In ML terms & minimize the loss & minimize loss $+$ penalty \\
-    Small data & can overfit, e.g.\ $\hat\theta = 1$ & pulled toward the prior \\
-    Large data & \multicolumn{2}{c}{the two agree} \\
-    Main risk & overfitting & a poorly chosen prior \\
+    使用先验知识 & 否 & 是，通过 $p(\theta)$ \\
+    机器学习中的形式 & 最小化损失 & 最小化损失 $+$ 惩罚 \\
+    数据少时 & 可能过拟合，例如\ $\hat\theta = 1$ & 估计向先验靠拢 \\
+    数据多时 & \multicolumn{2}{c}{两者趋于一致} \\
+    主要风险 & 过拟合 & 先验选择不当 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-MAP still returns a single number, the peak of the posterior, and throws
-away the rest of the distribution. In \Cref{fig:ch06-map}, the posterior
-after three flips is wide: values of $\theta$ from about $0.35$ to $0.85$
-remain plausible, and the single number $0.64$ hides that. Keeping the
-whole posterior, and averaging predictions over it, is \emph{Bayesian
-inference}. It answers questions such as ``how sure are we?'' that a
-point estimate cannot, at the price of more computation, since the
-evidence integral that MAP avoided usually has to be approximated. The
-posterior mean, $(a + k)/(a + b + N)$ for the coin, is another common
-point estimate taken from the full posterior; for three heads it is
-$8/13 \approx 0.62$.
+最大后验估计仍然只返回一个数，即后验分布峰值所在的位置，忽略了后验分布的其他部分。\Cref{fig:ch06-map} 中只有三次投掷，后验分布很宽：$\theta$ 从约 $0.35$ 到 $0.85$ 都有可能，只报一个 $0.64$ 看不出这种不确定性。保留整个后验分布，并根据它对预测做加权平均，是\emph{贝叶斯推断}常用的做法。它能回答点估计回答不了的问题，例如“我们有多确定？”，代价是计算量更大，因为最大后验估计略过的证据积分通常需要近似计算。后验均值也是根据整个后验分布得到的一种常用点估计。对硬币来说，均值为 $(a + k)/(a + b + N)$；三次都是正面时，结果为 $8/13 \approx 0.62$。
 
 \begin{warning}
-  A prior is an assumption, and a wrong one biases the answer. A prior
-  that is very confident (large pseudo-counts, small $\tau$, large
-  $\lambda$) can overrule the data until $N$ is large. In practice the
-  strength of the prior, such as $\lambda$ in ridge regression, is not
-  derived from first principles but chosen by checking performance on
-  held-out validation data.
+  先验是一项假设，设错了会使估计产生偏差。很强的先验（伪计数很大、$\tau$ 很小或 $\lambda$ 很大）可能压过数据的影响，直到 $N$ 足够大。实际中，先验强度，例如岭回归的 $\lambda$，通常不是从基本原理推出的，而是根据留出的验证数据上的表现选择。
 \end{warning}
 
-\subsection{In Code: Priors, Posteriors, and Regularization}
+\subsection{代码示例：先验、后验与正则化}
 \label{sec:ch06-map-code}
 
-For the coin with a Beta prior, the posterior is the Beta distribution
-with updated counts, which \texttt{scipy.stats} provides directly. The
-MAP estimate is its peak:
+如果给硬币选 Beta 先验，后验仍是 Beta 分布，只是更新了计数，可以直接使用 \texttt{scipy.stats}。其峰值所在位置就是最大后验估计：
 
 \begin{lstlisting}
 import numpy as np
@@ -915,11 +593,7 @@ post.mean()                         # 0.615: posterior mean
 post.interval(0.95)                 # (0.349, 0.848): still very uncertain
 \end{lstlisting}
 
-The last line makes the warning of \Cref{sec:ch06-map-compare} concrete:
-the posterior gives $95\%$ probability to an interval half a unit wide.
-When there is no formula, maximize the log-posterior numerically. The
-code is the negative log-likelihood of \Cref{sec:ch06-mle-code} with the
-negative log-prior added:
+最后一行具体说明了 \Cref{sec:ch06-map-compare} 提到的不确定性：后验把 $95\%$ 的概率分配给一个宽度约为 0.5 的区间。没有解析公式时，需要用数值方法最大化对数后验。下面的代码在 \Cref{sec:ch06-mle-code} 的负对数似然上加了负对数先验：
 
 \begin{lstlisting}
 def neg_log_post(theta):
@@ -932,11 +606,7 @@ res = optimize.minimize_scalar(neg_log_post, bounds=(1e-6, 1 - 1e-6),
 res.x                               # 0.636: matches the formula
 \end{lstlisting}
 
-Finally, ridge regression shows the prior at work on a model. We draw
-$15$ true weights from the prior $\mathcal{N}(0, 1)$, generate only $20$
-noisy training examples, and fit with formula \eqref{eq:ch06-ridge} for
-several values of $\lambda$. The case $\lambda = 0$ is plain least
-squares, the MLE:
+最后，用岭回归观察先验怎样影响模型。先从先验 $\mathcal{N}(0, 1)$ 中抽取 $15$ 个真实权重，只生成 $20$ 条带噪训练样本。然后用公式 \eqref{eq:ch06-ridge} 对不同的 $\lambda$ 逐一拟合。$\lambda = 0$ 对应普通最小二乘，也就是最大似然估计：
 
 \begin{lstlisting}
 rng = np.random.default_rng(0)
@@ -963,66 +633,25 @@ for lam in [0, 1, 4, 10, 100]:
 # 100     8.48  14.16    prior too strong: weights shrunk too far
 \end{lstlisting}
 
-The pattern is the one this section predicts. Least squares fits the
-$20$ training points almost perfectly, with an error far below the noise
-variance $\sigma^2 = 4$, and does much worse on new data: it has fit the
-noise. A moderate prior gives up a little training error and gains a lot
-on the test set. A very strong prior shrinks the weights so far toward
-zero that the model underfits. The value $\lambda = 4$ that the true
-prior implies is good but, on this one small sample, not the best; that
-is why $\lambda$ is tuned on validation data in practice.
-This trade-off between fitting the data and staying simple, known as
-\emph{generalization}, is a central topic of machine learning.
+结果符合本节的分析。普通最小二乘几乎完美拟合了 $20$ 个训练点，训练误差远低于噪声方差 $\sigma^2 = 4$，但在新数据上表现差得多：它把噪声也拟合进去了。适度的先验让训练误差稍有增加，却明显改善了测试表现。先验太强则会把权重过分收缩到零附近，造成欠拟合。真实先验推出的 $\lambda = 4$ 表现不错，但在这一次的小样本上并非最好，所以实际中常用验证数据调整 $\lambda$。如何在贴合数据与保持模型简单之间作取舍，是提高\emph{泛化能力}的核心问题之一。
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch06-summary}
 
 \begin{itemize}
-  \item \emph{Estimation} runs probability backward: given data, find the
-    parameters of the distribution that produced it. Training a model is
-    estimation of its weights.
-  \item The \emph{likelihood} $L(\theta) = \prod_i p(x_i; \theta)$ is the
-    probability of the observed i.i.d.\ data, read as a function of the
-    parameter. It scores parameter values; it is not a probability
-    distribution over them.
-  \item The \emph{maximum likelihood estimate} maximizes the
-    log-likelihood $\ell(\theta) = \sum_i \log p(x_i; \theta)$, which has
-    the same peak as $L$ but turns products into sums and avoids
-    underflow. In practice we minimize the negative log-likelihood.
-  \item The recipe: choose a model, write the likelihood, take the log,
-    set the derivative or gradient to zero (or run gradient descent), and
-    check the result. It gives $\hat\theta = k/N$ for a coin, the sample
-    mean and the divide-by-$N$ variance for a Gaussian, and $\hat\lambda =
-    1/\bar{t}$ for an exponential.
-  \item Common losses are negative log-likelihoods. Gaussian noise gives
-    squared error, so least squares is maximum likelihood; Bernoulli and
-    categorical labels give binary and categorical cross-entropy, with
-    gradient $(\hat{p} - y)\,\vect{x}$ for logistic regression. Choosing
-    a loss is choosing a noise model.
-  \item Maximum likelihood trusts the data completely. With little data
-    it overfits, as when three heads give $\hat\theta = 1$, and it is
-    only as good as the chosen model family.
-  \item The \emph{maximum a posteriori} estimate maximizes the posterior
-    $p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,
-    p(\theta)$, that is, the log-likelihood plus the log-prior. The
-    evidence $p(\mathcal{D})$ does not depend on $\theta$ and can be
-    ignored. A flat prior gives back the MLE.
-  \item A $\text{Beta}(a, b)$ prior on a coin acts as $a - 1$ imagined
-    heads and $b - 1$ imagined tails, giving $\hat\theta_{\text{MAP}} =
-    (k + a - 1)/(N + a + b - 2)$. A Gaussian prior on a Gaussian mean
-    gives a precision-weighted average of the sample mean and the prior
-    mean. In both, the prior dominates when data are scarce, and MAP
-    approaches MLE as $N$ grows.
-  \item Priors on weights are regularizers: MAP training is loss plus
-    penalty. A Gaussian prior gives the $L_2$ penalty (ridge regression,
-    weight decay), with $\lambda = \sigma^2/\tau^2$, and a Laplace prior
-    gives the $L_1$ penalty (the lasso), which sets many weights to zero.
-  \item MAP returns only the peak of the posterior and hides how
-    uncertain the estimate is; Bayesian inference keeps the whole
-    posterior. A prior is an assumption, so its strength, such as
-    $\lambda$, is usually tuned on validation data.
+  \item \emph{估计}把概率问题倒过来：给定数据，寻找生成它的分布的参数。训练模型就是估计模型的权重。
+  \item \emph{似然} $L(\theta) = \prod_i p(x_i; \theta)$ 是把已观测的独立同分布\ 数据的概率或联合密度看成关于参数的函数。这个函数给候选参数打分，却不是参数上的概率分布。
+  \item \emph{最大似然估计}最大化对数似然 $\ell(\theta) = \sum_i \log p(x_i; \theta)$。它与 $L$ 在同一个位置取得最大值，同时可以把乘积化为和，避免数值下溢。实际中一般最小化负对数似然。
+  \item 计算时，先选模型，写出似然并取对数，然后令导数或梯度为零（也可用梯度下降），最后检查结果。对硬币，得到 $\hat\theta = k/N$；对高斯分布，得到样本均值和以 $N$ 为分母的方差估计；对指数分布，得到 $\hat\lambda =
+    1/\bar{t}$。
+  \item 常用损失源自负对数似然。高斯噪声导出平方误差，因此最小二乘就是最大似然估计；伯努利标签和类别标签分别导出二元交叉熵和类别交叉熵。逻辑回归的梯度为 $(\hat{p} - y)\,\vect{x}$。选损失函数，也是在选噪声模型。
+  \item 最大似然估计完全依靠数据。数据少时容易过拟合，例如三次投出正面就得到 $\hat\theta = 1$；结果也受选定分布族的限制。
+  \item \emph{最大后验}估计最大化后验 $p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,
+    p(\theta)$，等价于最大化对数似然加对数先验。证据概率 $p(\mathcal{D})$ 不依赖 $\theta$，可以略去。先验平坦时，结果就是最大似然估计。
+  \item 硬币的 $\text{Beta}(a, b)$ 先验相当于 $a - 1$ 次假想正面和 $b - 1$ 次假想反面，得到 $\hat\theta_{\text{MAP}} =
+    (k + a - 1)/(N + a + b - 2)$。给高斯分布的均值设高斯先验，可得样本均值与先验均值按精度加权的平均值。两种情形中，数据少时先验占主导；随着 $N$ 增大，最大后验估计逐渐接近最大似然估计。
+  \item 权重的先验对应正则化：最大后验训练最小化损失与惩罚之和。高斯先验导出 $L_2$ 惩罚（岭回归或以损失惩罚实现的权重衰减），其中 $\lambda = \sigma^2/\tau^2$；拉普拉斯先验导出 $L_1$ 惩罚（套索回归），可以让许多权重恰好为零。
+  \item 最大后验估计只报告后验峰值所在的位置，不能说明估计有多不确定；贝叶斯推断保留整个后验。先验本身是一项假设，其强度常用验证数据选择，例如 $\lambda$。
 \end{itemize}
 
-Deisenroth, Faisal, and Ong~\cite{deisenroth2020mml} treat maximum
-likelihood, MAP, and their connection to regularization at greater
-length.
+Deisenroth、Faisal 和 Ong~\cite{deisenroth2020mml} 更详细地讨论了最大似然、最大后验及其与正则化的关系。

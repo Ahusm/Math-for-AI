@@ -3,10 +3,10 @@ MAIN = main
 .PHONY: pdf watch clean
 
 pdf:
-	latexmk -pdf $(MAIN).tex
+	latexmk -xelatex $(MAIN).tex
 
 watch:
-	latexmk -pdf -pvc $(MAIN).tex
+	latexmk -xelatex -pvc $(MAIN).tex
 
 clean:
 	latexmk -C $(MAIN).tex

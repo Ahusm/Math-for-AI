@@ -1,140 +1,84 @@
-\chapter{Probability Fundamentals}
+\chapter{概率基础}
 \label{chap:ch05}
 
 % Chapter goal: give a precise language for uncertainty (random
 % variables, their distributions, and how they combine) so that model
 % outputs, losses, and sampling can be read as probability statements.
 
-Every model so far has been a deterministic function: the same input
-gives the same output. Yet most of what a model deals with is uncertain.
-The label of an image is not known until someone checks it, the next word
-of a sentence could be any of thousands, and the training examples
-themselves are a random draw from a much larger world. A classifier does
-not really answer ``cat''; its softmax answers ``cat with probability
-$0.61$, dog with probability $0.22$, \dots''. This chapter builds the
-language for statements like that. It starts with the basic object,
-the random variable, and the two ways a random variable can spread its
-probability: over separate values or over a continuum.
+到目前为止，我们讨论的模型都是确定性函数：同一个输入总会给出同一个输出。但模型面对的许多事情都有不确定性。一张图片的类别要看过才知道，一句话的下一个词可能是成千上万个词中的任意一个，训练样本本身也只是从更大的总体中随机抽取的一部分。分类器并不直接回答“猫”；它的 softmax 输出的是“是猫的概率为 $0.61$，是狗的概率为 $0.22$，\dots”。本章介绍如何用数学描述这样的答案。我们先认识最基本的对象：随机变量，再看概率如何分布在一个个离散值上，或分布在连续的取值范围内。
 
-\section{Discrete and Continuous Random Variables}
+\section{离散型与连续型随机变量}
 \label{sec:ch05-rv}
 
-\subsection{Outcomes, Events, and Random Variables}
+\subsection{试验结果、事件与随机变量}
 \label{sec:ch05-rv-def}
 
-Probability starts with an experiment whose result we cannot predict:
-rolling a die, drawing a training example at random, sampling the next
-token from a language model. The set of all possible results is the
-\emph{sample space}, written $\Omega$. For one roll of a die,
-$\Omega = \{1, 2, 3, 4, 5, 6\}$. For two rolls, it is the set of the
-$36$ ordered pairs $(1, 1), (1, 2), \dots, (6, 6)$.
+概率从结果无法事先确定的试验讲起，例如掷骰子、随机抽取一条训练样本，或从语言模型中采样下一个词元。所有可能结果组成的集合叫作\emph{样本空间}，记为 $\Omega$。掷一次骰子时，$\Omega = \{1, 2, 3, 4, 5, 6\}$；掷两次时，样本空间由 $36$ 个有序对 $(1, 1), (1, 2), \dots, (6, 6)$ 组成。
 
-An \emph{event} is a set of outcomes, such as ``the first die shows an
-even number'' or ``the two dice add up to $7$''. A \emph{probability}
-$P$ assigns each event a number between $0$ and $1$, subject to three
-rules:
+\emph{事件}是一组试验结果，例如“第一次掷出偶数”或“两次点数之和等于 $7$”。\emph{概率} $P$ 为每个事件赋予一个介于 $0$ 和 $1$ 之间的数，并满足三条规则：
 \begin{itemize}
-  \item $P(A) \ge 0$ for every event $A$;
-  \item $P(\Omega) = 1$: something happens;
-  \item if events $A$ and $B$ cannot both happen, then
-    $P(A \text{ or } B) = P(A) + P(B)$, and the same holds for any
-    sequence of events no two of which can happen together.
+  \item 对任意事件 $A$，都有 $P(A) \ge 0$；
+  \item $P(\Omega) = 1$，即试验一定会产生某个结果；
+  \item 若事件 $A$ 和 $B$ 不能同时发生，则 $P(A \text{ or } B) = P(A) + P(B)$；对任意一列两两互斥的事件，同样可以把概率相加。
 \end{itemize}
-Everything else follows from these. For fair dice, all $36$ pairs are
-equally likely, so each has probability $1/36$, and the probability of
-an event is the number of pairs in it divided by $36$. The six pairs
-$(1, 6), (2, 5), \dots, (6, 1)$ add up to $7$, so that event has
-probability $6/36 = 1/6$.
+其他概率性质都可以从这三条推出。对于公平的骰子，$36$ 个有序对等可能出现，每个的概率都是 $1/36$。一个事件的概率就是它包含的有序对个数除以 $36$。有六个有序对 $(1, 6), (2, 5), \dots, (6, 1)$ 的点数之和等于 $7$，因此该事件的概率为 $6/36 = 1/6$。
 
-Outcomes themselves are often awkward to compute with. An outcome might
-be a pair of dice, a photograph, or a sentence. What we usually care
-about is a \emph{number} that the outcome determines: the sum of the
-dice, the pixel intensity at one location, the length of the sentence.
+直接用试验结果计算往往不方便。结果可能是两个骰子的点数、一张照片，也可能是一句话。我们通常关心的是由该结果决定的一个\emph{数值}，比如两个骰子的点数之和、某个位置的像素亮度，或句子的长度。
 
-\begin{definition}[Random variable]
+\begin{definition}[随机变量]
   \label{def:random-variable}
-  A \emph{random variable} is a function $X\colon \Omega \to \R$ that
-  assigns a real number $X(\omega)$ to each outcome $\omega$ of an
-  experiment.
+  \emph{随机变量}是函数 $X\colon \Omega \to \R$，把试验的每个结果 $\omega$ 映射到一个实数 $X(\omega)$。
 \end{definition}
 
-Despite its name, a random variable is neither random nor a variable: it
-is an ordinary function whose domain is the sample space. The randomness lives in which outcome
-occurs. Once the experiment is run and $\omega$ is known, the value
-$X(\omega)$ is fixed. Before that, we can only say how likely each value
-is.
+“随机变量”这个名字容易让人误会：它本身既不是随机变化的函数，也不是一个待求的变量，而是定义在样本空间上的普通函数。随机的是哪个结果会出现。试验完成后，一旦知道结果 $\omega$，取值 $X(\omega)$ 就确定了。试验之前，我们只能描述各个值出现的可能性。
 
-We write random variables with capital letters, $X$, $Y$, $S$, and the
-values they take with lowercase ones, $x$, $y$, $s$. Statements about
-$X$ are shorthand for events. For the sum of two dice $S$,
+随机变量用大写字母 $X$、$Y$、$S$ 表示，取值用小写字母 $x$、$y$、$s$ 表示。关于 $X$ 的条件是相应事件的简写。以两次骰子的点数和 $S$ 为例，
 \[
   \{S = 7\} = \{\omega \in \Omega : S(\omega) = 7\}
   = \{(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)\},
 \]
-so $P(S = 7) = 1/6$. Likewise $\{S \le 3\}$ is the event
-$\{(1, 1), (1, 2), (2, 1)\}$, with probability $3/36$.
+因此 $P(S = 7) = 1/6$。同理，$\{S \le 3\}$ 表示事件 $\{(1, 1), (1, 2), (2, 1)\}$，其概率为 $3/36$。
 
-The full description of how a random variable spreads its probability
-over the real line is its \emph{distribution}. Once we have it, we can
-usually forget the sample space altogether and work with the
-distribution directly. How to write a distribution down depends on what
-values the random variable can take, and there are two main cases:
+随机变量的\emph{分布}完整描述了概率在实数轴上如何分配。知道分布后，通常不必再回到样本空间，可以直接用分布计算。分布的写法取决于随机变量的取值范围，主要有两种情况：
 \begin{itemize}
-  \item A \emph{discrete} random variable takes values in a finite or
-    countable set, such as $\{0, 1\}$, $\{2, 3, \dots, 12\}$, or the
-    vocabulary indices $\{0, 1, \dots, V - 1\}$ of a language model. We
-    can list each value with its probability.
-  \item A \emph{continuous} random variable takes values in a continuum,
-    such as an interval or all of $\R$: a waiting time, a temperature, a
-    weight in a freshly initialized network. Every individual value has
-    probability $0$, and probability is described by a \emph{density}
-    instead.
+  \item \emph{离散型}随机变量在有限集或可数集合中取值，例如 $\{0, 1\}$、$\{2, 3, \dots, 12\}$，或语言模型词表中的索引 $\{0, 1, \dots, V - 1\}$。可以把各个取值及其概率逐一列出。
+  \item \emph{连续型}随机变量的取值是连续的，例如一个区间内的值或整个 $\R$ 上的值。等待时间、温度和刚初始化的网络权重都可以这样描述。任意单个值的概率都是 $0$，因此要用\emph{概率密度}来描述概率。
 \end{itemize}
 
-\subsection{Discrete Random Variables}
+\subsection{离散型随机变量}
 \label{sec:ch05-discrete}
 
-A discrete random variable is described by listing its possible values
-and how likely each one is.
+要描述离散型随机变量，只需列出它的各个可能取值以及相应的概率。
 
-\begin{definition}[Probability mass function]
+\begin{definition}[概率质量函数]
   \label{def:pmf}
-  The \emph{probability mass function} (PMF) of a discrete random
-  variable $X$ is
+  离散型随机变量 $X$ 的\emph{概率质量函数}（PMF）定义为
   \[
     p_X(x) = P(X = x).
   \]
-  It satisfies $p_X(x) \ge 0$ for every $x$, and
+  它满足：对任意 $x$，有 $p_X(x) \ge 0$，且
   \[
     \sum_x p_X(x) = 1 ,
   \]
-  where the sum runs over all values that $X$ can take.
+  其中对 $X$ 的所有可能取值求和。
 \end{definition}
 
-The two conditions come straight from the rules of probability. The
-events $\{X = x\}$ for different $x$ cannot happen together, and between
-them they cover every outcome, so their probabilities add up to
-$P(\Omega) = 1$. The probability of any set $A$ of values is then a sum,
+这两个条件直接来自概率的基本规则。不同 $x$ 对应的事件 $\{X = x\}$ 两两互斥，并且合起来覆盖所有试验结果，所以它们的概率之和为 $P(\Omega) = 1$。因此，任意取值集合 $A$ 的概率都可以用求和得到：
 \[
   P(X \in A) = \sum_{x \in A} p_X(x) .
 \]
 
 \begin{example}
   \label{ex:ch05-dice}
-  Let $S$ be the sum of two fair dice. Counting the pairs that give each
-  sum, as we did for $S = 7$, gives
+  令 $S$ 为两个公平骰子的点数和。像计算 $S = 7$ 时那样，数出能得到每个和的有序对个数，便有
   \[
     p_S(s) = \frac{6 - |s - 7|}{36}, \qquad s = 2, 3, \dots, 12 .
   \]
-  The values rise from $p_S(2) = 1/36$ to $p_S(7) = 6/36$ and fall back
-  to $p_S(12) = 1/36$, and they add up to $(1 + 2 + 3 + 4 + 5 + 6 + 5 +
-  4 + 3 + 2 + 1)/36 = 1$. The probability that the sum is at most $4$ is
-  $p_S(2) + p_S(3) + p_S(4) = 6/36 = 1/6$.
+  概率从 $p_S(2) = 1/36$ 上升到 $p_S(7) = 6/36$，再回落到 $p_S(12) = 1/36$，所有概率之和为 $(1 + 2 + 3 + 4 + 5 + 6 + 5 +
+  4 + 3 + 2 + 1)/36 = 1$。点数之和不超过 $4$ 的概率为 $p_S(2) + p_S(3) + p_S(4) = 6/36 = 1/6$。
 \end{example}
 
-\Cref{fig:ch05-dice-pmf} draws this PMF as a bar chart. The height of
-each bar is a probability, and the heights add up to $1$. The PMF is the
-whole distribution: it answers every question about $S$ alone.
+\Cref{fig:ch05-dice-pmf} 用柱状图画出了这个概率质量函数。每根柱子的高度表示概率，所有柱高之和为 $1$。概率质量函数给出了完整的分布：只涉及 $S$ 的概率问题都可以用它回答。
 
 \begin{figure}[ht]
   \centering
@@ -155,96 +99,58 @@ whole distribution: it answers every question about $S$ alone.
         (2,0.0278) (3,0.0556) (4,0.0833)};
     \end{axis}
   \end{tikzpicture}
-  \caption{The probability mass function of the sum $S$ of two fair
-    dice. Each bar is the probability of one value, and the bars add up
-    to $1$. The event $S \le 4$ (red) has probability equal to the total
-    height of its bars, $6/36$.}
+  \caption{两个公平骰子的点数和 $S$ 的概率质量函数。每根柱子表示一个取值的概率，所有柱高之和为 $1$。事件 $S \le 4$（红色）的概率等于对应的柱高之和，即 $6/36$。}
   \label{fig:ch05-dice-pmf}
 \end{figure}
 
-Two simple discrete distributions appear constantly in machine learning.
+机器学习中经常用到下面两种简单的离散分布。
 
-\paragraph{Bernoulli.}
-A random variable that takes the value $1$ with probability $\theta$ and
-$0$ with probability $1 - \theta$ is a \emph{Bernoulli} random variable.
-Its PMF is $p(1) = \theta$, $p(0) = 1 - \theta$, which can be written in
-one line as
+\paragraph{伯努利分布。}
+若一个随机变量以概率 $\theta$ 取 $1$、以概率 $1 - \theta$ 取 $0$，它就是\emph{伯努利}随机变量。它的概率质量函数满足 $p(1) = \theta$、$p(0) = 1 - \theta$，也可以合写成一式：
 \[
   p(x) = \theta^x (1 - \theta)^{1 - x}, \qquad x \in \{0, 1\}.
 \]
-It models any yes-or-no outcome: a coin flip, whether an email is spam,
-whether a neuron is kept by dropout~\cite{srivastava2014dropout}.
-Logistic regression
-(\Cref{sec:ch01-ai-functions}) predicts the parameter $\theta =
-\sigma(\vect{w}^\top\vect{x} + b)$ of a Bernoulli random variable, the
-label.
+伯努利分布可以描述任何二选一的结果：硬币的正反面、邮件是否为垃圾邮件，或 dropout~\cite{srivastava2014dropout} 是否保留某个神经元。逻辑回归（\Cref{sec:ch01-ai-functions}）把标签视为伯努利随机变量，并预测其参数 $\theta =
+\sigma(\vect{w}^\top\vect{x} + b)$。
 
-\paragraph{Categorical.}
-A random variable that takes one of $K$ values $1, 2, \dots, K$, with
-probabilities $p_1, \dots, p_K$, is \emph{categorical}. The PMF is the
-vector $\vect{p} = (p_1, \dots, p_K)$, and the two conditions of
-\Cref{def:pmf} say exactly that $\vect{p}$ lies in the probability
-simplex $\Delta_K$ of \Cref{sec:ch01-ai-functions}. A fair die is
-categorical with $K = 6$ and every $p_k = 1/6$. A $K$-class classifier
-outputs a categorical distribution over the classes, and a language
-model outputs one over its vocabulary at every step. The softmax of
-\Cref{fig:ch01-softmax} is precisely a machine for turning arbitrary
-scores into a valid PMF.
+\paragraph{类别分布。}
+若随机变量在 $K$ 个值 $1, 2, \dots, K$ 中选取一个，相应的概率为 $p_1, \dots, p_K$，就称这个变量服从\emph{类别分布}。它的概率质量函数可以写成向量 $\vect{p} = (p_1, \dots, p_K)$。\Cref{def:pmf} 的两个条件正好说明，$\vect{p}$ 位于 \Cref{sec:ch01-ai-functions} 中介绍的概率单纯形 $\Delta_K$ 内。公平骰子的点数就服从类别分布，其中 $K = 6$，且每个 $p_k = 1/6$。$K$ 分类的分类器输出的是各类别上的类别分布；语言模型每一步也会在整个词表上输出这样的分布。\Cref{fig:ch01-softmax} 中的 softmax，作用正是把任意一组得分转换成有效的概率质量函数。
 
-\subsection{Continuous Random Variables}
+\subsection{连续型随机变量}
 \label{sec:ch05-continuous}
 
-Now suppose $X$ is a number chosen uniformly at random from the interval
-$[0, 2]$, for example by a random number generator. What is $P(X = 1)$?
-There are infinitely many values in $[0, 2]$, all equally likely. If each
-had the same positive probability $c$, then any $n$ of them together
-would have probability $nc$, which exceeds $1$ once $n > 1/c$. So
-$P(X = x) = 0$ for every single $x$, and a PMF tells us nothing.
+现在设 $X$ 是从区间 $[0, 2]$ 中均匀随机选出的数，例如由随机数生成器给出。那么 $P(X = 1)$ 是多少？$[0, 2]$ 中有无穷多个值，每个值出现的可能性都相同。若每个值都有相同的正概率 $c$，任取 $n$ 个值，它们合起来的概率就是 $nc$；一旦 $n > 1/c$，这个概率就会超过 $1$。因此，对任何单个值 $x$ 都有 $P(X = x) = 0$，无法用概率质量函数来描述这个分布。
 
-Intervals, on the other hand, have sensible probabilities. Since $X$ is
-uniform, the chance of landing in a subinterval is proportional to its
-length: $P(0.5 \le X \le 1) = 0.5/2 = 1/4$, and in general
-$P(a \le X \le b) = (b - a)/2$ for $0 \le a \le b \le 2$. We can write
-this as an area under the constant function $f(x) = 1/2$ on $[0, 2]$:
+区间却可以有非零概率。由于 $X$ 服从均匀分布，落在子区间里的概率与区间长度成正比：$P(0.5 \le X \le 1) = 0.5/2 = 1/4$；一般地，当 $0 \le a \le b \le 2$ 时，$P(a \le X \le b) = (b - a)/2$。这个概率也可以写成 $[0, 2]$ 上常值函数 $f(x) = 1/2$ 下方对应的面积：
 \[
   P(a \le X \le b) = \int_a^b \tfrac12 \, dx = \frac{b - a}{2} .
 \]
-For continuous random variables, probability is area under a curve.
+对于连续型随机变量，概率就是曲线下的面积。
 
-\begin{definition}[Probability density function]
+\begin{definition}[概率密度函数]
   \label{def:pdf}
-  A random variable $X$ is \emph{continuous} if there is a function
-  $f_X\colon \R \to \R$, its \emph{probability density function} (PDF),
-  such that
+  若存在函数 $f_X\colon \R \to \R$，使下式成立，则随机变量 $X$ 是\emph{连续型}的。这个函数叫作\emph{概率密度函数}（PDF）：
   \[
     P(a \le X \le b) = \int_a^b f_X(x)\, dx
   \]
-  for all $a \le b$. A density satisfies $f_X(x) \ge 0$ for every $x$,
-  and
+  上式对所有 $a \le b$ 成立。密度满足：对任意 $x$ 都有 $f_X(x) \ge 0$，且
   \[
     \int_{-\infty}^{\infty} f_X(x)\, dx = 1 .
   \]
 \end{definition}
 
-The two conditions mirror those of a PMF, with the sum replaced by an
-integral. Because a single point has no width, $P(X = a) =
-\int_a^a f_X(x)\,dx = 0$, and it makes no difference whether the ends of
-an interval are included: $P(a \le X \le b) = P(a < X < b)$.
+这两个条件与概率质量函数的条件对应，只是把求和换成了积分。单个点没有宽度，所以 $P(X = a) =
+\int_a^a f_X(x)\,dx = 0$，区间是否包含端点也不影响概率：$P(a \le X \le b) = P(a < X < b)$。
 
-The value $f_X(x)$ is \emph{not} a probability. It is a probability per
-unit length. For a small width $\Delta x$,
+$f_X(x)$ 的值\emph{不是}概率，而是单位长度上的概率。取一个很小的宽度 $\Delta x$，有
 \[
   P(x \le X \le x + \Delta x) \approx f_X(x)\, \Delta x ,
 \]
-so a high density means values near $x$ are likely, compared with
-values near places where the density is low. Because it is a rate, a
-density can be larger than $1$; only its total area is limited.
+因此，与密度较低的地方相比，随机变量更容易落在 $x$ 附近同样宽的区间里。密度是单位长度上的量，数值可以大于 $1$；受限制的是曲线下的总面积。
 
 \begin{example}
   \label{ex:ch05-exponential}
-  The time $T$ until the next request reaches a server, measured in
-  seconds, is often modeled by the \emph{exponential} density with rate
-  $\lambda > 0$,
+  用秒衡量的下一次服务器请求的等待时间 $T$，常用速率为 $\lambda > 0$ 的\emph{指数分布}建模，其密度为
   \[
     f_T(t) =
     \begin{cases}
@@ -252,22 +158,17 @@ density can be larger than $1$; only its total area is limited.
       0 & t < 0 .
     \end{cases}
   \]
-  Take $\lambda = 2$, so requests arrive twice per second on average.
-  The total area is $\int_0^\infty 2e^{-2t}\,dt = \bigl[-e^{-2t}
-  \bigr]_0^\infty = 1$, as required. The probability of waiting between
-  half a second and one second is
+  取 $\lambda = 2$，也就是平均每秒收到两次请求。曲线下总面积为 $\int_0^\infty 2e^{-2t}\,dt = \bigl[-e^{-2t}
+  \bigr]_0^\infty = 1$，满足密度的要求。等待时间介于半秒与一秒之间的概率为
   \[
     P(0.5 \le T \le 1) = \int_{0.5}^{1} 2e^{-2t}\, dt
     = e^{-1} - e^{-2} \approx 0.233 .
   \]
-  At $t = 0$ the density is $f_T(0) = 2$, larger than $1$, yet nothing
-  is wrong: the interval $[0, 0.01]$ has probability about $2 \times 0.01
-  = 0.02$.
+  在 $t = 0$ 处，密度 $f_T(0) = 2$ 大于 $1$，但这并没有问题：区间 $[0, 0.01]$ 对应的概率约为 $2 \times 0.01
+  = 0.02$。
 \end{example}
 
-\Cref{fig:ch05-pdf} shows both densities. The probability of an
-interval is the shaded area above it, and the total area under each
-curve is $1$.
+\Cref{fig:ch05-pdf} 画出了两种密度。落在指定区间内的概率就是该区间上方的阴影面积，每条曲线下的总面积都是 $1$。
 
 \begin{figure}[ht]
   \centering
@@ -277,7 +178,7 @@ curve is $1$.
       xmin=-0.5, xmax=2.5, ymin=0, ymax=2.2,
       xtick={0, 0.5, 1, 2}, ytick={0, 0.5, 1, 2},
       xlabel={$x$}, ylabel={$f_X(x)$}, axis lines*=left,
-      title={\small uniform on $[0, 2]$},
+      title={\small 均匀分布 $[0, 2]$},
     ]
       \addplot[fill=accent!40, draw=none] coordinates
         {(0.5,0) (0.5,0.5) (1,0.5) (1,0)} -- cycle;
@@ -295,7 +196,7 @@ curve is $1$.
       xmin=-0.5, xmax=2.5, ymin=0, ymax=2.2,
       xtick={0, 0.5, 1, 2}, ytick={0, 0.5, 1, 2},
       xlabel={$t$}, ylabel={$f_T(t)$}, axis lines*=left,
-      title={\small exponential, $\lambda = 2$},
+      title={\small 指数分布，$\lambda = 2$},
     ]
       \addplot[fill=accent!40, draw=none, domain=0.5:1, samples=40]
         {2*exp(-2*x)} \closedcycle;
@@ -306,77 +207,52 @@ curve is $1$.
       \node[font=\small] at (axis cs:1.15,0.65) {$0.233$};
     \end{axis}
   \end{tikzpicture}
-  \caption{Two probability density functions. Left: the uniform density
-    on $[0, 2]$, with $P(0.5 \le X \le 1) = 1/4$ shaded. Right: the
-    exponential density with rate $2$, with $P(0.5 \le T \le 1) \approx
-    0.233$ shaded. Probabilities are areas, and the exponential density
-    starts at $2$, above $1$.}
+  \caption{两个概率密度函数。左：$[0, 2]$ 上的均匀分布密度，阴影标出 $P(0.5 \le X \le 1) = 1/4$。右：速率为 $2$ 的指数分布密度，阴影标出 $P(0.5 \le T \le 1) \approx
+    0.233$。概率对应的是面积；右图密度起始值为 $2$，高于 $1$。}
   \label{fig:ch05-pdf}
 \end{figure}
 
 \begin{note}
-  This book follows the common convention in machine learning of
-  writing $p(x)$ for both a PMF and a PDF when the context makes clear
-  which is meant. The rules are the same with sums and integrals
-  exchanged: a PMF sums to $1$ and gives probabilities directly; a PDF
-  integrates to $1$ and gives probabilities only through areas.
+  本书沿用机器学习中的常见记法：只要上下文足以区分，就用 $p(x)$ 同时表示概率质量函数和概率密度函数。把求和换成积分，两者的规则就能一一对应：概率质量函数求和为 $1$，直接给出各取值的概率；概率密度函数积分为 $1$，概率要通过计算面积得到。
 \end{note}
 
-\subsection{The Cumulative Distribution Function}
+\subsection{累积分布函数}
 \label{sec:ch05-cdf}
 
-PMFs and PDFs are different kinds of objects, one a list of
-probabilities and the other a rate. A single function describes both
-kinds of random variable.
+概率质量函数列出各取值的概率，概率密度函数给出单位长度上的概率，两者描述的是不同的量。不过，有一个函数能同时描述这两类随机变量。
 
-\begin{definition}[Cumulative distribution function]
+\begin{definition}[累积分布函数]
   \label{def:cdf}
-  The \emph{cumulative distribution function} (CDF) of a random variable
-  $X$ is
+  随机变量 $X$ 的\emph{累积分布函数}（CDF）为
   \[
     F_X(x) = P(X \le x), \qquad x \in \R .
   \]
 \end{definition}
 
-The CDF accumulates probability from the left. For a discrete random
-variable it adds up the PMF, $F_X(x) = \sum_{x' \le x} p_X(x')$, and for
-a continuous one it integrates the density,
+累积分布函数从左向右累加概率。对离散型随机变量，把概率质量函数的值相加，得到 $F_X(x) = \sum_{x' \le x} p_X(x')$；对连续型随机变量，则对密度积分：
 \[
   F_X(x) = \int_{-\infty}^{x} f_X(t)\, dt .
 \]
-For the sum of two dice, $F_S(4) = 6/36$, the red bars of
-\Cref{fig:ch05-dice-pmf}. For the exponential waiting time,
-$F_T(t) = \int_0^t 2e^{-2u}\,du = 1 - e^{-2t}$ for $t \ge 0$.
+对两个骰子的点数和，有 $F_S(4) = 6/36$，对应 \Cref{fig:ch05-dice-pmf} 中的红色柱子。对服从指数分布的等待时间，当 $t \ge 0$ 时，有 $F_T(t) = \int_0^t 2e^{-2u}\,du = 1 - e^{-2t}$。
 
-Every CDF has the same three properties, whatever the kind of random
-variable:
+无论随机变量属于哪一类，累积分布函数都有以下三个性质：
 \begin{itemize}
-  \item it is nondecreasing, because moving $x$ to the right can only add
-    outcomes to the event $\{X \le x\}$;
-  \item it rises from $0$ to $1$: $F_X(x) \to 0$ as $x \to -\infty$ and
-    $F_X(x) \to 1$ as $x \to \infty$;
-  \item it gives the probability of any interval as a difference,
+  \item 单调不减，因为将 $x$ 向右移动，只可能让事件 $\{X \le x\}$ 包含更多结果；
+  \item 它从 $0$ 上升到 $1$：当 $x \to -\infty$ 时，$F_X(x) \to 0$；当 $x \to \infty$ 时，$F_X(x) \to 1$；
+  \item 区间的概率可以用累积分布函数的差来计算：
     \[
       P(a < X \le b) = F_X(b) - F_X(a) .
     \]
 \end{itemize}
-For example, $P(0.5 < T \le 1) = F_T(1) - F_T(0.5) = (1 - e^{-2}) -
-(1 - e^{-1}) \approx 0.233$, in agreement with \Cref{ex:ch05-exponential},
-with no integral left to compute.
+例如，$P(0.5 < T \le 1) = F_T(1) - F_T(0.5) = (1 - e^{-2}) -
+(1 - e^{-1}) \approx 0.233$，与 \Cref{ex:ch05-exponential} 的结果一致，而且不必再计算积分。
 
-\Cref{fig:ch05-cdf} shows the two kinds side by side. A discrete CDF is a
-staircase: flat between the possible values, and jumping at each value
-$x$ by exactly $p_X(x)$. A continuous CDF has no jumps, because no single
-value carries any probability. Where the density is high, the CDF climbs
-steeply. In fact, by the fundamental theorem of calculus, the density is
-the slope of the CDF,
+\Cref{fig:ch05-cdf} 并排画出了两类累积分布函数。离散型变量的累积分布函数像楼梯：在两个相邻的可能取值之间保持不变，在每个取值 $x$ 处恰好跳升 $p_X(x)$。连续型变量的累积分布函数没有跳跃，因为单个取值的概率为零。密度越高，函数上升得越快。根据微积分基本定理，密度就是累积分布函数的斜率：
 \[
   f_X(x) = F_X'(x) ,
 \]
-at every $x$ where $f_X$ is continuous. This is the same derivative as
-in \Cref{sec:ch02-slope}: the density measures how fast probability
-accumulates as $x$ grows. For the exponential, $\frac{d}{dt}(1 -
-e^{-2t}) = 2e^{-2t}$, which is $f_T$.
+上式在 $f_X$ 连续的每个 $x$ 处成立。这正是 \Cref{sec:ch02-slope} 讲过的导数：密度衡量 $x$ 增大时概率累积得有多快。以指数分布为例，$\frac{d}{dt}(1 -
+e^{-2t}) = 2e^{-2t}$，也就是 $f_T$。
 
 \begin{figure}[ht]
   \centering
@@ -386,7 +262,7 @@ e^{-2t}) = 2e^{-2t}$, which is $f_T$.
       xmin=0.5, xmax=13.5, ymin=0, ymax=1.1,
       xtick={2,4,...,12}, ytick={0, 0.5, 1},
       xlabel={$s$}, ylabel={$F_S(s)$}, axis lines*=left,
-      title={\small sum of two dice},
+      title={\small 两个骰子的点数之和},
     ]
       \addplot[very thick, blue!60!black, const plot, jump mark left,
         mark=*, mark size=1.2pt] coordinates {
@@ -400,7 +276,7 @@ e^{-2t}) = 2e^{-2t}$, which is $f_T$.
       xmin=-0.5, xmax=2.5, ymin=0, ymax=1.1,
       xtick={0, 0.5, 1, 2}, ytick={0, 0.5, 1},
       xlabel={$t$}, ylabel={$F_T(t)$}, axis lines*=left,
-      title={\small exponential, $\lambda = 2$},
+      title={\small 指数分布，$\lambda = 2$},
     ]
       \addplot[dashed, gray] coordinates {(-0.5,1) (2.5,1)};
       \addplot[very thick, blue!60!black] coordinates
@@ -413,76 +289,39 @@ e^{-2t}) = 2e^{-2t}$, which is $f_T$.
       \node[font=\small, anchor=west] at (axis cs:1.05,0.74) {$0.233$};
     \end{axis}
   \end{tikzpicture}
-  \caption{Cumulative distribution functions. Left: the staircase CDF of
-    the sum of two dice, which jumps by $p_S(s)$ at each value $s$.
-    Right: the smooth CDF $1 - e^{-2t}$ of the exponential waiting time.
-    The rise from $t = 0.5$ to $t = 1$ (red) is $P(0.5 < T \le 1)$, the
-    shaded area in \Cref{fig:ch05-pdf}.}
+  \caption{累积分布函数。左：两次骰子点数之和的累积分布函数，在每个取值 $s$ 处跳升 $p_S(s)$。右：指数分布等待时间的平滑累积分布函数 $1 - e^{-2t}$。从 $t = 0.5$ 到 $t = 1$ 的增量（红色）为 $P(0.5 < T \le 1)$，也就是 \Cref{fig:ch05-pdf} 中的阴影面积。}
   \label{fig:ch05-cdf}
 \end{figure}
 
-\paragraph{Sampling with the CDF.}
-The CDF also gives a way to \emph{generate} random values. Computers
-produce uniform random numbers $U$ on $[0, 1]$ cheaply. To turn them
-into samples of $X$, solve $F_X(x) = U$ for $x$, that is, set $X =
-F_X^{-1}(U)$. This works because $F_X^{-1}(U) \le x$ exactly when $U \le
-F_X(x)$, which happens with probability $F_X(x)$, so the result has the
-right CDF. For the exponential, $1 - e^{-2t} = u$ gives
+\paragraph{用累积分布函数采样。}
+累积分布函数也可以用来\emph{生成}随机数。计算机可以低成本地生成 $[0, 1]$ 上的均匀随机数 $U$。要用它得到 $X$ 的样本，可从 $F_X(x) = U$ 解出 $x$，即令 $X =
+F_X^{-1}(U)$。这个方法之所以可行，是因为 $F_X^{-1}(U) \le x$ 当且仅当 $U \le
+F_X(x)$，而该事件发生的概率是 $F_X(x)$，所以生成的样本具有所需的累积分布。对指数分布，用 $1 - e^{-2t} = u$ 可得
 \[
   t = -\tfrac12 \log(1 - u) .
 \]
-For a discrete random variable, the same idea reads: lay the
-probabilities $p_1, \dots, p_K$ end to end along $[0, 1]$, and return
-the value whose piece contains $U$. This is how a language model's next
-token is drawn from its categorical distribution. Generative models
-such as normalizing flows, which also appeared in
-\Cref{sec:ch03-det-ai}, extend the idea to many dimensions: they learn
-a function that turns simple random inputs into realistic samples.
+对离散型随机变量，思路是把长度为 $p_1, \dots, p_K$ 的各段首尾相接地排在 $[0, 1]$ 上，再返回 $U$ 落入的那一段所对应的值。语言模型就是这样从类别分布中抽取下一个词元的。\Cref{sec:ch03-det-ai} 也提到过归一化流等生成模型，它们把这类思路推广到高维：学习一个函数，把简单的随机输入变成逼真的样本。
 
-\subsection{Random Variables in AI}
+\subsection{人工智能中的随机变量}
 \label{sec:ch05-rv-ai}
 
-Both kinds of random variable are everywhere in machine learning, and
-many models mix them.
+机器学习中随处可见离散型和连续型随机变量，许多模型会同时用到两类。
 \begin{itemize}
-  \item \emph{Labels.} A class label is categorical; a yes-or-no label
-    is Bernoulli. A regression target, such as a price or a temperature,
-    is continuous.
-  \item \emph{Model outputs.} A classifier outputs a PMF over classes,
-    not a single answer. A regression model is often read as predicting
-    the center of a density over targets, a view that
-    \Cref{chap:ch06} uses to derive loss functions.
-  \item \emph{Data.} The training set is treated as a sample of random
-    examples. Pixel intensities and sensor readings are continuous,
-    while words and tokens are discrete.
-  \item \emph{Randomness inside training.} Weights are initialized by
-    drawing from a continuous distribution, mini-batches are random
-    subsets of the data, and dropout multiplies each activation by an
-    independent Bernoulli mask.
-  \item \emph{Generation.} A language model samples each token from a
-    categorical distribution, and image models such as diffusion
-    models~\cite{ho2020ddpm} start from continuous random noise.
+  \item \emph{标签。} 类别标签服从类别分布，二元标签可用伯努利分布表示。价格、温度等回归目标则通常视为连续变量。
+  \item \emph{模型输出。} 分类器输出各类别上的概率质量函数，而非单一答案。回归模型的输出常解释为目标分布的中心。\Cref{chap:ch06} 正是利用这个视角推导损失函数。
+  \item \emph{数据。} 训练集被视为一组随机抽取的样本。像素亮度和传感器读数通常按连续变量处理，单词和词元则是离散的。
+  \item \emph{训练中的随机性。} 权重从连续分布中抽取以完成初始化，小批次是数据的随机子集，而 dropout 将每个激活值乘以一个独立的伯努利掩码。
+  \item \emph{生成。} 语言模型从类别分布中抽取每个词元；扩散模型~\cite{ho2020ddpm}等图像生成模型则从连续随机噪声出发。
 \end{itemize}
 
 \begin{aibox}
-  When a chatbot answers the same prompt differently twice, it is
-  because the next token is a random variable. At every step, the model
-  computes logits over its vocabulary, the softmax turns them into a
-  categorical PMF, and a token is sampled from that PMF. The temperature
-  of \Cref{fig:ch01-softmax} reshapes the PMF before sampling: a low
-  temperature piles the probability onto the top token, making the
-  output nearly deterministic, and a high temperature flattens it,
-  making the output more varied. Setting the temperature to $0$ means
-  always taking the most probable token, which is called \emph{greedy
-  decoding}.
+  聊天机器人可能对同一个提示给出不同答案，因为下一个词元是随机变量。每一步，模型都为词表里的各个词元算出原始得分（logits），用 softmax 转成类别分布的概率质量函数，再从中抽取一个词元。\Cref{fig:ch01-softmax} 介绍的温度参数会在采样前调整这个分布：低温让概率集中在得分最高的词元上，输出几乎确定；高温让分布更平坦，输出更有变化。将温度设为 $0$ 表示总是取概率最高的词元，这叫作\emph{贪心解码}。
 \end{aibox}
 
-\subsection{In Code: Sampling and Computing Probabilities}
+\subsection{代码示例：采样与计算概率}
 \label{sec:ch05-rv-code}
 
-NumPy generates random samples, and \texttt{scipy.stats} evaluates
-PMFs, PDFs, and CDFs exactly. Simulating many rolls of two dice and
-counting the sums recovers the PMF of \Cref{ex:ch05-dice}:
+NumPy 用于生成随机样本，\texttt{scipy.stats} 可直接计算概率质量函数、概率密度函数和累积分布函数的值。模拟许多次掷两个骰子的试验，再统计点数和，就能近似得到 \Cref{ex:ch05-dice} 的概率质量函数：
 
 \begin{lstlisting}
 import numpy as np
@@ -497,12 +336,9 @@ counts / len(S)       # [0.027 0.055 0.084 0.111 0.141 0.168 ...]
 np.mean(S == 7)       # 0.168, vs. exactly 6/36 = 0.167
 \end{lstlisting}
 
-Each sample frequency is close to the exact probability, and the
-agreement improves as the number of rolls grows, a fact known as the
-\emph{law of large numbers}.
+各取值的样本频率与对应的准确概率相近。掷骰次数越多，两者往往越接近，这就是\emph{大数定律}所描述的现象。
 
-For a continuous distribution, \texttt{scipy.stats} provides the density
-and the CDF directly:
+对于连续分布，\texttt{scipy.stats} 直接提供概率密度函数和累积分布函数：
 
 \begin{lstlisting}
 from scipy import stats
@@ -517,16 +353,10 @@ np.mean(t <= 1)               # 0.865
 \end{lstlisting}
 
 \begin{warning}
-  Libraries do not agree on how to parametrize distributions. SciPy and
-  NumPy describe the exponential by its \texttt{scale}, $1/\lambda$, not
-  its rate $\lambda$, so \texttt{stats.expon(scale=2)} has rate $1/2$,
-  not $2$. Check the documentation before trusting a parameter name,
-  and sanity-check the result, for example by comparing a sample mean
-  with what you expect.
+  不同库对同一种分布的参数约定不一定相同。SciPy 和 NumPy 用指数分布的 \texttt{scale} 参数 $1/\lambda$，而不是速率 $\lambda$。因此，\texttt{stats.expon(scale=2)} 的速率是 $1/2$，不是 $2$。不要只凭参数名猜含义，先查文档，再做个简单检验，例如把样本均值与预期值比较。
 \end{warning}
 
-Sampling through the inverse CDF needs nothing but uniform random
-numbers:
+通过累积分布函数的反函数采样，只需要均匀随机数：
 
 \begin{lstlisting}
 u = rng.uniform(size=100_000)
@@ -534,9 +364,7 @@ t = -np.log(1 - u) / 2        # inverse of F(t) = 1 - e^{-2t}
 np.mean(t <= 1)               # 0.865, as before
 \end{lstlisting}
 
-Finally, sampling tokens from a categorical distribution, as a language
-model does, takes one call. Here the logits are those of
-\Cref{fig:ch01-softmax}:
+最后，像语言模型那样从类别分布中抽取词元，一次函数调用就够了。这里使用 \Cref{fig:ch01-softmax} 中的原始得分：
 
 \begin{lstlisting}
 logits = np.array([2.0, 1.0, 0.5, -1.0])
@@ -547,30 +375,19 @@ tokens = rng.choice(4, size=10_000, p=p)
 np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
 \end{lstlisting}
 
-\section{Common Probability Distributions}
+\section{常见概率分布}
 \label{sec:ch05-distributions}
 
-A handful of distributions cover most of what machine learning needs.
-Each one is really a \emph{family}: a formula with a few
-\emph{parameters}, such as the $\theta$ of a Bernoulli or the $\lambda$
-of an exponential, and each setting of the parameters picks out one
-distribution. We write $p(x; \theta)$ to show the dependence on the
-parameter. Choosing a family turns the question ``what is the
-distribution of the data?'', which has infinitely many possible
-answers, into ``what are the parameters?'', which has a few numbers for
-an answer. Fitting those numbers to data is the subject of
-\Cref{chap:ch06}. This section introduces the families, starting with
-two numbers that summarize any distribution.
+少数几种分布就能满足机器学习中的大部分需要。每一种实际上都是一个分布\emph{族}：公式里带着少量\emph{参数}，例如伯努利分布的 $\theta$ 或指数分布的 $\lambda$。每选一组参数，就确定了一个具体的分布。我们写成 $p(x; \theta)$，以表明分布依赖于参数。一旦选定分布族，“数据服从什么分布？”这个有无数可能答案的问题，就变成“参数是多少？”，通常只需要确定几个数。如何用数据估计参数是 \Cref{chap:ch06} 的主题。本节先介绍描述分布的两个常用数值，再介绍各个分布族。
 
-\subsection{Mean and Variance}
+\subsection{均值与方差}
 \label{sec:ch05-moments}
 
-A distribution has a center and a spread. The center is the
-probability-weighted average of the values.
+分布有集中位置，也有离散程度。各取值按概率加权所得的平均值，描述了分布的集中位置。
 
-\begin{definition}[Mean and variance]
+\begin{definition}[均值与方差]
   \label{def:mean-variance}
-  The \emph{mean}, or \emph{expected value}, of a random variable $X$ is
+  随机变量 $X$ 的\emph{均值}，也叫\emph{数学期望}，定义为
   \[
     \E[X] = \sum_x x \, p_X(x)
     \quad\text{(discrete)},
@@ -578,78 +395,51 @@ probability-weighted average of the values.
     \E[X] = \int_{-\infty}^{\infty} x \, f_X(x)\, dx
     \quad\text{(continuous)}.
   \]
-  Writing $\mu = \E[X]$, the \emph{variance} of $X$ is the mean squared
-  distance from $\mu$,
+  记 $\mu = \E[X]$。$X$ 的\emph{方差}是它到 $\mu$ 的距离平方的期望：
   \[
     \operatorname{Var}(X) = \E\bigl[(X - \mu)^2\bigr],
   \]
-  computed with the same sum or integral, with $(x - \mu)^2$ in place of
-  $x$. The \emph{standard deviation} is $\sigma = \sqrt{\operatorname{Var}(X)}$.
+  仍用上面的求和或积分，只需把 $x$ 换成 $(x - \mu)^2$。\emph{标准差}为 $\sigma = \sqrt{\operatorname{Var}(X)}$。
 \end{definition}
 
-For the sum of two dice, the PMF of \Cref{ex:ch05-dice} is symmetric
-about $7$, so $\E[S] = 7$, and
+对两个骰子的点数和，\Cref{ex:ch05-dice} 的概率质量函数关于 $7$ 对称，所以 $\E[S] = 7$，且
 \[
   \operatorname{Var}(S) = \sum_{s=2}^{12} (s - 7)^2\, p_S(s)
   = \frac{2(25 \cdot 1 + 16 \cdot 2 + 9 \cdot 3 + 4 \cdot 4 + 1 \cdot 5)}{36}
   = \frac{35}{6} \approx 5.83 ,
 \]
-a standard deviation of about $2.4$. For the exponential waiting time of
-\Cref{ex:ch05-exponential}, an integration by parts gives $\E[T] =
-1/\lambda = 0.5$ seconds and $\operatorname{Var}(T) = 1/\lambda^2 =
-0.25$. The variance is measured in squared units, which is why the
-standard deviation, in the units of $X$ itself, is easier to read.
+标准差约为 $2.4$。对 \Cref{ex:ch05-exponential} 中服从指数分布的等待时间，分部积分给出 $\E[T] =
+1/\lambda = 0.5$ 秒和 $\operatorname{Var}(T) = 1/\lambda^2 =
+0.25$。方差的单位是原单位的平方；标准差与 $X$ 本身同单位，通常更容易理解。
 
-Two rules follow directly from the definition, because sums and
-integrals are linear. For numbers $a$ and $b$,
+由于求和与积分都是线性的，定义直接给出两条规则。对数 $a$ 和 $b$，有
 \begin{equation}
   \E[aX + b] = a\,\E[X] + b,
   \qquad
   \operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X) .
   \label{eq:ch05-affine-moments}
 \end{equation}
-Shifting a random variable moves its mean but not its spread; scaling it
-by $a$ scales the standard deviation by $|a|$. In particular, if $X$ has
-mean $\mu$ and standard deviation $\sigma > 0$, the \emph{standardized}
-variable $(X - \mu)/\sigma$ has mean $0$ and variance $1$.
+给随机变量加一个常数，均值会变，离散程度不会变；乘以 $a$，则标准差乘以 $|a|$。特别地，如果 $X$ 的均值为 $\mu$、标准差为 $\sigma > 0$，则\emph{标准化}后的变量 $(X - \mu)/\sigma$ 的均值为 $0$，方差为 $1$。
 
-These are the population versions of the sample mean and variance used
-for PCA in \Cref{sec:ch04-pca-variance}. There, the average ran over $N$
-data points with equal weights; here, it runs over all possible values,
-weighted by their probabilities. The connection between the two, and
-why sample averages approach population ones, is taken up in
-\Cref{chap:ch06}.
+这里讨论的是总体均值和总体方差，与 \Cref{sec:ch04-pca-variance} 做主成分分析时用到的样本均值和样本方差相对应。样本平均对 $N$ 个数据点等权计算；这里则对所有可能取值按概率加权。两者如何联系，以及样本平均为什么会接近总体平均，将在 \Cref{chap:ch06} 中讨论。
 
-\subsection{Bernoulli and Binomial}
+\subsection{伯努利分布与二项分布}
 \label{sec:ch05-binomial}
 
-The Bernoulli distribution of \Cref{sec:ch05-discrete} takes the value
-$1$ with probability $\theta$. Its mean is $\E[X] = 0 \cdot (1 - \theta)
-+ 1 \cdot \theta = \theta$, so the mean of a yes-or-no variable is the
-probability of yes. Its variance is
+\Cref{sec:ch05-discrete} 介绍的伯努利分布以 $\theta$ 的概率取值 $1$。它的均值为 $\E[X] = 0 \cdot (1 - \theta)
++ 1 \cdot \theta = \theta$，因此二元变量的均值就是“是”的概率。它的方差为
 \[
   \operatorname{Var}(X) = (0 - \theta)^2 (1 - \theta) + (1 - \theta)^2
   \theta = \theta(1 - \theta),
 \]
-largest at $\theta = 1/2$, when the outcome is hardest to predict, and
-zero at $\theta = 0$ or $1$, when there is no uncertainty left.
+当 $\theta = 1/2$ 时结果最难预测，方差最大；当 $\theta = 0$ 或 $1$ 时结果已经确定，方差为零。
 
-Now repeat a Bernoulli trial $n$ times, \emph{independently}, meaning
-that the result of one trial tells us nothing about the others, and
-count the successes. The count $K$ can be any of $0, 1, \dots, n$. A
-particular sequence with $k$ successes and $n - k$ failures has
-probability $\theta^k (1 - \theta)^{n - k}$, and there are
-$\binom{n}{k} = \frac{n!}{k!\,(n-k)!}$ ways to choose which trials
-succeed, so
+现在\emph{独立地}重复 $n$ 次伯努利试验，并统计成功次数。所谓独立，就是知道一次试验的结果，并不会改变对其他试验结果的判断。成功次数 $K$ 可取 $0, 1, \dots, n$ 中的任一个值。一个特定的结果序列若有 $k$ 次成功、$n - k$ 次失败，其概率为 $\theta^k (1 - \theta)^{n - k}$；而选出哪些试验成功有 $\binom{n}{k} = \frac{n!}{k!\,(n-k)!}$ 种方式，因此
 \[
   p(k; n, \theta) = \binom{n}{k}\, \theta^k (1 - \theta)^{n - k},
   \qquad k = 0, 1, \dots, n .
 \]
-This is the \emph{binomial} distribution. Since $K$ is a sum of $n$
-independent Bernoulli variables, and means and variances of independent
-variables add (a property of independence we take on trust for now),
-its mean and
-variance are
+这就是\emph{二项分布}。$K$ 是 $n$ 个独立伯努利变量的和；独立变量相加时，均值与方差都可以分别相加（暂且接受这个结论）。于是二项分布的均值和方差为
 \[
   \E[K] = n\theta,
   \qquad
@@ -658,19 +448,11 @@ variance are
 
 \begin{example}
   \label{ex:ch05-test-accuracy}
-  A classifier is right on $90\%$ of the examples it will ever see. We
-  evaluate it on a test set of $n = 200$ random examples. The number of
-  correct answers $K$ is binomial with $\theta = 0.9$, so $\E[K] = 180$
-  and $\operatorname{Var}(K) = 200 \cdot 0.9 \cdot 0.1 = 18$, a standard
-  deviation of $\sqrt{18} \approx 4.2$ correct answers, or $2.1$
-  percentage points of accuracy. Adding up the PMF gives $P(K \le 175)
-  \approx 0.145$: about one time in seven, this $90\%$ model scores
-  $87.5\%$ or less. A difference of two points between two models on a
-  test set this small may be nothing but luck.
+  某分类器对总体样本的正确率为 $90\%$。现在用 $n = 200$ 个随机抽取的测试样本来评估它。答对的个数 $K$ 服从二项分布，其中 $\theta = 0.9$，因此 $\E[K] = 180$、$\operatorname{Var}(K) = 200 \cdot 0.9 \cdot 0.1 = 18$。标准差相当于 $\sqrt{18} \approx 4.2$ 道正确答案，或者说准确率上下波动的尺度是 $2.1$ 个百分点。把相应的概率质量相加可得 $P(K \le 175)
+  \approx 0.145$：大约每七次测试就有一次，真实准确率为 $90\%$ 的模型测得的准确率不超过 $87.5\%$。在这么小的测试集上，两个模型相差两个百分点，可能只是抽样运气。
 \end{example}
 
-\Cref{fig:ch05-binomial} plots this PMF. Its bell shape is no accident,
-as \Cref{sec:ch05-gaussian} explains.
+\Cref{fig:ch05-binomial} 画出了该概率质量函数。它呈钟形并非巧合，原因见 \Cref{sec:ch05-gaussian}。
 
 \begin{figure}[ht]
   \centering
@@ -682,7 +464,7 @@ as \Cref{sec:ch05-gaussian} explains.
       xtick={165,170,...,195}, ytick={0, 0.05, 0.1},
       yticklabel style={/pgf/number format/fixed,
         /pgf/number format/precision=2},
-      xlabel={number correct, $k$}, ylabel={$p(k)$}, axis lines*=left,
+      xlabel={答对数 $k$}, ylabel={$p(k)$}, axis lines*=left,
       legend style={at={(0.5,1.03)}, anchor=south, draw=none,
         /tikz/every even column/.append style={column sep=1.5em}},
       legend columns=2,
@@ -699,134 +481,81 @@ as \Cref{sec:ch05-gaussian} explains.
       \addplot[very thick, accent, sharp plot, domain=163:197,
         samples=120]
         {exp(-(x-180)^2/36)/sqrt(36*pi)};
-      \legend{{binomial, $n = 200$, $\theta = 0.9$},
-        {Gaussian, $\mu = 180$, $\sigma^2 = 18$}}
+      \legend{{二项分布，$n = 200$, $\theta = 0.9$},
+        {高斯分布，$\mu = 180$, $\sigma^2 = 18$}}
     \end{axis}
   \end{tikzpicture}
-  \caption{The number of correct answers of a $90\%$-accurate classifier
-    on $200$ test examples is binomial (bars). It is spread over roughly
-    $170$ to $190$, and it is closely matched by the Gaussian density
-    with the same mean and variance (red curve).}
+  \caption{准确率为 $90\%$ 的分类器，在 $200$ 个测试样本上答对的个数服从二项分布（柱子）。答对数大致分布在 $170$ 到 $190$ 之间，与它均值、方差相同的高斯分布密度（红线）十分接近。}
   \label{fig:ch05-binomial}
 \end{figure}
 
-\subsection{Categorical and One-Hot Vectors}
+\subsection{类别分布与独热向量}
 \label{sec:ch05-categorical}
 
-A categorical random variable takes one of $K$ classes with
-probabilities $\vect{p} = (p_1, \dots, p_K)$. Class numbers $1, \dots, K$
-are labels, not quantities, so ``the mean class'' makes no sense. The
-standard fix is to encode the class as a \emph{one-hot} vector $\vect{x}
-\in \{0, 1\}^K$, with a $1$ in the position of the class and $0$
-elsewhere: with $K = 4$, class $2$ becomes $(0, 1, 0, 0)$. This is how
-labels are stored for training a classifier.
+服从类别分布的随机变量从 $K$ 个类别中取其一，对应的概率为 $\vect{p} = (p_1, \dots, p_K)$。类别编号 $1, \dots, K$ 只是标签，不是数量，所以“平均类别”没有意义。常用做法是把类别编码成\emph{独热}向量 $\vect{x}
+\in \{0, 1\}^K$：类别所在位置填 $1$，其余位置填 $0$。例如，当 $K = 4$ 时，类别 $2$ 编为 $(0, 1, 0, 0)$。训练分类器时，标签就可以这样存放。
 
-One-hot encoding makes the PMF and the mean tidy. Exactly one $x_k$ is
-$1$, so the PMF can be written as a product in which only the factor of
-the observed class survives,
+独热编码让概率质量函数和均值都更容易表达。恰有一个 $x_k$ 等于 $1$，因此概率质量函数可以写成乘积，只有实际观测到的类别所对应的因子起作用：
 \[
   p(\vect{x}; \vect{p}) = \prod_{k=1}^K p_k^{x_k},
   \qquad
   \log p(\vect{x}; \vect{p}) = \sum_{k=1}^K x_k \log p_k ,
 \]
-exactly as the Bernoulli PMF $\theta^x (1 - \theta)^{1-x}$ does for $K =
-2$. The negative of this log-probability, with $\vect{p}$ the model's
-softmax output and $\vect{x}$ the true label, is the cross-entropy loss
-used to train nearly every classifier; \Cref{chap:ch07} explains where
-the name comes from. The mean of a one-hot vector, taken coordinate by
-coordinate, is the probability vector itself: $\E[x_k] = 1 \cdot p_k +
-0 \cdot (1 - p_k) = p_k$, so $\E[\vect{x}] = \vect{p}$.
+这与伯努利分布的概率质量函数 $\theta^x (1 - \theta)^{1-x}$ 对 $K =
+2$ 的处理完全一样。用模型的 softmax 输出 $\vect{p}$ 和真实标签 $\vect{x}$ 计算对数概率，取负号就是训练分类器时最常见的交叉熵损失。这个名称的由来见 \Cref{chap:ch07}。独热向量逐坐标求期望，得到的恰好是概率向量本身：$\E[x_k] = 1 \cdot p_k +
+0 \cdot (1 - p_k) = p_k$，所以 $\E[\vect{x}] = \vect{p}$。
 
-Counting how often each class occurs in $n$ independent draws gives the
-\emph{multinomial} distribution, the $K$-class version of the binomial.
-It models, for example, the word counts of a document in a
-bag-of-words model.
+在 $n$ 次独立抽取中统计各类别出现的次数，就得到\emph{多项分布}。它是把二项分布推广到 $K$ 个类别的结果，例如可用于描述词袋模型中文档的词频计数。
 
-\subsection{Uniform and Exponential}
+\subsection{均匀分布与指数分布}
 \label{sec:ch05-uniform-exp}
 
-The two continuous distributions of \Cref{sec:ch05-continuous}
-generalize directly.
+\Cref{sec:ch05-continuous} 中的两种连续分布可以直接推广。
 
-\paragraph{Uniform.}
-The \emph{uniform} distribution on an interval $[a, b]$ has constant
-density $1/(b - a)$ there and $0$ elsewhere. It has mean $(a + b)/2$,
-the midpoint, and variance $(b - a)^2/12$. It is the distribution of
-``no preference'', and it is what random number generators produce;
-\Cref{sec:ch05-cdf} showed how to turn uniform samples into samples of
-any other distribution.
+\paragraph{均匀分布。}
+区间 $[a, b]$ 上的\emph{均匀分布}在区间内的密度恒为 $1/(b - a)$，区间外为 $0$。它的均值 $(a + b)/2$ 就是区间中点，方差为 $(b - a)^2/12$。它不偏向区间内的任何一段等长区间，也是随机数生成器通常直接产生的分布。\Cref{sec:ch05-cdf} 说明了如何用均匀样本生成其他分布的样本。
 
-\paragraph{Exponential.}
-The \emph{exponential} distribution with rate $\lambda$ has density
-$\lambda e^{-\lambda t}$ for $t \ge 0$, mean $1/\lambda$, and variance
-$1/\lambda^2$. It models waiting times between events that occur at a
-constant average rate: requests to a server, failures of a disk, arrivals
-of customers.
+\paragraph{指数分布。}
+速率为 $\lambda$ 的\emph{指数分布}在 $t \ge 0$ 上的密度为 $\lambda e^{-\lambda t}$，均值为 $1/\lambda$，方差为 $1/\lambda^2$。它可用来描述以恒定速率独立发生的事件之间的等待时间，例如服务器收到请求、磁盘发生故障，或顾客到达。
 
 \begin{aibox}
-  Weight initialization picks the variance of the starting weights so
-  that signals neither grow nor shrink as they pass through the layers.
-  \emph{Glorot} (or Xavier) initialization~\cite{glorot2010understanding}
-  draws each weight of a layer
-  with $n_{\text{in}}$ inputs and $n_{\text{out}}$ outputs from the
-  uniform distribution on $[-a, a]$ with $a = \sqrt{6/(n_{\text{in}} +
-  n_{\text{out}})}$. Its variance is $(2a)^2/12 = a^2/3 = 2/(n_{\text{in}}
-  + n_{\text{out}})$, which is the target the formula was designed to
-  hit. The bounds look arbitrary until we compute the variance.
+  初始化权重时，要选好权重的方差，使信号在逐层传递时既不过度放大，也不逐渐衰减。对于一个有 $n_{\text{in}}$ 个输入和 $n_{\text{out}}$ 个输出的层，\emph{Glorot}（也称 Xavier）初始化~\cite{glorot2010understanding}从 $[-a, a]$ 上的均匀分布中抽取每个权重，其中 $a = \sqrt{6/(n_{\text{in}} +
+  n_{\text{out}})}$。由此得到的方差为 $(2a)^2/12 = a^2/3 = 2/(n_{\text{in}}
+  + n_{\text{out}})$，正是公式希望达到的目标。不计算方差时，区间的上下界看起来可能有些随意。
 \end{aibox}
 
-\subsection{The Gaussian Distribution}
+\subsection{高斯分布}
 \label{sec:ch05-gaussian}
 
-The most important continuous distribution is the \emph{Gaussian}, or
-\emph{normal}, distribution.
+最重要的连续分布是\emph{高斯}分布，也叫\emph{正态}分布。
 
-\begin{definition}[Gaussian distribution]
+\begin{definition}[高斯分布]
   \label{def:gaussian}
-  A random variable $X$ has the \emph{Gaussian distribution} with mean
-  $\mu$ and variance $\sigma^2 > 0$, written $X \sim \mathcal{N}(\mu,
-  \sigma^2)$, if its density is
+  如果随机变量 $X$ 的密度如下，就说它服从均值为 $\mu$、方差为 $\sigma^2 > 0$ 的\emph{高斯分布}，记作 $X \sim \mathcal{N}(\mu,
+  \sigma^2)$：
   \[
     \mathcal{N}(x; \mu, \sigma^2)
     = \frac{1}{\sqrt{2\pi\sigma^2}}
       \exp\Bigl(-\frac{(x - \mu)^2}{2\sigma^2}\Bigr),
     \qquad x \in \R .
   \]
-  The case $\mu = 0$, $\sigma = 1$ is the \emph{standard normal}
-  distribution, usually written $Z \sim \mathcal{N}(0, 1)$.
+  当 $\mu = 0$、$\sigma = 1$ 时，得到\emph{标准正态}分布，通常记作 $Z \sim \mathcal{N}(0, 1)$。
 \end{definition}
 
-The shape comes from the exponent. The squared distance $(x - \mu)^2$,
-divided by $2\sigma^2$, is a parabola that opens upward, and $e$ to the
-minus that parabola is a bell centered at $\mu$. The parameter $\sigma$
-sets the width: the density falls to about $61\%$ of its peak one
-standard deviation away and to about $14\%$ two standard deviations
-away. The constant in front, $1/\sqrt{2\pi\sigma^2}$, is whatever makes
-the total area $1$, so a narrow Gaussian must be tall
-(\Cref{fig:ch05-gaussian}, left). As the definition promises, the mean
-is $\mu$ and the variance is $\sigma^2$.
+钟形曲线来自指数里的表达式。平方距离 $(x - \mu)^2$ 除以 $2\sigma^2$ 后是一条开口向上的抛物线，以 $e$ 为底取其负值的指数，就得到以 $\mu$ 为中心的钟形曲线。参数 $\sigma$ 决定宽度：距中心一个标准差时，密度约为峰值的 $61\%$；距中心两个标准差时，约为峰值的 $14\%$。前面的常数 $1/\sqrt{2\pi\sigma^2}$ 使总面积恰好为 $1$，所以曲线越窄就必须越高（见 \Cref{fig:ch05-gaussian} 左图）。按定义计算，均值是 $\mu$，方差是 $\sigma^2$。
 
-Every Gaussian is a shifted and stretched copy of the standard one. If
-$Z \sim \mathcal{N}(0, 1)$, then
+任意高斯分布都可由标准正态分布平移和缩放得到。如果 $Z \sim \mathcal{N}(0, 1)$，则
 \begin{equation}
   X = \mu + \sigma Z \sim \mathcal{N}(\mu, \sigma^2),
   \label{eq:ch05-gaussian-affine}
 \end{equation}
-and conversely, standardizing $X$ gives back $Z = (X - \mu)/\sigma$.
-By \cref{eq:ch05-affine-moments}, the mean and variance come out right;
-the point here is that the result is still Gaussian. So every question
-about any Gaussian reduces to the standard normal. In particular, the
-probability of landing within $k$ standard deviations of the mean is
-the same for all Gaussians:
+反过来，对 $X$ 做标准化也会得到 $Z = (X - \mu)/\sigma$。由 \cref{eq:ch05-affine-moments} 可知，变换后的均值和方差都符合预期；这里的关键是，变换后的分布仍是高斯分布。因此，任意高斯分布的概率问题都可以化为标准正态分布的问题。特别地，落在均值上下 $k$ 个标准差以内的概率，对所有高斯分布都相同：
 \[
   P(|X - \mu| \le \sigma) \approx 0.683, \quad
   P(|X - \mu| \le 2\sigma) \approx 0.954, \quad
   P(|X - \mu| \le 3\sigma) \approx 0.997 .
 \]
-This is the \emph{68--95--99.7 rule} (\Cref{fig:ch05-gaussian}, right).
-Gaussian tails are thin: a value more than three standard deviations out
-happens about three times in a thousand, and one more than five standard
-deviations out about once in $1.7$ million.
+这就是\emph{68–95–99.7 法则}（见 \Cref{fig:ch05-gaussian} 右图）。高斯分布的尾部很薄：偏离均值超过三个标准差的概率约为千分之三，超过五个标准差的概率大约是 $1.7$ 百万分之一。
 
 \begin{figure}[ht]
   \centering
@@ -871,97 +600,49 @@ deviations out about once in $1.7$ million.
       \node[font=\scriptsize] at (axis cs:1.5,0.035) {$13.6\%$};
     \end{axis}
   \end{tikzpicture}
-  \caption{Left: Gaussian densities with different means and standard
-    deviations. The mean sets the center and $\sigma$ the width; the
-    narrow curve is taller, so that every area is $1$. Right: about
-    $68\%$ of the probability lies within one standard deviation of the
-    mean, $95\%$ within two, and $99.7\%$ within three.}
+  \caption{左：均值和标准差不同的高斯密度。均值决定中心，$\sigma$ 决定宽度；越窄的曲线越高，每条曲线下的面积都是 $1$。右：大约 $68\%$ 的概率落在均值上下一个标准差内，两个标准差内约为 $95\%$，三个标准差内约为 $99.7\%$。}
   \label{fig:ch05-gaussian}
 \end{figure}
 
-\paragraph{Why Gaussians are everywhere.}
-\Cref{fig:ch05-binomial} showed a binomial count, a sum of $200$ small
-independent contributions, falling almost exactly on a Gaussian curve.
-This is an instance of the \emph{central limit theorem}: a sum of many
-independent random variables, none of which dominates, is approximately
-Gaussian, whatever the distributions of the pieces. Measurement errors,
-heights, and test scores are sums of many small effects, which is why
-they look Gaussian. The approximation is good enough to use. The
-Gaussian of \Cref{fig:ch05-binomial}, with its CDF evaluated at $175.5$,
-halfway to the next count, gives $P(K \le 175) \approx 0.144$, against
-the exact $0.145$.
+\paragraph{为什么高斯分布如此常见？}
+\Cref{fig:ch05-binomial} 中的二项计数，是 $200$ 个独立的小量相加，所得分布与高斯曲线十分接近。这体现了\emph{中心极限定理}：许多独立随机变量之和，在满足适当条件且没有任何一项占主导时，近似服从高斯分布，各项本身不必是高斯的。测量误差、身高和考试成绩都受许多小因素影响，因此往往呈现近似高斯的形状。这个近似在实际计算中也足够好。用 \Cref{fig:ch05-binomial} 中的高斯分布，在相邻两个计数值的中点 $175.5$ 计算累积分布函数，得到 $P(K \le 175) \approx 0.144$，而精确值为 $0.145$。
 
 \begin{aibox}
-  Gaussians appear throughout deep learning.
+  深度学习中也经常遇到高斯分布。
   \begin{itemize}
-    \item \emph{Initialization.} He initialization~\cite{he2015delving}
-      draws each weight of
-      a ReLU layer from $\mathcal{N}(0, 2/n_{\text{in}})$.
-    \item \emph{Noise models.} Assuming that a regression target is the
-      model's prediction plus Gaussian noise turns maximum likelihood
-      into minimizing the squared error, as \Cref{chap:ch06} shows.
-    \item \emph{Diffusion models} generate images by starting from
-      Gaussian noise and removing it step by step.
-    \item \emph{The reparameterization trick.} A variational
-      autoencoder~\cite{kingma2014vae}
-      needs a sample from $\mathcal{N}(\mu, \sigma^2)$, where $\mu$ and
-      $\sigma$ are outputs of a network, and it needs gradients with
-      respect to them. Drawing the sample directly blocks the gradient.
-      Writing it as $\mu + \sigma z$ with $z \sim \mathcal{N}(0, 1)$, as
-      in \cref{eq:ch05-gaussian-affine}, moves the randomness into $z$
-      and leaves a function of $\mu$ and $\sigma$ that can be
-      differentiated.
+    \item \emph{初始化。} He 初始化~\cite{he2015delving}从 $\mathcal{N}(0, 2/n_{\text{in}})$ 中抽取 ReLU 层的各个权重。
+    \item \emph{噪声模型。} 如果假设回归目标等于模型预测值加上高斯噪声，最大化似然就等价于最小化平方误差，推导见 \Cref{chap:ch06}。
+    \item \emph{扩散模型}从高斯噪声出发，逐步去噪，最终生成图像。
+    \item \emph{重参数化技巧。} 变分自编码器~\cite{kingma2014vae}要从 $\mathcal{N}(\mu, \sigma^2)$ 中采样，其中 $\mu$ 与 $\sigma$ 是网络的输出，还要计算对这两个输出的梯度。直接采样会阻断梯度。照 \cref{eq:ch05-gaussian-affine} 中的做法，把样本写成 $\mu + \sigma z$，其中 $z \sim \mathcal{N}(0, 1)$，就把随机性移到了 $z$ 上，留下一个关于 $\mu$ 和 $\sigma$ 的可微函数。
   \end{itemize}
 \end{aibox}
 
-\subsection{The Multivariate Gaussian}
+\subsection{多元高斯分布}
 \label{sec:ch05-mvn}
 
-Data points are vectors, so we need distributions over $\R^d$. A
-\emph{random vector} $\vect{x} = (X_1, \dots, X_d)$ is a vector of random
-variables; it is described by a density $p(\vect{x})$ on $\R^d$ whose
-integral over a region is the probability of landing there. Its mean is
-the vector of means, $\vect{\mu} = \E[\vect{x}]$. Its spread is
-described by the \emph{covariance matrix}
+数据点是向量，因此需要定义 $\R^d$ 上的分布。\emph{随机向量} $\vect{x} = (X_1, \dots, X_d)$ 是由随机变量组成的向量。若它有密度，可用 $\R^d$ 上的密度 $p(\vect{x})$ 描述：在任意区域上对密度积分，就得到落入该区域的概率。它的均值由各坐标的均值构成，即 $\vect{\mu} = \E[\vect{x}]$。它的离散程度由\emph{协方差矩阵}描述：
 \[
   \Sigma = \E\bigl[(\vect{x} - \vect{\mu})(\vect{x} - \vect{\mu})^\top\bigr],
 \]
-the population version of the sample covariance $C$ of
-\Cref{sec:ch04-pca-variance}: the diagonal entries are the variances of
-the coordinates, and the off-diagonal entries are their covariances. As
-with $C$, $\Sigma$ is symmetric, and the variance along a unit vector
-$\vect{w}$ is $\vect{w}^\top \Sigma \vect{w}$.
+这是 \Cref{sec:ch04-pca-variance} 中样本协方差矩阵 $C$ 对应的总体版本：对角线元素是各坐标的方差，非对角线元素是各坐标两两之间的协方差。与 $C$ 一样，$\Sigma$ 是对称的，沿单位向量 $\vect{w}$ 的方差为 $\vect{w}^\top \Sigma \vect{w}$。
 
-The simplest random vector is $\vect{z} \sim \mathcal{N}(\vect{0}, I)$,
-whose $d$ coordinates are independent standard normals. Its density is
-the product of $d$ standard normal densities,
+一种基本的随机向量是 $\vect{z} \sim \mathcal{N}(\vect{0}, I)$，它的 $d$ 个坐标是相互独立的标准正态变量。它的密度是 $d$ 个标准正态密度的乘积：
 \[
   p(\vect{z}) = \prod_{i=1}^d \frac{1}{\sqrt{2\pi}}\, e^{-z_i^2/2}
   = (2\pi)^{-d/2} \exp\bigl(-\tfrac12 \|\vect{z}\|^2\bigr) .
 \]
-Its contours are circles centered at $\vect{0}$, since the density
-depends only on the length of $\vect{z}$. Following
-\cref{eq:ch05-gaussian-affine}, a general Gaussian vector is an affine
-image of this one, $\vect{x} = \vect{\mu} + A\vect{z}$ for an invertible
-matrix $A$. Its mean is $\vect{\mu}$, and its covariance is
+密度仅取决于 $\vect{z}$ 的长度，因此等值线是以 $\vect{0}$ 为中心的圆。沿用 \cref{eq:ch05-gaussian-affine} 的思路，一般的高斯向量是它经过仿射变换的结果 $\vect{x} = \vect{\mu} + A\vect{z}$，其中 $A$ 为可逆矩阵。变换后的均值是 $\vect{\mu}$，协方差为
 \[
   \Sigma = \E\bigl[(A\vect{z})(A\vect{z})^\top\bigr]
   = A\, \E[\vect{z}\vect{z}^\top]\, A^\top = AA^\top ,
 \]
-since $\E[\vect{z}\vect{z}^\top] = I$. The density of $\vect{x}$ comes from
-the change-of-variables rule of \Cref{sec:ch03-det-ai}: substitute
-$\vect{z} = A^{-1}(\vect{x} - \vect{\mu})$ and divide by $|\det A|$. Two
-identities tidy the result. First, $\|A^{-1}(\vect{x} - \vect{\mu})\|^2 =
-(\vect{x} - \vect{\mu})^\top (AA^\top)^{-1} (\vect{x} - \vect{\mu})$.
-Second, $\det \Sigma = \det A \cdot \det A^\top = (\det A)^2$, so
-$|\det A| = \sqrt{\det \Sigma}$.
+其中用到了 $\E[\vect{z}\vect{z}^\top] = I$。按 \Cref{sec:ch03-det-ai} 中的换元公式，可以得到 $\vect{x}$ 的密度：代入 $\vect{z} = A^{-1}(\vect{x} - \vect{\mu})$ 并除以 $|\det A|$。两个恒等式可以简化结果：第一，$\|A^{-1}(\vect{x} - \vect{\mu})\|^2 =
+(\vect{x} - \vect{\mu})^\top (AA^\top)^{-1} (\vect{x} - \vect{\mu})$；第二，$\det \Sigma = \det A \cdot \det A^\top = (\det A)^2$，因此 $|\det A| = \sqrt{\det \Sigma}$。
 
-\begin{definition}[Multivariate Gaussian]
+\begin{definition}[多元高斯分布]
   \label{def:mvn}
-  A random vector $\vect{x} \in \R^d$ has the \emph{multivariate
-  Gaussian distribution} with mean $\vect{\mu}$ and symmetric positive
-  definite covariance $\Sigma$, written $\vect{x} \sim
-  \mathcal{N}(\vect{\mu}, \Sigma)$, if its density is
+  若随机向量 $\vect{x} \in \R^d$ 的密度如下，就说它服从均值为 $\vect{\mu}$、协方差矩阵为 $\Sigma$ 的\emph{多元高斯分布}，记作 $\vect{x} \sim
+  \mathcal{N}(\vect{\mu}, \Sigma)$，其中协方差矩阵对称正定：
   \[
     \mathcal{N}(\vect{x}; \vect{\mu}, \Sigma)
     = \frac{1}{(2\pi)^{d/2} \sqrt{\det \Sigma}}
@@ -970,41 +651,24 @@ $|\det A| = \sqrt{\det \Sigma}$.
   \]
 \end{definition}
 
-For $d = 1$, $\Sigma = \sigma^2$ and this is the Gaussian of
-\Cref{def:gaussian}. The determinant in the constant is the area
-correction of \Cref{sec:ch03-det-ai}: a covariance that stretches the
-circle into a larger ellipse spreads the same probability over more
-area, so the density must be lower.
+当 $d = 1$ 时，$\Sigma = \sigma^2$，便回到 \Cref{def:gaussian} 中的一元高斯分布。常数里的行列式负责校正面积，正如 \Cref{sec:ch03-det-ai} 所述：如果协方差把圆拉伸成面积更大的椭圆，同样的概率分散到更大的面积上，密度就必须降低。
 
-\paragraph{The shape of a Gaussian.}
-The density is constant where the quadratic form $(\vect{x} -
-\vect{\mu})^\top \Sigma^{-1} (\vect{x} - \vect{\mu})$ is constant, and
-the eigenvectors of $\Sigma$ make this form easy to read. By the
-spectral theorem (\Cref{sec:ch04-symmetric}), $\Sigma = Q\Lambda Q^\top$,
-and in the rotated coordinates $\vect{y} = Q^\top(\vect{x} -
-\vect{\mu})$ the form becomes $\sum_i y_i^2/\lambda_i$. Its level sets
-are ellipses centered at $\vect{\mu}$, with axes along the eigenvectors
-of $\Sigma$ and half-lengths proportional to $\sqrt{\lambda_i}$, the
-standard deviations along those axes. This is the picture behind PCA:
-the principal components of Gaussian data are the axes of its
-elliptical contours.
+\paragraph{高斯分布的形状。}
+在二次型 $(\vect{x} -
+\vect{\mu})^\top \Sigma^{-1} (\vect{x} - \vect{\mu})$ 取值相同的地方，密度也相同。用 $\Sigma$ 的特征向量可以看清这个二次型的几何意义。由谱定理（\Cref{sec:ch04-symmetric}）得 $\Sigma = Q\Lambda Q^\top$。在旋转后的坐标 $\vect{y} = Q^\top(\vect{x} -
+\vect{\mu})$ 中，二次型写成 $\sum_i y_i^2/\lambda_i$。等值线是以 $\vect{\mu}$ 为中心的椭圆，轴向与 $\Sigma$ 的特征向量一致，各半轴长度与相应方向的标准差 $\sqrt{\lambda_i}$ 成正比。这就是 PCA 背后的几何图像：高斯数据的主成分方向，正是椭圆形等值线的轴向。
 
 \begin{example}
   \label{ex:ch05-mvn}
-  Take the mean and covariance of the five points of
-  \Cref{ex:ch04-pca-data},
+  取 \Cref{ex:ch04-pca-data} 中五个点的均值和协方差：
   \[
     \vect{\mu} = \begin{bmatrix} 5 \\ 3 \end{bmatrix},
     \qquad
     \Sigma = \begin{bmatrix} 2.5 & 1.5 \\ 1.5 & 2.5 \end{bmatrix}.
   \]
-  The eigenvalues of $\Sigma$ are $4$, along $(1, 1)$, and $1$, along
-  $(-1, 1)$, so the contours of $\mathcal{N}(\vect{\mu}, \Sigma)$ are
-  ellipses tilted at $45^\circ$, twice as long as they are wide
-  (\Cref{fig:ch05-mvn}). The standard deviation is $2$ along the long
-  axis and $1$ along the short one. Since $\det \Sigma = 6.25 - 2.25 =
-  4$, the peak density at $\vect{\mu}$ is $1/(2\pi \cdot 2) \approx
-  0.080$.
+  $\Sigma$ 沿 $(1, 1)$、$(-1, 1)$ 方向的特征值分别为 $4$ 和 $1$。因此，$\mathcal{N}(\vect{\mu}, \Sigma)$ 的等值线是倾角为 $45^\circ$、长轴是短轴两倍的椭圆（见 \Cref{fig:ch05-mvn}）。长轴方向的标准差为 $2$，短轴方向为 $1$。因为 $\det \Sigma = 6.25 - 2.25 =
+  4$，$\vect{\mu}$ 处的峰值密度为 $1/(2\pi \cdot 2) \approx
+  0.080$。
 \end{example}
 
 \begin{figure}[ht]
@@ -1027,72 +691,52 @@ elliptical contours.
       \fill[accent] \p circle (2.5pt);
     \fill[black] (5,3) circle (2.5pt) node[below right, font=\scriptsize] {$\vect{\mu}$};
   \end{tikzpicture}
-  \caption{Contours of the Gaussian density $\mathcal{N}(\vect{\mu},
-    \Sigma)$ of \Cref{ex:ch05-mvn}, at one and two standard deviations
-    from the mean. The ellipses point along the eigenvectors of $\Sigma$
-    (green arrows, at one standard deviation), with half-axes
-    proportional to the square roots of its eigenvalues. Red points: the
-    data of \Cref{ex:ch04-pca-data}, whose mean and covariance define this
-    Gaussian.}
+  \caption{\Cref{ex:ch05-mvn} 中的高斯密度 $\mathcal{N}(\vect{\mu},
+    \Sigma)$ 的等值线，分别画在距均值一个和两个标准差的位置。椭圆的轴向与 $\Sigma$ 的特征向量一致（绿色箭头长度为一个标准差），半轴长度与对应特征值的平方根成正比。红点是 \Cref{ex:ch04-pca-data} 的数据，它们的均值和协方差确定了图中的高斯分布。}
   \label{fig:ch05-mvn}
 \end{figure}
 
-\paragraph{Sampling.}
-The construction $\vect{x} = \vect{\mu} + A\vect{z}$ is also how to draw
-samples: generate independent standard normals $\vect{z}$, multiply by
-any matrix $A$ with $AA^\top = \Sigma$, and add $\vect{\mu}$. Two choices
-of $A$ are common. The eigendecomposition gives $A = Q\Lambda^{1/2}$,
-which stretches the circle along the axes and then rotates it. The
-\emph{Cholesky factorization} $\Sigma = LL^\top$, with $L$ lower
-triangular, is cheaper to compute and is what libraries use.
+\paragraph{采样。}
+构造式 $\vect{x} = \vect{\mu} + A\vect{z}$ 也给出了采样方法：先生成独立的标准正态变量 $\vect{z}$，再乘以任意满足 $AA^\top = \Sigma$ 的矩阵 $A$，最后加上 $\vect{\mu}$。$A$ 有两种常用选法。由特征分解得到的 $A = Q\Lambda^{1/2}$ 先沿坐标轴缩放圆，再将它旋转。\emph{Cholesky 分解} $\Sigma = LL^\top$ 中的 $L$ 是下三角矩阵。这种分解计算量较小，常见库通常采用它。
 
-\subsection{Summary of the Distributions}
+\subsection{常见分布汇总}
 \label{sec:ch05-dist-summary}
 
-\Cref{tab:ch05-distributions} collects the distributions of this
-section. When modeling a quantity, start from the kind of values it
-takes: two outcomes suggest a Bernoulli, $K$ unordered classes a
-categorical, counts of successes a binomial, positive waiting times an
-exponential, and a real number that varies around a typical value a
-Gaussian.
+\Cref{tab:ch05-distributions} 汇总了本节介绍的分布。给某个量建模时，可以先看它取什么值：只有两种结果，可考虑伯努利分布；有 $K$ 个无序类别，可考虑类别分布；统计成功次数，可考虑二项分布；等待时间为正，可考虑指数分布；实值围绕某个典型值上下波动，可考虑高斯分布。
 
 \begin{table}[ht]
   \centering
   \small
-  \caption{Common probability distributions.}
+  \caption{常见概率分布。}
   \label{tab:ch05-distributions}
   \begin{tabular}{@{}lllll@{}}
     \toprule
-    Distribution & Values & PMF or PDF & Mean & Variance \\
+    分布 & 取值 & PMF 或 PDF & 均值 & 方差 \\
     \midrule
-    Bernoulli$(\theta)$ & $\{0, 1\}$ & $\theta^x (1 - \theta)^{1-x}$
+    伯努利分布$(\theta)$ & $\{0, 1\}$ & $\theta^x (1 - \theta)^{1-x}$
       & $\theta$ & $\theta(1 - \theta)$ \\
-    Binomial$(n, \theta)$ & $\{0, \dots, n\}$
+    二项分布$(n, \theta)$ & $\{0, \dots, n\}$
       & $\binom{n}{k}\theta^k (1 - \theta)^{n-k}$
       & $n\theta$ & $n\theta(1 - \theta)$ \\
-    Categorical$(\vect{p})$ & one-hot $\vect{x}$
+    类别分布$(\vect{p})$ & 独热向量 $\vect{x}$
       & $\prod_k p_k^{x_k}$ & $\vect{p}$ & --- \\
-    Uniform$(a, b)$ & $[a, b]$ & $1/(b - a)$
+    均匀分布$(a, b)$ & $[a, b]$ & $1/(b - a)$
       & $(a + b)/2$ & $(b - a)^2/12$ \\
-    Exponential$(\lambda)$ & $[0, \infty)$ & $\lambda e^{-\lambda t}$
+    指数分布$(\lambda)$ & $[0, \infty)$ & $\lambda e^{-\lambda t}$
       & $1/\lambda$ & $1/\lambda^2$ \\
     $\mathcal{N}(\mu, \sigma^2)$ & $\R$
       & $e^{-(x - \mu)^2/(2\sigma^2)} / \sqrt{2\pi\sigma^2}$
       & $\mu$ & $\sigma^2$ \\
     $\mathcal{N}(\vect{\mu}, \Sigma)$ & $\R^d$
-      & see \Cref{def:mvn} & $\vect{\mu}$ & $\Sigma$ (covariance) \\
+      & 见 \Cref{def:mvn} & $\vect{\mu}$ & $\Sigma$（协方差） \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{In Code: Working with Distributions}
+\subsection{代码示例：使用概率分布}
 \label{sec:ch05-dist-code}
 
-Every distribution in \texttt{scipy.stats} has the same methods:
-\texttt{pmf} or \texttt{pdf}, \texttt{cdf}, \texttt{mean}, \texttt{std},
-and \texttt{rvs} for sampling. The test-set question of
-\Cref{ex:ch05-test-accuracy} takes one line, and simulating a few test
-sets shows how much the measured accuracy moves:
+\texttt{scipy.stats} 中的各个分布都有一组相同的方法：\texttt{pmf} 或 \texttt{pdf}、\texttt{cdf}、\texttt{mean}、\texttt{std}，以及用于采样的 \texttt{rvs}。\Cref{ex:ch05-test-accuracy} 中关于测试集的问题用一行就能算出来。再模拟几组测试集，就能看出测得的准确率会波动多大：
 
 \begin{lstlisting}
 import numpy as np
@@ -1107,9 +751,7 @@ rng.binomial(200, 0.9, size=5) / 200
 # [0.895 0.915 0.935 0.945 0.88 ]: five test sets, one model
 \end{lstlisting}
 
-The inverse of the CDF, called \texttt{ppf} (percent point function) in
-SciPy, answers the reverse question: below which value does a given
-fraction of the probability lie?
+累积分布函数的反函数在 SciPy 中称为 \texttt{ppf}（分位数函数），用来回答反过来的问题：给定一个概率比例，低于哪个值的部分恰好占这么多？
 
 \begin{lstlisting}
 N = stats.norm(loc=0, scale=1)    # loc = mu, scale = sigma
@@ -1119,17 +761,10 @@ N.ppf(0.975)                      # 1.96: 95% lies within +-1.96 sigma
 \end{lstlisting}
 
 \begin{warning}
-  \texttt{stats.norm} and PyTorch's \texttt{Normal} take the standard
-  deviation $\sigma$ as their scale, while
-  \texttt{rng.multivariate\_normal} and \texttt{stats.multivariate\_normal}
-  take the covariance matrix $\Sigma$, whose diagonal holds variances
-  $\sigma^2$. Passing a variance where a standard deviation is expected
-  is a common silent bug.
+  \texttt{stats.norm} 和 PyTorch 的 \texttt{Normal} 用标准差 $\sigma$ 作为尺度参数，而 \texttt{rng.multivariate\_normal} 和 \texttt{stats.multivariate\_normal} 接收协方差矩阵 $\Sigma$，它的对角线是方差 $\sigma^2$。在需要标准差的地方传入方差，是一种常见且不会报错的错误。
 \end{warning}
 
-Sampling from the multivariate Gaussian of \Cref{ex:ch05-mvn} and
-estimating its mean and covariance recovers the parameters. Doing it by
-hand with the Cholesky factor gives the same distribution:
+从 \Cref{ex:ch05-mvn} 的多元高斯分布采样并估计均值和协方差，可以近似恢复参数。用 Cholesky 因子手动采样，会得到同样的分布：
 
 \begin{lstlisting}
 mu = np.array([5.0, 3.0])
@@ -1147,9 +782,7 @@ np.cov(X2, rowvar=False)          # [[2.52 1.49]
                                   #  [1.49 2.52]]
 \end{lstlisting}
 
-Each row of \texttt{Z} is a vector $\vect{z}^\top$, so the product
-$\vect{z}^\top L^\top = (L\vect{z})^\top$ applies $L$ to every row at
-once. The same idea, in one dimension, is the reparameterization trick:
+\texttt{Z} 的每一行是一个向量 $\vect{z}^\top$，因此乘积 $\vect{z}^\top L^\top = (L\vect{z})^\top$ 能一次性把 $L$ 作用到每一行上。将同一思路用于一维，就是重参数化技巧：
 
 \begin{lstlisting}
 m, s = 1.5, 0.5                   # in a VAE, outputs of a network
@@ -1158,55 +791,33 @@ x = m + s * z                     # samples of N(1.5, 0.25)
 x.mean(), x.std()                 # 1.499, 0.500
 \end{lstlisting}
 
-\section{Conditional Probability and Bayes' Rule}
+\section{条件概率与贝叶斯公式}
 \label{sec:ch05-bayes}
 
-So far each probability has been computed once, before anything is
-known about the outcome. In practice, information keeps arriving. A
-spam filter sees the words of an email before deciding whether it is
-spam; a doctor sees a test result before judging whether a patient is
-ill; a language model sees the first words of a sentence before
-predicting the next one. Each piece of evidence should change how
-likely the possibilities are. This section makes ``the probability of
-$A$, given that we know $B$'' precise, and derives from it Bayes' rule,
-the formula that turns evidence into updated beliefs.
+到目前为止，所有概率都是在不知道结果的情况下直接算出来的。实际中，新信息会不断出现。垃圾邮件过滤器先读取邮件里的词，再判断是不是垃圾邮件；医生拿到检测结果后，才进一步判断患者是否患病；语言模型读取句子的前几个词后，再预测下一个词。每条新证据都应该改变我们对各种可能性的判断。本节精确定义“已知 $B$ 时，$A$ 发生的概率”，并据此推导贝叶斯公式，用它根据证据更新概率。
 
-\subsection{Conditional Probability}
+\subsection{条件概率}
 \label{sec:ch05-conditional}
 
-Roll two fair dice again, and let $A$ be the event that the sum is at
-least $10$. Six of the $36$ pairs qualify,
+再次掷两个公平骰子，设 $A$ 为点数之和至少为 $10$ 的事件。$36$ 个有序对中，有六个符合条件：
 \[
   A = \{(4, 6), (5, 5), (5, 6), (6, 4), (6, 5), (6, 6)\},
 \]
-so $P(A) = 6/36 = 1/6$. Now suppose we are told that the first die shows
-at least $5$; call this event $B$. That rules out every pair whose first
-entry is $1$, $2$, $3$, or $4$. Only the $12$ pairs of $B$ remain
-possible, they are still equally likely, and $5$ of them lie in $A$
-(\Cref{fig:ch05-conditional}). The probability of $A$ in light of this
-news is $5/12$, more than double the $1/6$ we started with.
+所以 $P(A) = 6/36 = 1/6$。现在得知第一个骰子的点数至少为 $5$，记这一事件为 $B$。于是第一个点数为 $1$、$2$、$3$ 或 $4$ 的有序对都可以排除。只有 $B$ 中的 $12$ 个有序对仍有可能，而且仍然等可能，其中 $5$ 个属于 $A$（\Cref{fig:ch05-conditional}）。有了这条消息，$A$ 的概率变为 $5/12$，是原来 $1/6$ 的两倍多。
 
-The calculation did two things: it threw away the outcomes outside $B$,
-and it rescaled the probabilities of those left so that they again add
-up to $1$. In general, the new information shrinks the sample space to
-$B$, and the part of $A$ that survives is $A \cap B$.
+刚才的计算做了两件事：排除 $B$ 之外的结果，再重新调整保留结果的概率，使其和仍为 $1$。一般来说，新信息把样本空间缩小到 $B$，$A$ 中还可能发生的部分就是 $A \cap B$。
 
-\begin{definition}[Conditional probability]
+\begin{definition}[条件概率]
   \label{def:conditional}
-  For events $A$ and $B$ with $P(B) > 0$, the \emph{conditional
-  probability of $A$ given $B$} is
+  对两个事件 $A$ 与 $B$，若 $P(B) > 0$，则\emph{已知 $B$ 时 $A$ 的条件概率}为
   \[
     P(A \mid B) = \frac{P(A \cap B)}{P(B)} .
   \]
 \end{definition}
 
-For the dice, $P(A \cap B) = 5/36$ and $P(B) = 12/36$, so $P(A \mid B) =
-5/12$, as found by counting. Dividing by $P(B)$ is the rescaling step:
-as a function of $A$, the conditional probability $P(\,\cdot \mid B)$
-satisfies all three rules of \Cref{sec:ch05-rv-def}, with $P(B \mid B) =
-1$ in place of $P(\Omega) = 1$. It is a genuine probability, one that
-lives on $B$. The requirement $P(B) > 0$ is there because conditioning
-on something that cannot happen has no meaning.
+在骰子的例子中，$P(A \cap B) = 5/36$ 且 $P(B) = 12/36$，所以 $P(A \mid B) =
+5/12$，与直接计数的结果一致。除以 $P(B)$ 就是调整概率的步骤。把条件概率 $P(\,\cdot \mid B)$ 视为关于 $A$ 的函数，它满足 \Cref{sec:ch05-rv-def} 中的三条概率规则，只是用 $P(B \mid B) =
+1$ 代替 $P(\Omega) = 1$。它是在 $B$ 上定义的真正的概率。要求 $P(B) > 0$，是因为在这个公式中不能以概率为零的事件作为条件。
 
 \begin{figure}[ht]
   \centering
@@ -1218,177 +829,109 @@ on something that cannot happen has no meaning.
       \node[font=\scriptsize] at (\i-0.5,-0.45) {\i};
       \node[font=\scriptsize] at (-0.45,\i-0.5) {\i};
     }
-    \node[font=\small] at (3,-1.2) {first die};
-    \node[font=\small, rotate=90] at (-1.2,3) {second die};
+    \node[font=\small] at (3,-1.2) {第一个骰子的点数};
+    \node[font=\small, rotate=90] at (-1.2,3) {第二个骰子的点数};
     \foreach \p in {(3.5,5.5), (4.5,4.5), (4.5,5.5), (5.5,3.5), (5.5,4.5),
       (5.5,5.5)}
       \fill[accent] \p circle (5pt);
     \node[font=\small, blue!60!black, anchor=west] at (6.3,1.5)
-      {$B$: first die $\ge 5$};
+      {$B$：第一个骰子的点数 $\ge 5$};
     \node[font=\small, accent, anchor=west] at (6.3,4.5)
-      {$A$: sum $\ge 10$};
+      {$A$：点数和 $\ge 10$};
   \end{tikzpicture}
-  \caption{Conditioning on an event. Each square is one of the $36$
-    equally likely pairs of dice. The event $A$ (red dots) has $6$ of the
-    $36$ squares, so $P(A) = 1/6$. Once we know that $B$ (blue) has
-    happened, only its $12$ squares remain possible, and $5$ of them are
-    in $A$, so $P(A \mid B) = 5/12$.}
+  \caption{以一个事件作为条件。每个方格对应 $36$ 个等可能有序对中的一个。$A$（红点）占 $36$ 个方格中的 $6$ 个，所以 $P(A) = 1/6$。已知 $B$（蓝色）发生后，只有其中 $12$ 个方格仍有可能，其中 $5$ 个也属于 $A$，所以 $P(A \mid B) = 5/12$。}
   \label{fig:ch05-conditional}
 \end{figure}
 
-Conditioning is not symmetric. Among the $6$ pairs of $A$, the $5$ that
-lie in $B$ give $P(B \mid A) = 5/6$: a large sum makes a large first die
-very likely, while a large first die makes a large sum only somewhat
-likely. The two numbers answer different questions, and confusing them
-is one of the most common errors in reasoning about probability.
+条件概率不对称。$A$ 的 $6$ 个有序对中，有 $5$ 个也属于 $B$，所以 $P(B \mid A) = 5/6$。换句话说，已知点数和很大，第一个骰子很可能掷出大点数；反过来，已知第一个骰子点数大，点数和很大的可能性只提高到一定程度。两个概率回答的是不同问题，混淆两者是概率推理中的常见错误。
 
 \begin{warning}
-  $P(A \mid B)$ and $P(B \mid A)$ are different quantities, and they can
-  be wildly different. Almost every professional basketball player is
-  tall, so $P(\text{tall} \mid \text{plays in the NBA})$ is close to
-  $1$, yet $P(\text{plays in the NBA} \mid \text{tall})$ is tiny.
-  Bayes' rule, below, is the correct way to get from one to the other.
+  $P(A \mid B)$ 和 $P(B \mid A)$ 是不同的量，而且可能相差很大。几乎所有职业篮球运动员都很高，所以 $P(\text{tall} \mid \text{plays in the NBA})$ 接近 $1$；然而 $P(\text{plays in the NBA} \mid \text{tall})$ 却很小。下文的贝叶斯公式才是从一个条件概率推到另一个的正确方法。
 \end{warning}
 
-\paragraph{The product rule.}
-Multiplying the definition through by $P(B)$ turns it around:
+\paragraph{乘法公式。}
+将条件概率定义式的两边乘以 $P(B)$，可以改写为：
 \begin{equation}
   P(A \cap B) = P(A \mid B)\, P(B) .
   \label{eq:ch05-product-rule}
 \end{equation}
-This \emph{product rule} computes the probability that two things happen
-as ``the chance the first happens, times the chance the second happens
-given the first''. The roles of $A$ and $B$ can be swapped, since $A
-\cap B = B \cap A$, so also $P(A \cap B) = P(B \mid A)\,P(A)$. Applied
-repeatedly, it breaks the probability of many events into a chain of
-conditional probabilities, the \emph{chain rule of probability}:
+这个\emph{乘法公式}把两个事件同时发生的概率写成：第一个事件发生的概率，乘以已知第一个事件发生时第二个事件发生的概率。由于 $A
+\cap B = B \cap A$，$A$ 和 $B$ 的角色可以互换，所以也有 $P(A \cap B) = P(B \mid A)\,P(A)$。反复应用乘法公式，就能把多个事件同时发生的概率拆成一串条件概率。这就是\emph{概率的链式法则}：
 \begin{equation}
   P(A_1 \cap A_2 \cap \dots \cap A_n)
   = P(A_1)\, P(A_2 \mid A_1)\, P(A_3 \mid A_1 \cap A_2) \cdots
     P(A_n \mid A_1 \cap \dots \cap A_{n-1}) .
   \label{eq:ch05-chain-rule}
 \end{equation}
-For example, the probability of drawing two aces in a row from a
-shuffled deck of $52$ cards, without putting the first back, is
-$\frac{4}{52} \cdot \frac{3}{51} = \frac{1}{221}$: the second factor is
-a conditional probability, because after one ace is gone only $3$ of
-the remaining $51$ cards are aces.
+例如，从洗过的 $52$ 张牌里不放回地连续抽两张，两张都是 A 的概率为 $\frac{4}{52} \cdot \frac{3}{51} = \frac{1}{221}$。第二个因子是条件概率，因为抽走一张 A 后，剩下的 $51$ 张牌里只有 $3$ 张 A。
 
 \begin{aibox}
-  The chain rule is the definition of a language model. The probability
-  of a sentence $w_1 w_2 \dots w_n$ is
+  概率的链式法则给出了语言模型的基本形式。句子 $w_1 w_2 \dots w_n$ 的概率为
   \[
     P(w_1, \dots, w_n) = \prod_{t=1}^{n} P(w_t \mid w_1, \dots, w_{t-1}),
   \]
-  with no approximation at all. A model such as
-  GPT~\cite{radford2018gpt} learns only the
-  factors: given the words so far, it outputs a categorical distribution
-  over the next one. Generating text samples $w_1$, then $w_2$ given
-  $w_1$, and so on, one conditional at a time. If the model gives
-  ``The'' probability $0.05$ at the start, ``cat'' probability $0.01$
-  after ``The'', and ``sat'' probability $0.2$ after ``The cat'', then
-  it gives ``The cat sat'' probability $0.05 \times 0.01 \times 0.2 =
-  10^{-4}$. Training maximizes the logarithm of this product, a sum of
-  log-probabilities, one per token.
+  上式不含近似。GPT~\cite{radford2018gpt} 这样的模型只需要学习各个因子：给定已经出现的词，为下一个词输出类别分布。生成文本时，先抽取 $w_1$，再以 $w_1$ 为条件抽取 $w_2$，依此类推，每次只从一个条件分布中抽样。假如模型在开头给“The”的概率为 $0.05$，接在“The”后面给“cat”的概率为 $0.01$，接在“The cat”后面给“sat”的概率为 $0.2$，那么它给“The cat sat”的概率为 $0.05 \times 0.01 \times 0.2 =
+  10^{-4}$。训练要最大化这个乘积的对数，也就是各词元对数概率之和。
 \end{aibox}
 
-\subsection{The Law of Total Probability}
+\subsection{全概率公式}
 \label{sec:ch05-total-prob}
 
-Often the conditional probabilities are what we know, and the plain
-probability is what we want. Suppose $B_1, \dots, B_K$ \emph{partition}
-the sample space: exactly one of them happens, so no two can happen
-together and between them they cover every outcome. Then any event $A$
-splits into the pieces $A \cap B_1, \dots, A \cap B_K$, no two of which
-overlap. Adding their probabilities, and writing each one with the
-product rule, gives the \emph{law of total probability}:
+我们往往知道条件概率，却想求不带条件的概率。设 $B_1, \dots, B_K$ \emph{划分}了样本空间：这些事件恰有一个发生，因而两两互斥，合起来又覆盖所有试验结果。于是任意事件 $A$ 都可拆成互不重叠的部分 $A \cap B_1, \dots, A \cap B_K$。把各部分的概率相加，再逐项用乘法公式改写，就得到\emph{全概率公式}：
 \begin{equation}
   P(A) = \sum_{k=1}^{K} P(A \cap B_k)
   = \sum_{k=1}^{K} P(A \mid B_k)\, P(B_k) .
   \label{eq:ch05-total-prob}
 \end{equation}
-The probability of $A$ is a weighted average of its conditional
-probabilities in each case, weighted by how likely each case is. The
-most common partition has two pieces, $B$ and its complement $B^c$
-(``not $B$''):
+事件 $A$ 的概率是各种情形下条件概率的加权平均，权重是各情形发生的概率。最常见的划分只有两部分：$B$ 和它的补集 $B^c$（“非 $B$”）：
 \[
   P(A) = P(A \mid B)\, P(B) + P(A \mid B^c)\, P(B^c) .
 \]
 
-For instance, $1\%$ of the people in a population have a certain
-disease. A test for it comes back positive for $99\%$ of the people who
-have the disease, and, by mistake, for $5\%$ of those who do not. Let $D$
-be the event of having the disease and $+$ the event of a positive test.
-Then
+例如，某人群中有 $1\%$ 的人患有某种疾病。检测对患者有 $99\%$ 的概率报阳性，对未患病者则有 $5\%$ 的概率误报阳性。设 $D$ 表示患病，$+$ 表示检测呈阳性。那么
 \[
   P(+) = P(+ \mid D)\, P(D) + P(+ \mid D^c)\, P(D^c)
   = 0.99 \times 0.01 + 0.05 \times 0.99 = 0.0594 .
 \]
-About $6\%$ of all tests come back positive. Most of them, $0.0495$ out
-of $0.0594$, come from healthy people, simply because there are so many
-more healthy people to make mistakes on. Hold on to this observation; it
-is the heart of the next subsection.
+全部检测中，大约 $6\%$ 返回阳性。其中大多数，也就是 $0.0594$ 中的 $0.0495$，来自未患病者。原因很简单：未患病者人数更多，误报累积起来就更多。这正是下一小节的关键。
 
-\subsection{Independence}
+\subsection{独立性}
 \label{sec:ch05-independence}
 
-Sometimes the news does not change anything. Knowing that the first die
-shows $2$, what is the probability that the sum is $7$? The second die
-must show $5$, which happens with probability $1/6$, the same as $P(S =
-7)$ with no information. The same is true whatever the first die shows:
-each value leaves exactly one way to reach $7$. The first die, on its
-own, says nothing about whether the sum will be $7$.
+有时新消息并不改变概率。已知第一个骰子掷出 $2$，点数之和为 $7$ 的概率是多少？第二个骰子只能掷出 $5$，其概率为 $1/6$，与不知道第一个点数时的 $P(S =
+7)$ 一样。无论第一个骰子掷出什么，都恰有一种方法凑成 $7$。因此，只知道第一个骰子的点数，对判断点数和是否为 $7$ 没有帮助。
 
-\begin{definition}[Independence]
+\begin{definition}[独立性]
   \label{def:independence}
-  Events $A$ and $B$ are \emph{independent} if
+  如果满足下式，事件 $A$ 与 $B$ 就是\emph{独立}的：
   \[
     P(A \cap B) = P(A)\, P(B) .
   \]
-  When $P(B) > 0$, this is the same as $P(A \mid B) = P(A)$: learning
-  that $B$ happened does not change the probability of $A$. Random
-  variables $X$ and $Y$ are independent if $\{X \in S\}$ and $\{Y \in
-  T\}$ are independent events for all sets of values $S$ and $T$.
+  当 $P(B) > 0$ 时，这与 $P(A \mid B) = P(A)$ 等价：得知 $B$ 发生，不改变 $A$ 的概率。如果对任意取值集合 $S$ 和 $T$，事件 $\{X \in S\}$ 与 $\{Y \in
+  T\}$ 都独立，就称随机变量 $X$ 与 $Y$ 独立。
 \end{definition}
 
-The product form is the official definition because it is symmetric
-and still makes sense when $P(B) = 0$. Dividing it by $P(B)$ gives the
-conditional form, so the two agree whenever both apply. For the dice,
-$P(S = 7 \text{ and first die} = 2) = 1/36 = \frac16 \cdot \frac16$,
-so the two events are independent. On the other hand, $S \ge 10$ and
-``first die $\ge 5$'' are not: $P(A \mid B) = 5/12 \ne 1/6 = P(A)$.
+用乘积形式作正式定义，是因为它对两个事件是对称的，而且当 $P(B) = 0$ 时仍然适用。将它除以 $P(B)$，就得到条件概率写法，所以在两种写法都适用时，它们彼此等价。对骰子的例子，$P(S = 7 \text{ and first die} = 2) = 1/36 = \frac16 \cdot \frac16$，所以这两个事件独立。反过来，$S \ge 10$ 与“第一个骰子的点数 $\ge 5$”并不独立：$P(A \mid B) = 5/12 \ne 1/6 = P(A)$。
 
-Independence is what made the binomial distribution of
-\Cref{sec:ch05-binomial} work. For independent trials, the product rule
-needs no conditioning, $P(A_1 \cap \dots \cap A_n) = P(A_1) \cdots
-P(A_n)$, which is why a sequence of $k$ successes and $n - k$ failures
-had probability $\theta^k(1 - \theta)^{n - k}$. It is also what
-justified writing the density of $\vect{z} \sim \mathcal{N}(\vect{0}, I)$
-in \Cref{sec:ch05-mvn} as a product of one-dimensional densities.
+\Cref{sec:ch05-binomial} 中的二项分布依赖于独立性。对于独立试验，乘法公式无需保留条件，$P(A_1 \cap \dots \cap A_n) = P(A_1) \cdots
+P(A_n)$。因此，一个含 $k$ 次成功和 $n - k$ 次失败的特定序列，概率为 $\theta^k(1 - \theta)^{n - k}$。也正是因为独立，\Cref{sec:ch05-mvn} 中的 $\vect{z} \sim \mathcal{N}(\vect{0}, I)$ 的密度才能写成各个一维密度的乘积。
 
 \begin{note}
-  Independence is a statement about probabilities, not about whether
-  the events can happen together. Events that cannot happen together,
-  such as ``the die shows $1$'' and ``the die shows $2$'', are as far
-  from independent as possible: if one happens, the other has
-  probability $0$.
+  独立性描述的是一个事件是否改变另一个事件的概率，而不是两个事件能否同时发生。对于本来都有正概率、却不能同时发生的两个事件，例如“骰子掷出 $1$”和“骰子掷出 $2$”，一个一旦发生，另一个的条件概率就变成 $0$，所以它们不独立。
 \end{note}
 
-\subsection{Bayes' Rule}
+\subsection{贝叶斯公式}
 \label{sec:ch05-bayes-rule}
 
-We now come to the formula that reverses a conditional probability.
-It follows from the definition of conditional probability in three
-lines.
+现在来看如何反转条件概率。只从条件概率的定义出发，三行就能推出贝叶斯公式。
 
-\begin{theorem}[Bayes' rule]
+\begin{theorem}[贝叶斯公式]
   \label{thm:bayes}
-  For events $A$ and $B$ with $P(A) > 0$ and $P(B) > 0$,
+  对事件 $A$ 与 $B$，若 $P(A) > 0$ 且 $P(B) > 0$，则
   \[
     P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)} .
   \]
-  If $A_1, \dots, A_K$ partition the sample space and each $P(A_k) > 0$,
-  then for each $j$,
+  若 $A_1, \dots, A_K$ 划分了样本空间，而且每个 $P(A_k) > 0$，那么对任意 $j$，
   \[
     P(A_j \mid B)
     = \frac{P(B \mid A_j)\, P(A_j)}{\sum_{k=1}^{K} P(B \mid A_k)\, P(A_k)} .
@@ -1396,32 +939,22 @@ lines.
 \end{theorem}
 
 \begin{proof}
-  The event ``$A$ and $B$ both happen'' can be described starting from
-  either event. By \Cref{def:conditional}, applied once with $B$ as the
-  condition and once with $A$,
+  “$A$ 与 $B$ 同时发生”这个事件，可以从任意一方作为条件来描述。在 \Cref{def:conditional} 中分别以 $B$ 和 $A$ 为条件，得到
   \[
     P(A \mid B) = \frac{P(A \cap B)}{P(B)},
     \qquad
     P(B \mid A) = \frac{P(A \cap B)}{P(A)} .
   \]
-  Multiplying each equation by its denominator expresses the same
-  number, $P(A \cap B)$, in two ways:
+  将每个等式两边乘以各自的分母，就得到同一个量 $P(A \cap B)$ 的两种写法：
   \[
     P(A \mid B)\, P(B) = P(A \cap B) = P(B \mid A)\, P(A) .
   \]
-  Dividing the outer two expressions by $P(B) > 0$ gives the first
-  formula. For the second, apply the first with $A = A_j$, and expand the
-  denominator $P(B)$ by the law of total probability
-  \eqref{eq:ch05-total-prob} over the partition $A_1, \dots, A_K$.
+  将最外侧两个表达式除以 $P(B) > 0$，得到第一个公式。要得到第二个，在第一个公式中取 $A = A_j$，再用划分 $A_1, \dots, A_K$ 和全概率公式 \eqref{eq:ch05-total-prob} 展开分母 $P(B)$。
 \end{proof}
 
-That is the entire derivation: the joint probability $P(A \cap B)$ can
-be factored in two orders, and equating the two factorizations lets us
-solve for the conditional we want in terms of the one we know. Nothing
-beyond the definition of conditional probability is needed.
+推导就到这里：联合概率 $P(A \cap B)$ 可以用两种顺序分解。令两式相等，就能用已知的条件概率求出所需的条件概率。不必引入条件概率定义之外的其他假设。
 
-The terms of Bayes' rule have names, which come from reading $A$ as a
-hypothesis about the world and $B$ as observed evidence:
+如果把 $A$ 看成有关实际情况的假设，把 $B$ 看成观测到的证据，贝叶斯公式中的各项就有了各自的名称：
 \[
   \underbrace{P(A \mid B)}_{\text{posterior}}
   = \frac{\overbrace{P(B \mid A)}^{\text{likelihood}}\;
@@ -1429,64 +962,39 @@ hypothesis about the world and $B$ as observed evidence:
          {\underbrace{P(B)}_{\text{evidence}}} .
 \]
 \begin{itemize}
-  \item The \emph{prior} $P(A)$ is how plausible the hypothesis is before
-    seeing the evidence.
-  \item The \emph{likelihood} $P(B \mid A)$ is how well the hypothesis
-    predicts the evidence: how probable the observation would be if
-    the hypothesis were true.
-  \item The \emph{evidence} $P(B)$ is the total probability of the
-    observation, summed over all hypotheses. It does not depend on which
-    hypothesis we are asking about, so it only rescales the posteriors
-    so that they add up to $1$.
-  \item The \emph{posterior} $P(A \mid B)$ is the updated plausibility of
-    the hypothesis after the evidence.
+  \item \emph{先验概率} $P(A)$ 表示看到证据之前对假设可信程度的判断。
+  \item \emph{似然} $P(B \mid A)$ 衡量假设对证据的解释程度：如果假设为真，观测到该证据的概率是多少？
+  \item \emph{证据概率} $P(B)$ 是对所有假设求和得到的观测总概率。它与当前考察的是哪个假设无关，只负责将后验概率归一化，使它们的和为 $1$。
+  \item \emph{后验概率} $P(A \mid B)$ 表示看到证据之后对假设可信程度的更新。
 \end{itemize}
-Since the evidence is the same for every hypothesis, the rule is often
-written as a proportionality,
+由于各个假设的证据概率相同，贝叶斯公式常简写为正比关系：
 \begin{equation}
   \text{posterior} \;\propto\; \text{likelihood} \times \text{prior},
   \label{eq:ch05-bayes-prop}
 \end{equation}
-with the understanding that the products are then divided by their sum.
-A hypothesis ends up probable if it was plausible to begin with
-\emph{and} it explains the data well; either one alone is not enough.
+意思是先计算这些乘积，再各自除以它们的总和。假设要获得较高的后验概率，既要有一定的先验支持，\emph{又}要能很好地解释数据；只有一方面占优并不能保证后验概率高。
 
 \begin{example}
   \label{ex:ch05-disease}
-  Return to the disease test of \Cref{sec:ch05-total-prob}: prevalence
-  $P(D) = 0.01$, sensitivity $P(+ \mid D) = 0.99$, and false positive
-  rate $P(+ \mid D^c) = 0.05$. A patient tests positive. How likely is
-  it that they have the disease? Bayes' rule, with the evidence $P(+) =
-  0.0594$ computed earlier, gives
+  回到 \Cref{sec:ch05-total-prob} 的疾病检测。患病率为 $P(D) = 0.01$，灵敏度为 $P(+ \mid D) = 0.99$，假阳性率为 $P(+ \mid D^c) = 0.05$。某人的检测结果为阳性，实际患病的概率有多大？将先前算出的证据概率 $P(+) =
+  0.0594$ 代入贝叶斯公式，有
   \[
     P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+)}
     = \frac{0.99 \times 0.01}{0.0594} = \frac{0.0099}{0.0594}
     = \frac16 \approx 0.167 .
   \]
-  A positive result from a test that is right $99\%$ of the time on sick
-  people leaves only a $17\%$ chance of disease. The likelihood strongly
-  favors the disease, but the prior strongly favors health, and the
-  prior wins because the disease is rare.
+  这项检测在患者中有 $99\%$ 的概率正确报阳性，但拿到阳性结果后，实际患病概率只有 $17\%$。就这份证据而言，阳性更符合患病假设；但疾病很罕见，先验更强烈地支持未患病，因此后者仍然更可能。
 
-  Now the patient takes a second, independent test, which also comes
-  back positive. The posterior after the first test becomes the prior
-  for the second, $P(D) = 1/6$:
+  现在再做一次检测，假设给定是否患病时两次结果相互独立，且第二次也呈阳性。第一次检测后的后验概率成为第二次的先验概率 $P(D) = 1/6$：
   \[
     P(D \mid {+}{+}) =
     \frac{0.99 \times \frac16}{0.99 \times \frac16 + 0.05 \times \frac56}
     = \frac{0.165}{0.2067} \approx 0.80 .
   \]
-  Two positive tests take the probability from $1\%$ to $80\%$. Each
-  new piece of evidence updates the previous posterior.
+  两次阳性让患病概率从 $1\%$ 上升到 $80\%$。每得到一条新证据，就用它更新上一次的后验。
 \end{example}
 
-The numbers become intuitive when they are turned into counts
-(\Cref{fig:ch05-bayes-tree}). Picture $10{,}000$ people. On average
-$100$ of them are sick, and $99$ of those test positive. Of the $9{,}900$
-healthy people, $5\%$, that is $495$, also test positive. So $594$ people
-test positive, and only $99$ of them, one in six, are sick. The rule
-simply picks out, among everyone who could have produced the evidence,
-the fraction who satisfy the hypothesis.
+把概率换算成人数更直观（见 \Cref{fig:ch05-bayes-tree}）。假设有 $10{,}000$ 人。平均有 $100$ 人患病，其中 $99$ 人呈阳性。$9{,}900$ 名未患病者中，有 $5\%$ 呈阳性，也就是 $495$ 人。于是总共有 $594$ 人呈阳性，但只有 $99$ 人患病，占六分之一。贝叶斯公式所做的，就是从所有产生了这条证据的人中，找出满足假设的那一部分。
 
 \begin{figure}[ht]
   \centering
@@ -1497,13 +1005,13 @@ the fraction who satisfy the hypothesis.
       posbox/.style={box, fill=accent!15, draw=accent},
       edge/.style={gray!70, thick},
       lab/.style={font=\scriptsize, text=ink, inner sep=1pt}]
-    \node[box] (all) at (0,0) {$10{,}000$\\people};
-    \node[box] (s) at (4,1.3) {$100$ sick};
-    \node[box] (h) at (4,-1.3) {$9{,}900$ healthy};
-    \node[posbox] (sp) at (8.4,1.95) {$99$ test $+$};
-    \node[box] (sn) at (8.4,0.65) {$1$ test $-$};
-    \node[posbox] (hp) at (8.4,-0.65) {$495$ test $+$};
-    \node[box] (hn) at (8.4,-1.95) {$9{,}405$ test $-$};
+    \node[box] (all) at (0,0) {$10{,}000$\\人};
+    \node[box] (s) at (4,1.3) {$100$ 人患病};
+    \node[box] (h) at (4,-1.3) {$9{,}900$ 人未患病};
+    \node[posbox] (sp) at (8.4,1.95) {$99$ 人为 $+$};
+    \node[box] (sn) at (8.4,0.65) {$1$ 人为 $-$};
+    \node[posbox] (hp) at (8.4,-0.65) {$495$ 人为 $+$};
+    \node[box] (hn) at (8.4,-1.95) {$9{,}405$ 人为 $-$};
     \draw[edge] (all.east) -- node[lab, above, sloped] {$1\%$} (s.west);
     \draw[edge] (all.east) -- node[lab, below, sloped] {$99\%$} (h.west);
     \draw[edge] (s.east) -- node[lab, above, sloped] {$99\%$} (sp.west);
@@ -1511,107 +1019,64 @@ the fraction who satisfy the hypothesis.
     \draw[edge] (h.east) -- node[lab, above, sloped] {$5\%$} (hp.west);
     \draw[edge] (h.east) -- node[lab, below, sloped] {$95\%$} (hn.west);
   \end{tikzpicture}
-  \caption{The disease test of \Cref{ex:ch05-disease} as counts. Of the
-    $99 + 495 = 594$ people who test positive (red), $99$ are sick, so
-    $P(D \mid +) = 99/594 = 1/6$. The rare disease supplies few true
-    positives; the large healthy group supplies many false ones.}
+  \caption{把 \Cref{ex:ch05-disease} 中的检测结果换算成人数。$99 + 495 = 594$ 名阳性者（红色）中有 $99$ 人患病，所以 $P(D \mid +) = 99/594 = 1/6$。疾病罕见，真阳性人数不多；未患病者基数大，假阳性人数反而多。}
   \label{fig:ch05-bayes-tree}
 \end{figure}
 
-Ignoring the prior and reading $P(+ \mid D) = 0.99$ as if it were $P(D
-\mid +)$ is called the \emph{base rate fallacy}. It is exactly the
-confusion of $P(A \mid B)$ with $P(B \mid A)$ that the warning above
-describes, and Bayes' rule shows that the gap between the two is the
-ratio $P(A)/P(B)$, here $0.01/0.0594$.
+忽略先验，把 $P(+ \mid D) = 0.99$ 当成 $P(D
+\mid +)$，称为\emph{基础比率谬误}。它正是前文提醒不要混淆 $P(A \mid B)$ 和 $P(B \mid A)$ 的原因。由贝叶斯公式可知，两者相差的倍数由比值 $P(A)/P(B)$ 决定，此处为 $0.01/0.0594$。
 
 \begin{example}
   \label{ex:ch05-spam}
-  In a mailbox, $30\%$ of emails are spam. The word ``free'' appears in
-  $40\%$ of spam emails and in $5\%$ of legitimate ones. A new email
-  contains ``free''. With hypotheses spam and not spam,
+  某邮箱中有 $30\%$ 的邮件是垃圾邮件。单词“free”出现在 $40\%$ 的垃圾邮件和 $5\%$ 的正常邮件中。现在一封新邮件包含“free”。分别考虑“是垃圾邮件”和“不是垃圾邮件”两个假设，可得
   \[
     P(\text{spam} \mid \text{free})
     = \frac{0.40 \times 0.30}{0.40 \times 0.30 + 0.05 \times 0.70}
     = \frac{0.120}{0.155} \approx 0.77 .
   \]
-  One word moves the probability of spam from $30\%$ to $77\%$. The
-  likelihood ratio, $0.40/0.05 = 8$, measures how strongly the word
-  points to spam, and it is large enough to overturn a prior that
-  favored legitimate mail.
+  一个词就把垃圾邮件的概率从 $30\%$ 提高到 $77\%$。似然比 $0.40/0.05 = 8$ 衡量这个词多强地指向垃圾邮件；这里它足以逆转原本更支持正常邮件的先验判断。
 \end{example}
 
 \begin{example}
   \label{ex:ch05-coins}
-  A bag holds three coins: a fair one, with probability of heads $\theta
-  = 0.5$; one biased toward heads, $\theta = 0.8$; and one biased toward
-  tails, $\theta = 0.2$. We draw a coin at random, so each has prior
-  probability $1/3$, flip it three times, and see three heads. Which coin
-  is it? The flips are independent given the coin, so the likelihood of
-  three heads is $\theta^3$: $0.125$, $0.512$, and $0.008$. By
-  \cref{eq:ch05-bayes-prop}, the posterior is proportional to $\frac13
-  \theta^3$. The evidence is $\frac13(0.125 + 0.512 + 0.008) = 0.215$,
-  and dividing by it gives
+  一个袋子里有三枚硬币：一枚公平，正面概率为 $\theta
+  = 0.5$；一枚偏向正面，正面概率为 $\theta = 0.8$；一枚偏向反面，正面概率为 $\theta = 0.2$。随机抽出一枚，所以每枚的先验概率都是 $1/3$。将它抛三次，结果都是正面。抽到的是哪一枚？给定同一枚硬币，三次投掷相互独立，因此三次正面的似然为 $\theta^3$，对三枚硬币分别是 $0.125$、$0.512$、$0.008$。根据 \cref{eq:ch05-bayes-prop}，后验概率正比于 $\frac13
+  \theta^3$。证据概率为 $\frac13(0.125 + 0.512 + 0.008) = 0.215$，除以它得到
   \[
     P(\theta = 0.5 \mid \text{HHH}) \approx 0.194, \quad
     P(\theta = 0.8 \mid \text{HHH}) \approx 0.794, \quad
     P(\theta = 0.2 \mid \text{HHH}) \approx 0.012 .
   \]
-  The data have taught us something about an unknown parameter, $\theta$,
-  in the form of a full distribution over its possible values, not just
-  a single guess. The most probable value, $\theta = 0.8$, is the
-  \emph{maximum a posteriori} (MAP) estimate. \Cref{chap:ch06} develops
-  this idea for parameters that can take a continuum of values.
+  数据让我们了解了未知参数 $\theta$：得到的是各个可能取值上的完整分布，而不只是一个猜测。后验概率最大的取值 $\theta = 0.8$ 就是\emph{最大后验}（MAP）估计。\Cref{chap:ch06} 将把这个想法推广到连续参数。
 \end{example}
 
-\paragraph{Bayes' rule for random variables.}
-Everything above applies to random variables, since statements such as
-$\{X = x\}$ are events. For discrete $X$ and $Y$, the \emph{conditional
-PMF} of $X$ given $Y = y$ is $p(x \mid y) = p(x, y)/p(y)$, where $p(x, y)
-= P(X = x, Y = y)$ is the \emph{joint} PMF, and Bayes' rule reads
+\paragraph{随机变量的贝叶斯公式。}
+以上结论也适用于随机变量，因为 $\{X = x\}$ 这样的条件本身就是事件。设 $X$ 与 $Y$ 是离散型变量，给定 $Y = y$ 时，$X$ 的\emph{条件概率质量函数}为 $p(x \mid y) = p(x, y)/p(y)$，其中 $p(x, y)
+= P(X = x, Y = y)$ 为\emph{联合}概率质量函数。贝叶斯公式写成
 \[
   p(x \mid y) = \frac{p(y \mid x)\, p(x)}{\sum_{x'} p(y \mid x')\, p(x')} .
 \]
-For continuous variables the same formulas hold with densities in place
-of probabilities and the sum replaced by an integral. In the setting of
-\Cref{ex:ch05-coins}, with $\theta$ allowed to be any number in $[0, 1]$
-and the data written $\mathcal{D}$,
+对连续型变量，用密度代替概率，把求和换成积分，就得到对应的公式。在 \Cref{ex:ch05-coins} 的情形下，若允许 $\theta$ 取 $[0, 1]$ 中的任意值，并将数据记为 $\mathcal{D}$，则
 \[
   p(\theta \mid \mathcal{D})
   = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}
          {\int p(\mathcal{D} \mid \theta')\, p(\theta')\, d\theta'} .
 \]
-This is the form in which Bayes' rule enters machine learning: $\theta$
-is the parameters of a model, $\mathcal{D}$ is the training data, and
-the posterior describes which parameters are plausible after training.
+贝叶斯公式在机器学习中常以这种形式出现：$\theta$ 表示模型的参数，$\mathcal{D}$ 表示训练数据，后验分布描述看过训练数据后哪些参数较可信。
 
 \begin{aibox}
-  Bayes' rule underlies two ways of building a classifier. A
-  \emph{discriminative} model, such as logistic regression or a neural
-  network with a softmax output, learns the posterior $p(y \mid
-  \vect{x})$ of the class $y$ given the input $\vect{x}$ directly. A
-  \emph{generative} model learns the class prior $p(y)$ and the
-  likelihood $p(\vect{x} \mid y)$ of inputs within each class, and
-  classifies with Bayes' rule, $p(y \mid \vect{x}) \propto p(\vect{x}
-  \mid y)\, p(y)$. The \emph{naive Bayes} spam filter is the classic
-  example. It extends \Cref{ex:ch05-spam} to many words by assuming the
-  words are independent \emph{given} the class, so that $p(\vect{x}
-  \mid y)$ is a product of one factor per word.
+  贝叶斯公式也可以解释两种分类器的区别。逻辑回归、以 softmax 为输出的神经网络等\emph{判别式}模型，直接学习给定输入 $\vect{x}$ 时类别 $y$ 的后验概率 $p(y \mid
+  \vect{x})$。\emph{生成式}模型学习类别先验 $p(y)$ 和各类别下输入的似然 $p(\vect{x} \mid y)$，再用贝叶斯公式 $p(y \mid \vect{x}) \propto p(\vect{x}
+  \mid y)\, p(y)$ 分类。典型例子是\emph{朴素贝叶斯}垃圾邮件过滤器。它将 \Cref{ex:ch05-spam} 推广到多个词，假设各词在\emph{给定}类别时独立，因此 $p(\vect{x}
+  \mid y)$ 可以写成每个词各贡献一个因子的乘积。
 
-  The prior matters in practice too. A fraud detector trained on data
-  with equal numbers of fraudulent and legitimate transactions has
-  learned posteriors for a prior of $50\%$ fraud. If the true rate is
-  $0.1\%$, its probabilities are far too high, for the same reason a
-  positive test of a rare disease is usually a false alarm. Multiplying
-  each class probability by the ratio of true to training prior, and
-  renormalizing, corrects them.
+  先验在实际应用中也很重要。如果训练数据里的欺诈交易和正常交易数量一样，检测器学到的是欺诈先验为 $50\%$ 时的后验概率。如果真实欺诈率只有 $0.1\%$，模型给出的欺诈概率就会偏高。这和罕见疾病的大多数阳性结果其实是误报，原因相同。如果只是类别比例发生变化，可以把各类别概率乘以真实先验与训练先验之比，再重新归一化来校正。
 \end{aibox}
 
-\subsection{In Code: Conditioning and Updating}
+\subsection{代码示例：条件概率与贝叶斯更新}
 \label{sec:ch05-bayes-code}
 
-On simulated data, conditioning on $B$ means keeping only the samples
-where $B$ happened. With NumPy, that is indexing with a Boolean mask.
-For the dice of \Cref{fig:ch05-conditional}:
+在模拟数据中，以 $B$ 为条件，意味着只保留 $B$ 发生的样本。在 NumPy 中，可以用布尔掩码做索引。以 \Cref{fig:ch05-conditional} 中的骰子为例：
 
 \begin{lstlisting}
 import numpy as np
@@ -1627,11 +1092,7 @@ A[B].mean()                   # 0.413 = P(A | B), exact 5/12
 B[A].mean()                   # 0.831 = P(B | A), exact 5/6
 \end{lstlisting}
 
-\texttt{A[B]} keeps the entries of \texttt{A} for the rolls in which
-$B$ happened, which is the shrinking of the sample space in code, and
-its mean is the fraction of those rolls in which $A$ happened as well.
-Simulating a million patients reproduces \Cref{ex:ch05-disease}
-without any formula:
+\texttt{A[B]} 从 \texttt{A} 中保留了 $B$ 发生时对应的条目，这就是用代码缩小样本空间。它的均值是这些试验中 $A$ 也发生的比例。同样，模拟一百万人的检测结果，不用公式也能近似得到 \Cref{ex:ch05-disease}：
 
 \begin{lstlisting}
 n = 1_000_000
@@ -1642,10 +1103,7 @@ positive.mean()               # 0.059 = P(+)
 sick[positive].mean()         # 0.166 = P(D | +), exact 1/6
 \end{lstlisting}
 
-With exact numbers, Bayes' rule over a list of hypotheses is three lines:
-multiply prior by likelihood, then divide by the sum, as in
-\cref{eq:ch05-bayes-prop}. Feeding the posterior back in as the next
-prior performs sequential updating:
+对一组假设，用已知的精确概率实现贝叶斯公式只需几行：先将先验乘以似然，再除以乘积之和，见 \cref{eq:ch05-bayes-prop}。把后验作为下一次的先验，就能逐步更新：
 
 \begin{lstlisting}
 def bayes(prior, likelihood):
@@ -1664,78 +1122,31 @@ for heads in [1, 1, 1]:
 p                                       # [0.194 0.794 0.012]
 \end{lstlisting}
 
-Updating flip by flip gives the same posterior as using all three flips
-at once in \Cref{ex:ch05-coins}, because the flips are independent given
-the coin: multiplying in the likelihoods one at a time or all together
-gives the same product.
+逐次根据投掷结果更新，与 \Cref{ex:ch05-coins} 一次用完三次结果，会得到相同的后验。原因是给定硬币后三次投掷相互独立：似然逐项相乘和一次性相乘的结果一样。
 
 \begin{tip}
-  With many observations, the product of likelihoods quickly becomes
-  smaller than the smallest number a computer can store, and the
-  posterior turns into \texttt{0/0}. Work with logarithms instead: add
-  log-likelihoods to the log-prior, subtract the largest entry, and only
-  then exponentiate and normalize. This is the same trick that keeps the
-  softmax stable.
+  观测多了，似然的乘积很快就会小到超出计算机能表示的范围，计算出的后验就会变成 \texttt{0/0}。应改在对数空间中计算：把各个对数似然加到对数先验上，减去其中的最大值，再取指数并归一化。保持 softmax 数值稳定用的也是这个技巧。
 \end{tip}
 
-\section{Summary}
+\section{本章小结}
 \label{sec:ch05-summary}
 
 \begin{itemize}
-  \item A \emph{random variable} is a function that assigns a number to
-    each outcome of an experiment. Its \emph{distribution} says how
-    likely each value is, and once we have it the sample space can
-    usually be forgotten.
-  \item A \emph{discrete} random variable has a PMF, $p(x) = P(X = x)$,
-    whose values add up to $1$. A \emph{continuous} one has a density,
-    whose integral over an interval is the probability of that interval.
-    A density is a rate, not a probability, and can exceed $1$; every
-    single value has probability $0$.
-  \item The CDF $F(x) = P(X \le x)$ describes both kinds: a staircase for
-    discrete variables, a smooth curve for continuous ones, whose slope
-    is the density. Inverting it turns uniform random numbers into
-    samples of any distribution.
-  \item The \emph{mean} is the probability-weighted average of the values
-    and the \emph{variance} the mean squared distance from it. Under $X
-    \mapsto aX + b$, the mean becomes $a\E[X] + b$ and the variance
-    $a^2 \operatorname{Var}(X)$.
-  \item A few families cover most needs: Bernoulli for yes-or-no
-    outcomes, binomial for counts of successes, categorical (with one-hot
-    labels) for $K$ classes, uniform for no preference, exponential for
-    waiting times, and the Gaussian for quantities that vary around a
-    typical value. \Cref{tab:ch05-distributions} lists their formulas.
-  \item Every Gaussian is $\mu + \sigma Z$ for a standard normal $Z$, so
-    about $68\%$, $95\%$, and $99.7\%$ of its probability lie within one,
-    two, and three standard deviations of the mean. By the central limit
-    theorem, sums of many small independent effects are approximately
-    Gaussian.
-  \item The multivariate Gaussian $\mathcal{N}(\vect{\mu}, \Sigma)$ has
-    elliptical contours whose axes are the eigenvectors of $\Sigma$. It
-    is sampled as $\vect{\mu} + L\vect{z}$ with $LL^\top = \Sigma$, the
-    multivariate form of the reparameterization trick.
-  \item The \emph{conditional probability} $P(A \mid B) = P(A \cap
-    B)/P(B)$ restricts the sample space to $B$ and rescales. It gives the
-    product rule and the chain rule, which factors a sentence's
-    probability into one next-token prediction per word. In general,
-    $P(A \mid B) \ne P(B \mid A)$.
-  \item The \emph{law of total probability} computes $P(A) = \sum_k P(A
-    \mid B_k)\,P(B_k)$ by splitting into cases. Events are
-    \emph{independent} when $P(A \cap B) = P(A)\,P(B)$, that is, when
-    learning one does not change the probability of the other.
-  \item \emph{Bayes' rule}, $P(A \mid B) = P(B \mid A)\,P(A)/P(B)$, follows
-    from writing $P(A \cap B)$ in two ways. Posterior is proportional to
-    likelihood times prior: a hypothesis becomes probable only if it was
-    plausible to begin with and explains the evidence well. Ignoring the
-    prior, as when reading a positive test for a rare disease, is the
-    base rate fallacy.
-  \item The posterior after one observation is the prior for the next.
-    Applied to model parameters, $p(\theta \mid \mathcal{D}) \propto
-    p(\mathcal{D} \mid \theta)\,p(\theta)$ leads to MAP estimation in
-    \Cref{chap:ch06}. In code, condition by masking samples, and multiply
-    many likelihoods in log space.
+  \item \emph{随机变量}是把每个试验结果映射成一个数的函数。它的\emph{分布}描述各取值如何获得概率。有了分布，通常不必再回到样本空间。
+  \item \emph{离散型}随机变量的概率质量函数为 $p(x) = P(X = x)$，各值之和为 $1$。\emph{连续型}随机变量用密度描述，对某个区间积分就得到该区间的概率。密度是单位长度上的量，不是概率，可以大于 $1$；单个取值的概率为 $0$。
+  \item 累积分布函数 $F(x) = P(X \le x)$ 可以描述两类变量。离散型的函数是阶梯状的，连续型的函数没有跳跃，斜率在适当位置给出密度。利用它的逆（必要时取广义逆）能将均匀随机数变成目标分布的样本。
+  \item \emph{均值}是各取值按概率加权的平均值，\emph{方差}是取值到均值的平方距离的期望。经过 $X
+    \mapsto aX + b$ 变换后，均值变为 $a\E[X] + b$，方差变为 $a^2 \operatorname{Var}(X)$。
+  \item 少数几个分布族就能满足大部分需要：伯努利分布用于二元结果，二项分布用于成功次数，类别分布（可用独热标签）用于 $K$ 个类别，均匀分布用于区间内无偏好的取值，指数分布用于等待时间，高斯分布用于在典型值附近波动的量。\Cref{tab:ch05-distributions} 列出了它们的公式。
+  \item 任意高斯变量都可写成 $\mu + \sigma Z$，其中 $Z$ 是标准正态变量。因此，均值上下一个、两个和三个标准差内的概率分别约为 $68\%$、$95\%$ 和 $99.7\%$。由中心极限定理可知，许多微小的独立效应相加，在适当条件下近似服从高斯分布。
+  \item 多元高斯分布 $\mathcal{N}(\vect{\mu}, \Sigma)$ 的等值线呈椭圆，轴向为 $\Sigma$ 的各个特征向量。可以用 $\vect{\mu} + L\vect{z}$ 采样，其中 $LL^\top = \Sigma$；这是重参数化技巧的多元形式。
+  \item \emph{条件概率} $P(A \mid B) = P(A \cap
+    B)/P(B)$ 先将样本空间限制在 $B$ 内，再调整概率使总和为一。由此可得乘法公式和链式法则。后者把句子的概率分解为逐个预测下一词元的条件概率。一般来说，$P(A \mid B) \ne P(B \mid A)$。
+  \item \emph{全概率公式}通过分情形计算 $P(A) = \sum_k P(A
+    \mid B_k)\,P(B_k)$。当 $P(A \cap B) = P(A)\,P(B)$ 时，两个事件\emph{独立}；也就是说，得知一个事件发生，不改变另一个事件的概率。
+  \item \emph{贝叶斯公式} $P(A \mid B) = P(B \mid A)\,P(A)/P(B)$ 来自 $P(A \cap B)$ 的两种写法。后验正比于似然与先验的乘积：既要有先验支持，又要能解释证据，假设才有可能获得较高的后验概率。在解读罕见病检测阳性等情形时，忽略先验会犯基础比率谬误。
+  \item 一次观测后的后验可以用作下一次的先验。把 $p(\theta \mid \mathcal{D}) \propto
+    p(\mathcal{D} \mid \theta)\,p(\theta)$ 用到模型参数上，就得到 \Cref{chap:ch06} 中的最大后验估计。在代码中，可用掩码筛选样本来计算条件概率；多个似然连乘时，应改在对数空间中求和。
 \end{itemize}
 
-Deisenroth, Faisal, and Ong~\cite{deisenroth2020mml} cover the
-probability needed for machine learning in more depth, and Goodfellow,
-Bengio, and Courville~\cite{goodfellow2016deep} give a concise review
-aimed at deep learning.
+Deisenroth、Faisal 和 Ong~\cite{deisenroth2020mml} 更深入地介绍了机器学习需要的概率知识；Goodfellow、Bengio 和 Courville~\cite{goodfellow2016deep} 给出了面向深度学习的简明回顾。
