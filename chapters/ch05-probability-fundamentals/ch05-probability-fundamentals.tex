@@ -13,13 +13,13 @@
 \subsection{试验结果、事件与随机变量}
 \label{sec:ch05-rv-def}
 
-概率从结果无法事先确定的试验讲起，例如掷骰子、随机抽取一条训练样本，或从语言模型中采样下一个词元。所有可能结果组成的集合叫作\emph{样本空间}，记为 $\Omega$。掷一次骰子时，$\Omega = \{1, 2, 3, 4, 5, 6\}$；掷两次时，样本空间由 $36$ 个有序对 $(1, 1), (1, 2), \dots, (6, 6)$ 组成。
+概率从结果无法事先确定的试验讲起，例如掷骰子、随机抽取一条训练样本，或从语言模型中采样下一个词元。所有可能结果组成的集合叫作\emph{样本空间}（sample space），记为 $\Omega$。掷一次骰子时，$\Omega = \{1, 2, 3, 4, 5, 6\}$；掷两次时，样本空间由 $36$ 个有序对 $(1, 1), (1, 2), \dots, (6, 6)$ 组成。
 
 \emph{事件}是一组试验结果，例如“第一次掷出偶数”或“两次点数之和等于 $7$”。\emph{概率} $P$ 为每个事件赋予一个介于 $0$ 和 $1$ 之间的数，并满足三条规则：
 \begin{itemize}
   \item 对任意事件 $A$，都有 $P(A) \ge 0$；
   \item $P(\Omega) = 1$，即试验一定会产生某个结果；
-  \item 若事件 $A$ 和 $B$ 不能同时发生，则 $P(A \text{ or } B) = P(A) + P(B)$；对任意一列两两互斥的事件，同样可以把概率相加。
+  \item 若事件 $A$ 和 $B$ 不能同时发生，则 $P(A \text{ 或 } B) = P(A) + P(B)$；对任意一列两两互斥的事件，同样可以把概率相加。
 \end{itemize}
 其他概率性质都可以从这三条推出。对于公平的骰子，$36$ 个有序对等可能出现，每个的概率都是 $1/36$。一个事件的概率就是它包含的有序对个数除以 $36$。有六个有序对 $(1, 6), (2, 5), \dots, (6, 1)$ 的点数之和等于 $7$，因此该事件的概率为 $6/36 = 1/6$。
 
@@ -50,7 +50,7 @@
 
 要描述离散型随机变量，只需列出它的各个可能取值以及相应的概率。
 
-\begin{definition}[概率质量函数]
+\begin{definition}[概率质量函数（probability mass function, PMF）]
   \label{def:pmf}
   离散型随机变量 $X$ 的\emph{概率质量函数}（PMF）定义为
   \[
@@ -110,11 +110,11 @@
 \[
   p(x) = \theta^x (1 - \theta)^{1 - x}, \qquad x \in \{0, 1\}.
 \]
-伯努利分布可以描述任何二选一的结果：硬币的正反面、邮件是否为垃圾邮件，或 dropout~\cite{srivastava2014dropout} 是否保留某个神经元。逻辑回归（\Cref{sec:ch01-ai-functions}）把标签视为伯努利随机变量，并预测其参数 $\theta =
+伯努利分布（Bernoulli distribution）可以描述任何二选一的结果：硬币的正反面、邮件是否为垃圾邮件，或随机失活（dropout）~\cite{srivastava2014dropout} 是否保留某个神经元。逻辑回归（\Cref{sec:ch01-ai-functions}）把标签视为伯努利随机变量，并预测其参数 $\theta =
 \sigma(\vect{w}^\top\vect{x} + b)$。
 
 \paragraph{类别分布。}
-若随机变量在 $K$ 个值 $1, 2, \dots, K$ 中选取一个，相应的概率为 $p_1, \dots, p_K$，就称这个变量服从\emph{类别分布}。它的概率质量函数可以写成向量 $\vect{p} = (p_1, \dots, p_K)$。\Cref{def:pmf} 的两个条件正好说明，$\vect{p}$ 位于 \Cref{sec:ch01-ai-functions} 中介绍的概率单纯形 $\Delta_K$ 内。公平骰子的点数就服从类别分布，其中 $K = 6$，且每个 $p_k = 1/6$。$K$ 分类的分类器输出的是各类别上的类别分布；语言模型每一步也会在整个词表上输出这样的分布。\Cref{fig:ch01-softmax} 中的 softmax，作用正是把任意一组得分转换成有效的概率质量函数。
+若随机变量在 $K$ 个值 $1, 2, \dots, K$ 中选取一个，相应的概率为 $p_1, \dots, p_K$，就称这个变量服从\emph{类别分布}（categorical distribution）。它的概率质量函数可以写成向量 $\vect{p} = (p_1, \dots, p_K)$。\Cref{def:pmf} 的两个条件正好说明，$\vect{p}$ 位于 \Cref{sec:ch01-ai-functions} 中介绍的概率单纯形 $\Delta_K$ 内。公平骰子的点数就服从类别分布，其中 $K = 6$，且每个 $p_k = 1/6$。$K$ 分类的分类器输出的是各类别上的类别分布；语言模型每一步也会在整个词表上输出这样的分布。\Cref{fig:ch01-softmax} 中的 softmax，作用正是把任意一组得分转换成有效的概率质量函数。
 
 \subsection{连续型随机变量}
 \label{sec:ch05-continuous}
@@ -127,7 +127,7 @@
 \]
 对于连续型随机变量，概率就是曲线下的面积。
 
-\begin{definition}[概率密度函数]
+\begin{definition}[概率密度函数（probability density function, PDF）]
   \label{def:pdf}
   若存在函数 $f_X\colon \R \to \R$，使下式成立，则随机变量 $X$ 是\emph{连续型}的。这个函数叫作\emph{概率密度函数}（PDF）：
   \[
@@ -150,7 +150,7 @@ $f_X(x)$ 的值\emph{不是}概率，而是单位长度上的概率。取一个�
 
 \begin{example}
   \label{ex:ch05-exponential}
-  用秒衡量的下一次服务器请求的等待时间 $T$，常用速率为 $\lambda > 0$ 的\emph{指数分布}建模，其密度为
+  用秒衡量的下一次服务器请求的等待时间 $T$，常用速率为 $\lambda > 0$ 的\emph{指数分布}（exponential distribution）建模，其密度为
   \[
     f_T(t) =
     \begin{cases}
@@ -221,7 +221,7 @@ $f_X(x)$ 的值\emph{不是}概率，而是单位长度上的概率。取一个�
 
 概率质量函数列出各取值的概率，概率密度函数给出单位长度上的概率，两者描述的是不同的量。不过，有一个函数能同时描述这两类随机变量。
 
-\begin{definition}[累积分布函数]
+\begin{definition}[累积分布函数（cumulative distribution function, CDF）]
   \label{def:cdf}
   随机变量 $X$ 的\emph{累积分布函数}（CDF）为
   \[
@@ -315,7 +315,7 @@ F_X(x)$，而该事件发生的概率是 $F_X(x)$，所以生成的样本具有�
 \end{itemize}
 
 \begin{aibox}
-  聊天机器人可能对同一个提示给出不同答案，因为下一个词元是随机变量。每一步，模型都为词表里的各个词元算出原始得分（logits），用 softmax 转成类别分布的概率质量函数，再从中抽取一个词元。\Cref{fig:ch01-softmax} 介绍的温度参数会在采样前调整这个分布：低温让概率集中在得分最高的词元上，输出几乎确定；高温让分布更平坦，输出更有变化。将温度设为 $0$ 表示总是取概率最高的词元，这叫作\emph{贪心解码}。
+  聊天机器人可能对同一个提示给出不同答案，因为下一个词元是随机变量。每一步，模型都为词表里的各个词元算出原始得分（logits），用 softmax 转成类别分布的概率质量函数，再从中抽取一个词元。\Cref{fig:ch01-softmax} 介绍的温度参数会在采样前调整这个分布：低温让概率集中在得分最高的词元上，输出几乎确定；高温让分布更平坦，输出更有变化。将温度设为 $0$ 表示总是取概率最高的词元，这叫作\emph{贪心解码}（greedy decoding）。
 \end{aibox}
 
 \subsection{代码示例：采样与计算概率}
@@ -336,7 +336,7 @@ counts / len(S)       # [0.027 0.055 0.084 0.111 0.141 0.168 ...]
 np.mean(S == 7)       # 0.168, vs. exactly 6/36 = 0.167
 \end{lstlisting}
 
-各取值的样本频率与对应的准确概率相近。掷骰次数越多，两者往往越接近，这就是\emph{大数定律}所描述的现象。
+各取值的样本频率与对应的准确概率相近。掷骰次数越多，两者往往越接近，这就是\emph{大数定律}（law of large numbers）所描述的现象。
 
 对于连续分布，\texttt{scipy.stats} 直接提供概率密度函数和累积分布函数：
 
@@ -390,10 +390,10 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
   随机变量 $X$ 的\emph{均值}，也叫\emph{数学期望}，定义为
   \[
     \E[X] = \sum_x x \, p_X(x)
-    \quad\text{(discrete)},
+    \quad\text{（离散型）},
     \qquad
     \E[X] = \int_{-\infty}^{\infty} x \, f_X(x)\, dx
-    \quad\text{(continuous)}.
+    \quad\text{（连续型）}.
   \]
   记 $\mu = \E[X]$。$X$ 的\emph{方差}是它到 $\mu$ 的距离平方的期望：
   \[
@@ -439,7 +439,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
   p(k; n, \theta) = \binom{n}{k}\, \theta^k (1 - \theta)^{n - k},
   \qquad k = 0, 1, \dots, n .
 \]
-这就是\emph{二项分布}。$K$ 是 $n$ 个独立伯努利变量的和；独立变量相加时，均值与方差都可以分别相加（暂且接受这个结论）。于是二项分布的均值和方差为
+这就是\emph{二项分布}（binomial distribution）。$K$ 是 $n$ 个独立伯努利变量的和；独立变量相加时，均值与方差都可以分别相加（暂且接受这个结论）。于是二项分布的均值和方差为
 \[
   \E[K] = n\theta,
   \qquad
@@ -505,7 +505,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
 2$ 的处理完全一样。用模型的 softmax 输出 $\vect{p}$ 和真实标签 $\vect{x}$ 计算对数概率，取负号就是训练分类器时最常见的交叉熵损失。这个名称的由来见 \Cref{chap:ch07}。独热向量逐坐标求期望，得到的恰好是概率向量本身：$\E[x_k] = 1 \cdot p_k +
 0 \cdot (1 - p_k) = p_k$，所以 $\E[\vect{x}] = \vect{p}$。
 
-在 $n$ 次独立抽取中统计各类别出现的次数，就得到\emph{多项分布}。它是把二项分布推广到 $K$ 个类别的结果，例如可用于描述词袋模型中文档的词频计数。
+在 $n$ 次独立抽取中统计各类别出现的次数，就得到\emph{多项分布}（multinomial）。它是把二项分布推广到 $K$ 个类别的结果，例如可用于描述词袋模型中文档的词频计数。
 
 \subsection{均匀分布与指数分布}
 \label{sec:ch05-uniform-exp}
@@ -527,7 +527,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
 \subsection{高斯分布}
 \label{sec:ch05-gaussian}
 
-最重要的连续分布是\emph{高斯}分布，也叫\emph{正态}分布。
+最重要的连续分布是\emph{高斯分布}（Gaussian distribution），也叫\emph{正态（normal distribution）分布}。
 
 \begin{definition}[高斯分布]
   \label{def:gaussian}
@@ -539,7 +539,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
       \exp\Bigl(-\frac{(x - \mu)^2}{2\sigma^2}\Bigr),
     \qquad x \in \R .
   \]
-  当 $\mu = 0$、$\sigma = 1$ 时，得到\emph{标准正态}分布，通常记作 $Z \sim \mathcal{N}(0, 1)$。
+  当 $\mu = 0$、$\sigma = 1$ 时，得到\emph{标准正态分布}（standard normal），通常记作 $Z \sim \mathcal{N}(0, 1)$。
 \end{definition}
 
 钟形曲线来自指数里的表达式。平方距离 $(x - \mu)^2$ 除以 $2\sigma^2$ 后是一条开口向上的抛物线，以 $e$ 为底取其负值的指数，就得到以 $\mu$ 为中心的钟形曲线。参数 $\sigma$ 决定宽度：距中心一个标准差时，密度约为峰值的 $61\%$；距中心两个标准差时，约为峰值的 $14\%$。前面的常数 $1/\sqrt{2\pi\sigma^2}$ 使总面积恰好为 $1$，所以曲线越窄就必须越高（见 \Cref{fig:ch05-gaussian} 左图）。按定义计算，均值是 $\mu$，方差是 $\sigma^2$。
@@ -605,7 +605,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
 \end{figure}
 
 \paragraph{为什么高斯分布如此常见？}
-\Cref{fig:ch05-binomial} 中的二项计数，是 $200$ 个独立的小量相加，所得分布与高斯曲线十分接近。这体现了\emph{中心极限定理}：许多独立随机变量之和，在满足适当条件且没有任何一项占主导时，近似服从高斯分布，各项本身不必是高斯的。测量误差、身高和考试成绩都受许多小因素影响，因此往往呈现近似高斯的形状。这个近似在实际计算中也足够好。用 \Cref{fig:ch05-binomial} 中的高斯分布，在相邻两个计数值的中点 $175.5$ 计算累积分布函数，得到 $P(K \le 175) \approx 0.144$，而精确值为 $0.145$。
+\Cref{fig:ch05-binomial} 中的二项计数，是 $200$ 个独立的小量相加，所得分布与高斯曲线十分接近。这体现了\emph{中心极限定理}（central limit theorem）：许多独立随机变量之和，在满足适当条件且没有任何一项占主导时，近似服从高斯分布，各项本身不必是高斯的。测量误差、身高和考试成绩都受许多小因素影响，因此往往呈现近似高斯的形状。这个近似在实际计算中也足够好。用 \Cref{fig:ch05-binomial} 中的高斯分布，在相邻两个计数值的中点 $175.5$ 计算累积分布函数，得到 $P(K \le 175) \approx 0.144$，而精确值为 $0.145$。
 
 \begin{aibox}
   深度学习中也经常遇到高斯分布。
@@ -613,7 +613,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
     \item \emph{初始化。} He 初始化~\cite{he2015delving}从 $\mathcal{N}(0, 2/n_{\text{in}})$ 中抽取 ReLU 层的各个权重。
     \item \emph{噪声模型。} 如果假设回归目标等于模型预测值加上高斯噪声，最大化似然就等价于最小化平方误差，推导见 \Cref{chap:ch06}。
     \item \emph{扩散模型}从高斯噪声出发，逐步去噪，最终生成图像。
-    \item \emph{重参数化技巧。} 变分自编码器~\cite{kingma2014vae}要从 $\mathcal{N}(\mu, \sigma^2)$ 中采样，其中 $\mu$ 与 $\sigma$ 是网络的输出，还要计算对这两个输出的梯度。直接采样会阻断梯度。照 \cref{eq:ch05-gaussian-affine} 中的做法，把样本写成 $\mu + \sigma z$，其中 $z \sim \mathcal{N}(0, 1)$，就把随机性移到了 $z$ 上，留下一个关于 $\mu$ 和 $\sigma$ 的可微函数。
+    \item \emph{重参数化技巧（reparameterization trick）。} 变分自编码器（variational autoencoder）~\cite{kingma2014vae}要从 $\mathcal{N}(\mu, \sigma^2)$ 中采样，其中 $\mu$ 与 $\sigma$ 是网络的输出，还要计算对这两个输出的梯度。直接采样会阻断梯度。照 \cref{eq:ch05-gaussian-affine} 中的做法，把样本写成 $\mu + \sigma z$，其中 $z \sim \mathcal{N}(0, 1)$，就把随机性移到了 $z$ 上，留下一个关于 $\mu$ 和 $\sigma$ 的可微函数。
   \end{itemize}
 \end{aibox}
 
@@ -631,7 +631,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
   p(\vect{z}) = \prod_{i=1}^d \frac{1}{\sqrt{2\pi}}\, e^{-z_i^2/2}
   = (2\pi)^{-d/2} \exp\bigl(-\tfrac12 \|\vect{z}\|^2\bigr) .
 \]
-密度仅取决于 $\vect{z}$ 的长度，因此等值线是以 $\vect{0}$ 为中心的圆。沿用 \cref{eq:ch05-gaussian-affine} 的思路，一般的高斯向量是它经过仿射变换的结果 $\vect{x} = \vect{\mu} + A\vect{z}$，其中 $A$ 为可逆矩阵。变换后的均值是 $\vect{\mu}$，协方差为
+密度仅取决于 $\vect{z}$ 的长度，因此等值线是以 $\vect{0}$ 为中心的圆。沿用 \cref{eq:ch05-gaussian-affine} 的思路，一般的高斯向量是它经过仿射变换（affine transformation）的结果 $\vect{x} = \vect{\mu} + A\vect{z}$，其中 $A$ 为可逆矩阵。变换后的均值是 $\vect{\mu}$，协方差为
 \[
   \Sigma = \E\bigl[(A\vect{z})(A\vect{z})^\top\bigr]
   = A\, \E[\vect{z}\vect{z}^\top]\, A^\top = AA^\top ,
@@ -697,7 +697,7 @@ np.bincount(tokens) / len(tokens)             # [0.607 0.223 0.141 0.029]
 \end{figure}
 
 \paragraph{采样。}
-构造式 $\vect{x} = \vect{\mu} + A\vect{z}$ 也给出了采样方法：先生成独立的标准正态变量 $\vect{z}$，再乘以任意满足 $AA^\top = \Sigma$ 的矩阵 $A$，最后加上 $\vect{\mu}$。$A$ 有两种常用选法。由特征分解得到的 $A = Q\Lambda^{1/2}$ 先沿坐标轴缩放圆，再将它旋转。\emph{Cholesky 分解} $\Sigma = LL^\top$ 中的 $L$ 是下三角矩阵。这种分解计算量较小，常见库通常采用它。
+构造式 $\vect{x} = \vect{\mu} + A\vect{z}$ 也给出了采样方法：先生成独立的标准正态变量 $\vect{z}$，再乘以任意满足 $AA^\top = \Sigma$ 的矩阵 $A$，最后加上 $\vect{\mu}$。$A$ 有两种常用选法。由特征分解得到的 $A = Q\Lambda^{1/2}$ 先沿坐标轴缩放圆，再将它旋转。\emph{Cholesky 分解}（Cholesky factorization） $\Sigma = LL^\top$ 中的 $L$ 是下三角矩阵。这种分解计算量较小，常见库通常采用它。
 
 \subsection{常见分布汇总}
 \label{sec:ch05-dist-summary}
@@ -846,7 +846,7 @@ x.mean(), x.std()                 # 1.499, 0.500
 条件概率不对称。$A$ 的 $6$ 个有序对中，有 $5$ 个也属于 $B$，所以 $P(B \mid A) = 5/6$。换句话说，已知点数和很大，第一个骰子很可能掷出大点数；反过来，已知第一个骰子点数大，点数和很大的可能性只提高到一定程度。两个概率回答的是不同问题，混淆两者是概率推理中的常见错误。
 
 \begin{warning}
-  $P(A \mid B)$ 和 $P(B \mid A)$ 是不同的量，而且可能相差很大。几乎所有职业篮球运动员都很高，所以 $P(\text{tall} \mid \text{plays in the NBA})$ 接近 $1$；然而 $P(\text{plays in the NBA} \mid \text{tall})$ 却很小。下文的贝叶斯公式才是从一个条件概率推到另一个的正确方法。
+  $P(A \mid B)$ 和 $P(B \mid A)$ 是不同的量，而且可能相差很大。几乎所有职业篮球运动员都很高，所以 $P(\text{身材高} \mid \text{在 NBA 打球})$ 接近 $1$；然而 $P(\text{在 NBA 打球} \mid \text{身材高})$ 却很小。下文的贝叶斯公式才是从一个条件概率推到另一个的正确方法。
 \end{warning}
 
 \paragraph{乘法公式。}
@@ -877,7 +877,7 @@ x.mean(), x.std()                 # 1.499, 0.500
 \subsection{全概率公式}
 \label{sec:ch05-total-prob}
 
-我们往往知道条件概率，却想求不带条件的概率。设 $B_1, \dots, B_K$ \emph{划分}了样本空间：这些事件恰有一个发生，因而两两互斥，合起来又覆盖所有试验结果。于是任意事件 $A$ 都可拆成互不重叠的部分 $A \cap B_1, \dots, A \cap B_K$。把各部分的概率相加，再逐项用乘法公式改写，就得到\emph{全概率公式}：
+我们往往知道条件概率，却想求不带条件的概率。设 $B_1, \dots, B_K$ \emph{划分}了样本空间：这些事件恰有一个发生，因而两两互斥，合起来又覆盖所有试验结果。于是任意事件 $A$ 都可拆成互不重叠的部分 $A \cap B_1, \dots, A \cap B_K$。把各部分的概率相加，再逐项用乘法公式改写，就得到\emph{全概率公式}（law of total probability）：
 \begin{equation}
   P(A) = \sum_{k=1}^{K} P(A \cap B_k)
   = \sum_{k=1}^{K} P(A \mid B_k)\, P(B_k) .
@@ -911,7 +911,7 @@ x.mean(), x.std()                 # 1.499, 0.500
   T\}$ 都独立，就称随机变量 $X$ 与 $Y$ 独立。
 \end{definition}
 
-用乘积形式作正式定义，是因为它对两个事件是对称的，而且当 $P(B) = 0$ 时仍然适用。将它除以 $P(B)$，就得到条件概率写法，所以在两种写法都适用时，它们彼此等价。对骰子的例子，$P(S = 7 \text{ and first die} = 2) = 1/36 = \frac16 \cdot \frac16$，所以这两个事件独立。反过来，$S \ge 10$ 与“第一个骰子的点数 $\ge 5$”并不独立：$P(A \mid B) = 5/12 \ne 1/6 = P(A)$。
+用乘积形式作正式定义，是因为它对两个事件是对称的，而且当 $P(B) = 0$ 时仍然适用。将它除以 $P(B)$，就得到条件概率写法，所以在两种写法都适用时，它们彼此等价。对骰子的例子，$P(S = 7 \text{ 且第一枚骰子的点数} = 2) = 1/36 = \frac16 \cdot \frac16$，所以这两个事件独立。反过来，$S \ge 10$ 与“第一个骰子的点数 $\ge 5$”并不独立：$P(A \mid B) = 5/12 \ne 1/6 = P(A)$。
 
 \Cref{sec:ch05-binomial} 中的二项分布依赖于独立性。对于独立试验，乘法公式无需保留条件，$P(A_1 \cap \dots \cap A_n) = P(A_1) \cdots
 P(A_n)$。因此，一个含 $k$ 次成功和 $n - k$ 次失败的特定序列，概率为 $\theta^k(1 - \theta)^{n - k}$。也正是因为独立，\Cref{sec:ch05-mvn} 中的 $\vect{z} \sim \mathcal{N}(\vect{0}, I)$ 的密度才能写成各个一维密度的乘积。
@@ -956,20 +956,20 @@ P(A_n)$。因此，一个含 $k$ 次成功和 $n - k$ 次失败的特定序列�
 
 如果把 $A$ 看成有关实际情况的假设，把 $B$ 看成观测到的证据，贝叶斯公式中的各项就有了各自的名称：
 \[
-  \underbrace{P(A \mid B)}_{\text{posterior}}
-  = \frac{\overbrace{P(B \mid A)}^{\text{likelihood}}\;
-          \overbrace{P(A)}^{\text{prior}}}
-         {\underbrace{P(B)}_{\text{evidence}}} .
+  \underbrace{P(A \mid B)}_{\text{后验}}
+  = \frac{\overbrace{P(B \mid A)}^{\text{似然}}\;
+          \overbrace{P(A)}^{\text{先验}}}
+         {\underbrace{P(B)}_{\text{证据概率}}} .
 \]
 \begin{itemize}
-  \item \emph{先验概率} $P(A)$ 表示看到证据之前对假设可信程度的判断。
-  \item \emph{似然} $P(B \mid A)$ 衡量假设对证据的解释程度：如果假设为真，观测到该证据的概率是多少？
-  \item \emph{证据概率} $P(B)$ 是对所有假设求和得到的观测总概率。它与当前考察的是哪个假设无关，只负责将后验概率归一化，使它们的和为 $1$。
+  \item \emph{先验概率}（prior） $P(A)$ 表示看到证据之前对假设可信程度的判断。
+  \item \emph{似然}（likelihood） $P(B \mid A)$ 衡量假设对证据的解释程度：如果假设为真，观测到该证据的概率是多少？
+  \item \emph{证据概率}（evidence） $P(B)$ 是对所有假设求和得到的观测总概率。它与当前考察的是哪个假设无关，只负责将后验概率（posterior）归一化，使它们的和为 $1$。
   \item \emph{后验概率} $P(A \mid B)$ 表示看到证据之后对假设可信程度的更新。
 \end{itemize}
 由于各个假设的证据概率相同，贝叶斯公式常简写为正比关系：
 \begin{equation}
-  \text{posterior} \;\propto\; \text{likelihood} \times \text{prior},
+  \text{后验} \;\propto\; \text{似然} \times \text{先验},
   \label{eq:ch05-bayes-prop}
 \end{equation}
 意思是先计算这些乘积，再各自除以它们的总和。假设要获得较高的后验概率，既要有一定的先验支持，\emph{又}要能很好地解释数据；只有一方面占优并不能保证后验概率高。
@@ -1024,13 +1024,13 @@ P(A_n)$。因此，一个含 $k$ 次成功和 $n - k$ 次失败的特定序列�
 \end{figure}
 
 忽略先验，把 $P(+ \mid D) = 0.99$ 当成 $P(D
-\mid +)$，称为\emph{基础比率谬误}。它正是前文提醒不要混淆 $P(A \mid B)$ 和 $P(B \mid A)$ 的原因。由贝叶斯公式可知，两者相差的倍数由比值 $P(A)/P(B)$ 决定，此处为 $0.01/0.0594$。
+\mid +)$，称为\emph{基础比率谬误}（base rate fallacy）。它正是前文提醒不要混淆 $P(A \mid B)$ 和 $P(B \mid A)$ 的原因。由贝叶斯公式可知，两者相差的倍数由比值 $P(A)/P(B)$ 决定，此处为 $0.01/0.0594$。
 
 \begin{example}
   \label{ex:ch05-spam}
   某邮箱中有 $30\%$ 的邮件是垃圾邮件。单词“free”出现在 $40\%$ 的垃圾邮件和 $5\%$ 的正常邮件中。现在一封新邮件包含“free”。分别考虑“是垃圾邮件”和“不是垃圾邮件”两个假设，可得
   \[
-    P(\text{spam} \mid \text{free})
+    P(\text{垃圾邮件} \mid \text{free})
     = \frac{0.40 \times 0.30}{0.40 \times 0.30 + 0.05 \times 0.70}
     = \frac{0.120}{0.155} \approx 0.77 .
   \]
@@ -1065,9 +1065,9 @@ P(A_n)$。因此，一个含 $k$ 次成功和 $n - k$ 次失败的特定序列�
 贝叶斯公式在机器学习中常以这种形式出现：$\theta$ 表示模型的参数，$\mathcal{D}$ 表示训练数据，后验分布描述看过训练数据后哪些参数较可信。
 
 \begin{aibox}
-  贝叶斯公式也可以解释两种分类器的区别。逻辑回归、以 softmax 为输出的神经网络等\emph{判别式}模型，直接学习给定输入 $\vect{x}$ 时类别 $y$ 的后验概率 $p(y \mid
-  \vect{x})$。\emph{生成式}模型学习类别先验 $p(y)$ 和各类别下输入的似然 $p(\vect{x} \mid y)$，再用贝叶斯公式 $p(y \mid \vect{x}) \propto p(\vect{x}
-  \mid y)\, p(y)$ 分类。典型例子是\emph{朴素贝叶斯}垃圾邮件过滤器。它将 \Cref{ex:ch05-spam} 推广到多个词，假设各词在\emph{给定}类别时独立，因此 $p(\vect{x}
+  贝叶斯公式也可以解释两种分类器的区别。逻辑回归、以 softmax 为输出的神经网络等\emph{判别式}（discriminative）模型，直接学习给定输入 $\vect{x}$ 时类别 $y$ 的后验概率 $p(y \mid
+  \vect{x})$。\emph{生成式}（generative）模型学习类别先验 $p(y)$ 和各类别下输入的似然 $p(\vect{x} \mid y)$，再用贝叶斯公式 $p(y \mid \vect{x}) \propto p(\vect{x}
+  \mid y)\, p(y)$ 分类。典型例子是\emph{朴素贝叶斯}（naive Bayes）垃圾邮件过滤器。它将 \Cref{ex:ch05-spam} 推广到多个词，假设各词在\emph{给定}类别时独立，因此 $p(\vect{x}
   \mid y)$ 可以写成每个词各贡献一个因子的乘积。
 
   先验在实际应用中也很重要。如果训练数据里的欺诈交易和正常交易数量一样，检测器学到的是欺诈先验为 $50\%$ 时的后验概率。如果真实欺诈率只有 $0.1\%$，模型给出的欺诈概率就会偏高。这和罕见疾病的大多数阳性结果其实是误报，原因相同。如果只是类别比例发生变化，可以把各类别概率乘以真实先验与训练先验之比，再重新归一化来校正。
@@ -1146,7 +1146,7 @@ p                                       # [0.194 0.794 0.012]
     \mid B_k)\,P(B_k)$。当 $P(A \cap B) = P(A)\,P(B)$ 时，两个事件\emph{独立}；也就是说，得知一个事件发生，不改变另一个事件的概率。
   \item \emph{贝叶斯公式} $P(A \mid B) = P(B \mid A)\,P(A)/P(B)$ 来自 $P(A \cap B)$ 的两种写法。后验正比于似然与先验的乘积：既要有先验支持，又要能解释证据，假设才有可能获得较高的后验概率。在解读罕见病检测阳性等情形时，忽略先验会犯基础比率谬误。
   \item 一次观测后的后验可以用作下一次的先验。把 $p(\theta \mid \mathcal{D}) \propto
-    p(\mathcal{D} \mid \theta)\,p(\theta)$ 用到模型参数上，就得到 \Cref{chap:ch06} 中的最大后验估计。在代码中，可用掩码筛选样本来计算条件概率；多个似然连乘时，应改在对数空间中求和。
+    p(\mathcal{D} \mid \theta)\,p(\theta)$ 用到模型参数上，就得到 \Cref{chap:ch06} 中的最大后验估计（maximum a posteriori, MAP）。在代码中，可用掩码筛选样本来计算条件概率；多个似然连乘时，应改在对数空间中求和。
 \end{itemize}
 
 Deisenroth、Faisal 和 Ong~\cite{deisenroth2020mml} 更深入地介绍了机器学习需要的概率知识；Goodfellow、Bengio 和 Courville~\cite{goodfellow2016deep} 给出了面向深度学习的简明回顾。

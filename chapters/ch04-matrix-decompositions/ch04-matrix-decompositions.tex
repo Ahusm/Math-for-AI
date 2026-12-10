@@ -137,10 +137,10 @@
   + \tfrac12\, 1^k \begin{bmatrix} 1 \\ -1 \end{bmatrix}
   = \frac12 \begin{bmatrix} 3^k + 1 \\ 3^k - 1 \end{bmatrix}.
 \]
-随着反复相乘，迭代向量 $(1, 0), (2, 1), (5, 4), (14, 13), (41, 40), \dots$ 逐渐朝向 $(1, 1)$，因为对应最大 $|\lambda|$ 的特征向量分量增长最快，很快占主导。这是\emph{幂迭代法}的思路：用 $A$ 反复乘起始向量，每次都归一化。如果起始向量在主特征方向上有非零分量，且最大模特征值具有所需的分离条件，结果就会趋向\emph{主}特征向量所在的直线。更一般地，反复相乘得到的 $A^k\vect{x}$ 有多大，由特征值决定。满足 $|\lambda| > 1$ 的分量不断放大，满足 $|\lambda| < 1$ 的分量则逐渐衰减。
+随着反复相乘，迭代向量 $(1, 0), (2, 1), (5, 4), (14, 13), (41, 40), \dots$ 逐渐朝向 $(1, 1)$，因为对应最大 $|\lambda|$ 的特征向量分量增长最快，很快占主导。这是\emph{幂迭代（power iteration）法}的思路：用 $A$ 反复乘起始向量，每次都归一化。如果起始向量在主特征方向上有非零分量，且最大模特征值具有所需的分离条件，结果就会趋向\emph{主}特征向量所在的直线。更一般地，反复相乘得到的 $A^k\vect{x}$ 有多大，由特征值决定。满足 $|\lambda| > 1$ 的分量不断放大，满足 $|\lambda| < 1$ 的分量则逐渐衰减。
 
 \begin{aibox}
-  循环神经网络在每个时间步都应用同一个权重矩阵 $W$，所以跨越 $k$ 步向后传播的信号与梯度，相当于乘上形如 $W^k$ 的矩阵。在这个简化模型里，若最大的 $|\lambda|$ 大于 $1$，信号与梯度可能迅速增大；若小于 $1$，则会逐渐衰减，网络也难以学习长程依赖。这类\emph{梯度爆炸与梯度消失问题}推动了 LSTM ~\cite{hochreiter1997lstm}、谨慎的参数初始化方案与梯度裁剪等方法的发展。谷歌早期的 PageRank 算法~\cite{brin1998pagerank}则用幂迭代法求网页链接矩阵的主特征向量，据此给网页排序。
+  循环神经网络在每个时间步都应用同一个权重矩阵 $W$，所以跨越 $k$ 步向后传播的信号与梯度，相当于乘上形如 $W^k$ 的矩阵。在这个简化模型里，若最大的 $|\lambda|$ 大于 $1$，信号与梯度可能迅速增大；若小于 $1$，则会逐渐衰减，网络也难以学习长程依赖。这类\emph{梯度爆炸与梯度消失问题}（exploding and vanishing gradient problem）推动了 LSTM ~\cite{hochreiter1997lstm}、谨慎的参数初始化方案与梯度裁剪（gradient clipping）等方法的发展。谷歌早期的 PageRank 算法~\cite{brin1998pagerank}则用幂迭代法求网页链接矩阵的主特征向量，据此给网页排序。
 \end{aibox}
 
 \paragraph{特征值与梯度下降}
@@ -157,7 +157,7 @@
 \[
   (A - \lambda I)\,\vect{v} = \vect{0} .
 \]
-我们要找一个非零的 $\vect{v}$，使矩阵 $A - \lambda I$ 把它映成 $\vect{0}$。就像先前的投影，这等价于 $A - \lambda I$ 把整个空间压到一个较低维的空间，丢失一部分信息。由 \Cref{prop:ch03-invertible} 可知，这也等价于它的行列式为零。回顾 \Cref{sec:ch03-det}，行列式的绝对值给出了面积缩放倍数，对 $2 \times 2$ 矩阵，行列式是 $ad - bc$。例如，$\det A = 4 - 1 = 3$，而 \Cref{fig:ch04-eigen} 中椭圆的面积为 $3\pi$，恰好是单位圆的三倍。因此，特征值就是\emph{特征方程}的解：
+我们要找一个非零的 $\vect{v}$，使矩阵 $A - \lambda I$ 把它映成 $\vect{0}$。就像先前的投影，这等价于 $A - \lambda I$ 把整个空间压到一个较低维的空间，丢失一部分信息。由 \Cref{prop:ch03-invertible} 可知，这也等价于它的行列式为零。回顾 \Cref{sec:ch03-det}，行列式的绝对值给出了面积缩放倍数，对 $2 \times 2$ 矩阵，行列式是 $ad - bc$。例如，$\det A = 4 - 1 = 3$，而 \Cref{fig:ch04-eigen} 中椭圆的面积为 $3\pi$，恰好是单位圆的三倍。因此，特征值就是\emph{特征方程}（characteristic equation）的解：
 \[
   \det(A - \lambda I) = 0 .
 \]
@@ -188,14 +188,14 @@
 \]
 两条结论对 $n \times n$ 矩阵同样成立：特征值的和等于迹，特征值的积等于行列式。它们可以用来核算结果。例如，对前面用过的 $A$，有 $3 + 1 = 4 = 2 + 2$ 和 $3 \cdot 1 = 3 = \det A$。
 
-对 $n \times n$ 矩阵，$\det(A - \lambda I)$ 是一个 $n$ 次多项式，所以至多有 $n$ 个不同的特征值。当 $n = 2$ 时，可以手解这个多项式；机器学习中的大矩阵，就不适合这样做。数值库改用 QR 算法等迭代方法，从头到尾都不用显式构造这个多项式。实践中通常直接调用库函数，如 \Cref{sec:ch04-eigen-code} 所示。
+对 $n \times n$ 矩阵，$\det(A - \lambda I)$ 是一个 $n$ 次多项式，所以至多有 $n$ 个不同的特征值（eigenvalue）。当 $n = 2$ 时，可以手解这个多项式；机器学习中的大矩阵，就不适合这样做。数值库改用 QR 算法等迭代方法，从头到尾都不用显式构造这个多项式。实践中通常直接调用库函数，如 \Cref{sec:ch04-eigen-code} 所示。
 
 \subsection{对称矩阵}
 \label{sec:ch04-symmetric}
 
 剪切与旋转的例子说明，一般矩阵可能没有足够多的线性无关特征向量，甚至没有实特征向量。机器学习中常见的许多矩阵不会遇到这两个问题，因为它们是\emph{对称的}：$A^\top = A$。数据的协方差矩阵、\Cref{sec:ch03-matmul-ai} 中的 Gram 矩阵 $EE^\top$，以及由二阶导数组成的矩阵，都属于对称矩阵。
 
-\begin{theorem}[谱定理]
+\begin{theorem}[谱定理（spectral theorem）]
   \label{thm:spectral}
   一个对称的 $n \times n$ 矩阵有 $n$ 个特征值（按重数计），并可选出一组 $n$ 个两两正交的单位特征向量。
 \end{theorem}
@@ -309,7 +309,7 @@ for lr in [0.1, 0.25, 0.35]:
 \[
   AQ = Q\Lambda .
 \]
-$Q$ 的列是标准正交的，所以 $Q^\top Q = I$：$Q^\top Q$ 的元素 $(i, j)$ 为 $\vect{q}_i^\top \vect{q}_j$，当 $i = j$ 时等于 $1$，否则等于 $0$。具有这个性质的方阵称为\emph{正交矩阵}。它还满足 $QQ^\top = I$，因此 $Q^\top$ 可以撤销 $Q$ 的变换，$Q$ 也可以撤销 $Q^\top$ 的变换。在 $AQ = Q\Lambda$ 右侧乘以 $Q^\top$，就得到\emph{特征分解}：
+$Q$ 的列是标准正交的，所以 $Q^\top Q = I$：$Q^\top Q$ 的元素 $(i, j)$ 为 $\vect{q}_i^\top \vect{q}_j$，当 $i = j$ 时等于 $1$，否则等于 $0$。具有这个性质的方阵称为\emph{正交矩阵}。它还满足 $QQ^\top = I$，因此 $Q^\top$ 可以撤销 $Q$ 的变换，$Q$ 也可以撤销 $Q^\top$ 的变换。在 $AQ = Q\Lambda$ 右侧乘以 $Q^\top$，就得到\emph{特征分解}（eigendecomposition）：
 \begin{equation}
   A = Q \Lambda Q^\top .
   \label{eq:ch04-eigendecomposition}
@@ -361,7 +361,7 @@ $Q$ 的列是标准正交的，所以 $Q^\top Q = I$：$Q^\top Q$ 的元素 $(i,
   其中，$U$ 是 $m \times m$ 正交矩阵，$V$ 是 $n \times n$ 正交矩阵，$\Sigma$ 是 $m \times n$ 矩阵，除对角线上的 $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$ 外，其余元素均为零。
 \end{theorem}
 
-$\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\emph{左奇异向量}，$V$ 的各列 $\vect{v}_i$ 是它的\emph{右奇异向量}。与特征值不同，奇异值不会为负，通常按从大到小的顺序排列。由于 $\Sigma$ 与 $A$ 的形状相同，矩阵乘法的维度正好匹配：
+$\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\emph{左奇异向量}（left singular vector），$V$ 的各列 $\vect{v}_i$ 是它的\emph{右奇异向量}（right singular vectors）。与特征值不同，奇异值不会为负，通常按从大到小的顺序排列。由于 $\Sigma$ 与 $A$ 的形状相同，矩阵乘法的维度正好匹配：
 \[
   \underbrace{A}_{m \times n}
   = \underbrace{U}_{m \times m}
@@ -499,7 +499,7 @@ $\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\em
 \end{itemize}
 
 \paragraph{秩。}
-有些奇异值可能为零。如果恰有 $r$ 个奇异值为正，那么 $\Sigma$ 只保留 $r$ 个坐标，其余坐标置零。因此，每个输出 $A\vect{x}$ 都可由 $\vect{u}_1, \dots, \vect{u}_r$ 线性组合得到。这个数 $r$ 就是 $A$ 的\emph{秩}，也就是输出空间中线性独立方向的个数。\Cref{sec:ch03-plane-examples} 中的投影有两个奇异值 $1$ 和 $0$，所以它的秩是 $1$，输出都落在同一条直线上。这也精确地说明了前面提到的信息损失：$n - r$ 个输入方向 $\vect{v}_{r+1}, \dots, \vect{v}_n$ 都被映到 $\vect{0}$，无法由输出恢复输入在这些方向上的分量。
+有些奇异值可能为零。如果恰有 $r$ 个奇异值为正，那么 $\Sigma$ 只保留 $r$ 个坐标，其余坐标置零。因此，每个输出 $A\vect{x}$ 都可由 $\vect{u}_1, \dots, \vect{u}_r$ 线性组合得到。这个数 $r$ 就是 $A$ 的\emph{秩}（rank），也就是输出空间中线性独立方向的个数。\Cref{sec:ch03-plane-examples} 中的投影有两个奇异值 $1$ 和 $0$，所以它的秩是 $1$，输出都落在同一条直线上。这也精确地说明了前面提到的信息损失：$n - r$ 个输入方向 $\vect{v}_{r+1}, \dots, \vect{v}_n$ 都被映到 $\vect{0}$，无法由输出恢复输入在这些方向上的分量。
 
 \paragraph{秩一矩阵之和。}
 去掉 $\sigma_i = 0$ 对应的项，再次把乘法写成外积，就得到
@@ -518,7 +518,7 @@ $\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\em
   A_k = \sigma_1 \vect{u}_1 \vect{v}_1^\top + \dots
     + \sigma_k \vect{u}_k \vect{v}_k^\top .
 \]
-这就是\emph{截断奇异值分解}，得到的矩阵秩为 $k$。存储它只需要 $k$ 个奇异值和 $k$ 对向量，共 $k(m + n + 1)$ 个数，不必存下 $A$ 的全部 $mn$ 个元素。为了衡量损失大小，可以用\emph{Frobenius 范数} $\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$，也就是把矩阵的所有元素排成一个长向量后计算其范数。由于 $U$ 和 $V$ 都不改变长度，该范数等于 $\sqrt{\sigma_1^2 + \dots + \sigma_r^2}$。
+这就是\emph{截断奇异值分解}（truncated SVD），得到的矩阵秩为 $k$。存储它只需要 $k$ 个奇异值和 $k$ 对向量，共 $k(m + n + 1)$ 个数，不必存下 $A$ 的全部 $mn$ 个元素。为了衡量损失大小，可以用\emph{Frobenius 范数}（Frobenius norm） $\|A\|_F = \sqrt{\sum_{i,j} a_{ij}^2}$，也就是把矩阵的所有元素排成一个长向量后计算其范数。由于 $U$ 和 $V$ 都不改变长度，该范数等于 $\sqrt{\sigma_1^2 + \dots + \sigma_r^2}$。
 
 \begin{theorem}[Eckart--Young~\cite{eckart1936approximation}]
   \label{thm:eckart-young}
@@ -556,7 +556,7 @@ $\sigma_i$ 是 $A$ 的\emph{奇异值}，$U$ 的各列 $\vect{u}_i$ 是它的\em
 \end{figure}
 
 \begin{aibox}
-  对大型语言模型做全参数微调时，需要更新各个权重矩阵中的所有元素。\emph{LoRA}（低秩适配）则固定各权重矩阵 $W$，只学习一个低秩更新量 $W + BA$，其中 $B$ 的尺寸为 $d \times r$，$A$ 的尺寸为 $r \times d$，秩参数 $r$ 取较小的值。当 $d = 4096$ 且 $r = 8$ 时，更新量只需 $2 \cdot 4096 \cdot 8 = 65{,}536$ 个参数，而非约 $4096^2 \approx 16.8$ 百万个，约为原来的 $0.4\%$。之所以可行，是因为让预训练模型适应新任务所需的改动，往往集中在少数奇异方向上。基于同样的思路，截断奇异值分解也可用来压缩嵌入表和训练好的网络权重矩阵。
+  对大型语言模型做全参数微调时，需要更新各个权重矩阵中的所有元素。\emph{LoRA}（低秩适配（low-rank adaptation, LoRA））则固定各权重矩阵 $W$，只学习一个低秩更新量 $W + BA$，其中 $B$ 的尺寸为 $d \times r$，$A$ 的尺寸为 $r \times d$，秩参数 $r$ 取较小的值。当 $d = 4096$ 且 $r = 8$ 时，更新量只需 $2 \cdot 4096 \cdot 8 = 65{,}536$ 个参数，而非约 $4096^2 \approx 16.8$ 百万个，约为原来的 $0.4\%$。之所以可行，是因为让预训练模型适应新任务所需的改动，往往集中在少数奇异方向上。基于同样的思路，截断奇异值分解也可用来压缩嵌入表和训练好的网络权重矩阵。
 \end{aibox}
 
 \subsection{代码示例：计算奇异值分解}
@@ -700,7 +700,7 @@ rel_err(M, L)                  # 0.058: the noisy matrix is farther
   \[
     \frac{\lambda_j}{\lambda_1 + \dots + \lambda_d}
   \]
-  就是第 $j$ 个主成分的\emph{方差解释率}。
+  就是第 $j$ 个主成分的\emph{方差解释率}（proportion of variance explained）。
 \end{definition}
 
 分母是数据的总方差，即所有特征方差之和。由 \Cref{sec:ch04-eigen-compute} 中的迹公式可知，这个和等于 $\lambda_1 + \dots + \lambda_d =
@@ -806,9 +806,9 @@ U \Sigma V^\top$，
 图 (b) 展示了同一条最佳直线的两种定义。对每个中心化数据点，它在 $\vect{w}$ 上的投影和余下的垂直分量构成直角三角形。由勾股定理，
 \[
   \|\tilde{\vect{x}}_i\|^2
-  = \underbrace{(\vect{w}^\top \tilde{\vect{x}}_i)^2}_{\text{projection}}
+  = \underbrace{(\vect{w}^\top \tilde{\vect{x}}_i)^2}_{\text{投影分量的平方}}
   + \underbrace{\|\tilde{\vect{x}}_i - (\vect{w}^\top \tilde{\vect{x}}_i)
-    \vect{w}\|^2}_{\text{squared distance to the line}} .
+    \vect{w}\|^2}_{\text{到直线的距离平方}} .
 \]
 左边不随 $\vect{w}$ 改变。把所有点的等式加起来可知，投影的平方和越大，垂直距离的平方和就越小。最大化投影的方差和最小化数据点到直线的距离平方和，其实是同一个问题，PCA 同时解决了两者。第二种理解往往更实用：PCA 找到的是一个经过均值、最贴合数据的 $k$ 维平坦子空间。
 
@@ -967,11 +967,11 @@ $64$ 个方向中，前 21 个就解释了 $90\%$ 的方差。前两个只解释
       }
     \end{axis}
   \end{tikzpicture}
-  \caption{scikit-learn 收录的 UCI 手写数字数据集~\cite{alpaydin1998digits}中的 $300$ 个数字。每个 $64$ 维图像的位置由前两个主成分的得分决定，图中用对应的数字标签表示。尽管这两个方向只解释了 $28.5\%$ 的方差，仍有几类数字已经分出了各自的区域。}
+  \caption{scikit-learn 收录的 UCI 手写数字数据集~\cite{alpaydin1998digits}中的 $300$ 个数字。每个 $64$ 维图像的位置由前两个主成分的得分决定，图中用对应的数字标签表示。尽管这两个方向只解释了 $28.5\%$ 的方差，仍有几类数字已经分出了各自的区域。投影位置接近的数字标签会相互遮叠，这也出现在英文原图中。}
   \label{fig:ch04-digits}
 \end{figure}
 
-用 $k$ 个主成分重建数据，再把误差与数据的整体离散程度相比，就可以看出保留维度与重建精度之间的取舍。根据 Eckart–Young 定理，误差恰好为 $\sqrt{1 - \text{(proportion of variance kept)}}$：
+用 $k$ 个主成分重建数据，再把误差与数据的整体离散程度相比，就可以看出保留维度与重建精度之间的取舍。根据 Eckart–Young 定理，误差恰好为 $\sqrt{1 - \text{（保留的方差比例）}}$：
 
 \begin{lstlisting}
 for k in [2, 10, 21, 30]:

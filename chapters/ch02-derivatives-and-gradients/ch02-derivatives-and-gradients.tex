@@ -16,7 +16,7 @@
 \[
   \frac{f(x + h) - f(x)}{h},
 \]
-也就是通过 $(x, f(x))$ 和 $(x + h, f(x + h))$ 两点的\emph{割线}的斜率。随着 $h$ 趋近于零，第二个点逐渐靠近第一个点，割线也逐渐趋近于曲线在 $x$ 处的切线（\Cref{fig:ch02-secant}）。
+也就是通过 $(x, f(x))$ 和 $(x + h, f(x + h))$ 两点的\emph{割线}（secant line）的斜率。随着 $h$ 趋近于零，第二个点逐渐靠近第一个点，割线也逐渐趋近于曲线在 $x$ 处的切线（tangent line）（\Cref{fig:ch02-secant}）。
 
 \begin{definition}[导数]
   \label{def:derivative}
@@ -24,7 +24,7 @@
   \[
     f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h},
   \]
-  前提是这个极限存在。若极限存在，就说 $f$ 在 $x$ 处\emph{可导}。我们也把 $f'(x)$ 写成 $\dfrac{df}{dx}$ 或 $\dfrac{d}{dx} f(x)$。
+  前提是这个极限存在。若极限存在，就说 $f$ 在 $x$ 处\emph{可导}（differentiable）。我们也把 $f'(x)$ 写成 $\dfrac{df}{dx}$ 或 $\dfrac{d}{dx} f(x)$。
 \end{definition}
 
 导数本身也是 $x$ 的函数，给出曲线在各个输入位置的斜率。导数为正，表明 $f$ 在该点沿横轴正方向上升；导数为负，表明它在该点下降；导数为零，表明该点的切线是水平的。
@@ -82,7 +82,7 @@
 
 通过 $(x, f(x))$、斜率为 $f'(x)$ 的直线叫作\emph{切线}。在 $x$ 附近，切线紧贴函数图像。由此得到本章最有用的公式：
 \begin{equation}
-  f(x + h) \approx f(x) + f'(x)\, h \qquad \text{for small } h.
+  f(x + h) \approx f(x) + f'(x)\, h \qquad \text{当以下量较小时：} h.
   \label{eq:ch02-linear-approx}
 \end{equation}
 在可导点附近，可导函数的图像可以用一条直线近似，直线的斜率就是该点的导数。以 $f(x) = x^2$ 在 $x = 3$ 处为例，近似公式给出 $f(3.1) \approx 9 + 6 \cdot 0.1 = 9.6$，真实值为 $9.61$。
@@ -126,7 +126,7 @@
   \item \emph{乘积法则：} $(f g)' = f' g + f g'$。
   \item \emph{商法则：} $\left(\dfrac{f}{g}\right)' =
     \dfrac{f' g - f g'}{g^2}$，其中 $g \ne 0$。
-  \item \emph{链式法则：} $\bigl(f(g(x))\bigr)' = f'\bigl(g(x)\bigr)\,
+  \item \emph{链式法则（chain rule）：} $\bigl(f(g(x))\bigr)' = f'\bigl(g(x)\bigr)\,
     g'(x)$。复合函数的变化率等于各个环节变化率的乘积。神经网络用反向传播计算梯度，就是把链式法则逐层应用。
 \end{itemize}
 例如，$\dfrac{d}{dx}\bigl(3x^2 + e^x\bigr) = 6x + e^x$，再根据链式法则可得 $\dfrac{d}{dx} e^{-x} = e^{-x} \cdot (-1) = -e^{-x}$。
@@ -145,7 +145,7 @@
   这个导数可以用函数值本身算出来。对已经计算了 $\sigma(x)$ 的网络，求 $\sigma'(x)$ 几乎不需要额外开销。
 \end{example}
 
-这个公式也解释了一个常见难题。由于 $\sigma(x)$ 与 $1 - \sigma(x)$ 相加等于 $1$，两者的乘积至多为 $\tfrac14$，且在 $x = 0$ 时达到该上限。离 $0$ 足够远，乘积就很小：$\sigma'(5) \approx 0.0066$。\Cref{fig:ch02-activation-derivatives}(a) 清楚地显示了这一点。Sigmoid 的输入无论是很大的正数还是很小的负数，导数都接近零，梯度下降的一步 $-\eta f'(x)$ 几乎走不动。若叠加许多这样的层，多个很小的因子相乘，就会出现\emph{梯度消失}。这也是深度网络改用 ReLU 的原因之一。
+这个公式也解释了一个常见难题。由于 $\sigma(x)$ 与 $1 - \sigma(x)$ 相加等于 $1$，两者的乘积至多为 $\tfrac14$，且在 $x = 0$ 时达到该上限。离 $0$ 足够远，乘积就很小：$\sigma'(5) \approx 0.0066$。\Cref{fig:ch02-activation-derivatives}(a) 清楚地显示了这一点。Sigmoid 的输入无论是很大的正数还是很小的负数，导数都接近零，梯度下降的一步 $-\eta f'(x)$ 几乎走不动。若叠加许多这样的层，多个很小的因子相乘，就会出现\emph{梯度消失}（vanishing gradient）。这也是深度网络改用 ReLU 的原因之一。
 
 \begin{figure}[ht]
   \centering
@@ -207,7 +207,7 @@
 \subsection{代码示例：数值求导}
 \label{sec:ch02-numerical}
 
-导数的定义给出了一个不必做解析推导的计算办法：取一个较小的 $h$，再算割线的斜率。\emph{中心差分}
+导数的定义给出了一个不必做解析推导的计算办法：取一个较小的 $h$，再算割线的斜率。\emph{中心差分}（central difference）
 \[
   f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}
 \]
@@ -238,7 +238,7 @@ for h in [1e-1, 1e-3, 1e-5]:
 把 $h$ 缩小到原来的 $100$ 分之一，前向差分误差大约缩小 $100$ 倍，中心差分误差则大约缩小 $10{,}000$ 倍。
 
 \begin{aibox}
-  数值求导不适合用来训练网络，因为每个参数都需要计算两次函数值，而一个模型可能有数十亿个参数。但检查手写的求导公式时，它是常用方法。具体来说，\emph{梯度检查}会随机选取几个点，对比解析导数和中心差分。如果差异超过大约 $10^{-6}$，就要检查解析公式是否有误。\texttt{torch.autograd.gradcheck}采用的正是这种方法。
+  数值求导不适合用来训练网络，因为每个参数都需要计算两次函数值，而一个模型可能有数十亿个参数。但检查手写的求导公式时，它是常用方法。具体来说，\emph{梯度检查}（gradient check）会随机选取几个点，对比解析导数和中心差分。如果差异超过大约 $10^{-6}$，就要检查解析公式是否有误。\texttt{torch.autograd.gradcheck}采用的正是这种方法。
 \end{aibox}
 
 \section{偏导数与梯度}
@@ -249,7 +249,7 @@ for h in [1e-1, 1e-3, 1e-5]:
 \subsection{偏导数}
 \label{sec:ch02-partial}
 
-以 $f(x_1, x_2) = x_1^2 + 3x_2^2$ 为例，它的图像是 \Cref{fig:ch02-slices} 中的碗状曲面。如果将 $x_2$ 固定为某个值，只让 $x_1$ 变化，$f$ 就成了普通的一元函数，可以按 \Cref{sec:ch02-single} 的方法求导。这样得到的导数，就是 $f$ 关于 $x_1$ 的\emph{偏导数}。
+以 $f(x_1, x_2) = x_1^2 + 3x_2^2$ 为例，它的图像是 \Cref{fig:ch02-slices} 中的碗状曲面。如果将 $x_2$ 固定为某个值，只让 $x_1$ 变化，$f$ 就成了普通的一元函数，可以按 \Cref{sec:ch02-single} 的方法求导。这样得到的导数，就是 $f$ 关于 $x_1$ 的\emph{偏导数}（partial derivative）。
 
 \begin{definition}[偏导数]
   \label{def:partial}
@@ -330,7 +330,7 @@ for h in [1e-1, 1e-3, 1e-5]:
 
 对 $f(x_1, x_2) = x_1^2 + 3x_2^2$，梯度是 $\nabla f(x_1, x_2) = (2x_1, 6x_2)$；在 $(1, 0.8)$ 处，梯度为 $(2, 4.8)$。梯度的每个分量对应一个输入，因此损失的梯度有多少个分量，模型就有多少个参数。
 
-梯度在多元函数中的作用，就像 $f'(x)$ 在一元函数中的作用。线性近似~\eqref{eq:ch02-linear-approx}变为
+梯度在多元函数中的作用，就像 $f'(x)$ 在一元函数中的作用。线性近似（linear approximation）~\eqref{eq:ch02-linear-approx}变为
 \begin{equation}
   f(\vect{x} + \vect{h}) \approx f(\vect{x}) + \nabla f(\vect{x})^\top \vect{h}
   = f(\vect{x}) + \sum_{i=1}^n \frac{\partial f}{\partial x_i}(\vect{x})\, h_i ,
@@ -345,11 +345,11 @@ for h in [1e-1, 1e-3, 1e-5]:
   \nabla f(\vect{x})^\top \vect{u}
   = \|\nabla f(\vect{x})\| \cos \alpha ,
 \]
-其中 $\alpha$ 是 $\vect{u}$ 与梯度之间的夹角（见 \Cref{chap:ch03} 的点积公式）。由于 $\cos \alpha$ 的取值范围为 $-1$ 到 $1$，可以推出梯度的三个重要性质。
+其中 $\alpha$ 是 $\vect{u}$ 与梯度之间的夹角（见 \Cref{chap:ch03} 的点积（dot product）公式）。由于 $\cos \alpha$ 的取值范围为 $-1$ 到 $1$，可以推出梯度的三个重要性质。
 \begin{itemize}
   \item $f$ 沿 $\nabla f(\vect{x})$（$\alpha = 0$）的方向上升最快，上升率为 $\|\nabla f(\vect{x})\|$。
   \item $f$ 沿 $-\nabla f(\vect{x})$（$\alpha = \pi$）的方向下降最快。
-  \item 沿垂直于梯度的方向（$\alpha = \pi / 2$），$f$ 的一阶改变量为零。这些方向沿着\emph{等值线} $\{\vect{x} : f(\vect{x}) = c\}$ 的切线，所以梯度与等值线垂直。
+  \item 沿垂直于梯度的方向（$\alpha = \pi / 2$），$f$ 的一阶改变量为零。这些方向沿着\emph{等值线}（level curve） $\{\vect{x} : f(\vect{x}) = c\}$ 的切线，所以梯度与等值线垂直。
 \end{itemize}
 \Cref{fig:ch02-gradient}画出了 $x_1^2 + 3x_2^2$ 的等值线。这些线都是椭圆；梯度箭头与椭圆垂直，指向函数值增大的方向。\Cref{sec:ch02-gd} 介绍的梯度下降，就是沿相反的方向走。
 
@@ -618,7 +618,7 @@ np.abs(grad_g(x) - numerical_grad(g, x)).max()   # about 1e-11
 \subsection{梯度下降会停在哪里}
 \label{sec:ch02-gd-finds}
 
-梯度为零时，梯度下降就停止。这种点叫作\emph{驻点}，可以分成三类。
+梯度为零时，梯度下降就停止。这种点叫作\emph{驻点}（stationary point），可以分成三类。
 \begin{itemize}
   \item \emph{最小点}，这是我们想找的点。
   \item \emph{最大点}。梯度下降一般不会停在这里：在严格的最大点附近，偏离顶点的一小步都会落到更低的位置。
@@ -680,7 +680,7 @@ gradient_descent(grad, [-2.5, 1.2], lr=0.35, max_iters=50)
 \end{lstlisting}
 
 \paragraph{狭窄而弯曲的山谷}
-实际的损失曲面很少像规整的碗。一个标准的测试函数是\emph{Rosenbrock 函数}，这里写成
+实际的损失曲面很少像规整的碗。一个标准的测试函数是\emph{Rosenbrock 函数}（Rosenbrock function），这里写成
 \[
   f(x_1, x_2) = (1 - x_1)^2 + 10\,(x_2 - x_1^2)^2 ,
 \]
@@ -699,7 +699,7 @@ gradient_descent(rosenbrock_grad, [-1.0, 1.0], lr=0.01)
 对碗状函数，只用了 $24$ 步；这个山谷却需要超过 $3000$ 步。陡峭的谷壁迫使我们选小步长，而用这么小的步长，沿较平缓的谷底前进就会很慢。这是 \Cref{sec:ch02-gd-multi} 所述多变量取舍的一种更难的情形，也是训练神经网络时经常碰到的情况。
 
 \begin{aibox}
-  神经网络训练是对损失做梯度下降，但有两点变化：一是用反向传播而非手算得到梯度；二是随机抽取一小批训练样本估计梯度，而不是用整个数据集。这样每次更新的计算量较小，但也更有随机波动。这就是\emph{随机梯度下降}。实践中还会用动量法和 Adam 等改进方法，其细节属于机器学习的内容，不在本书展开。正因为 \Cref{fig:ch02-step-sizes} 展示的现象，学习率仍是最值得调整的参数之一。
+  神经网络训练是对损失做梯度下降，但有两点变化：一是用反向传播而非手算得到梯度；二是随机抽取一小批训练样本估计梯度，而不是用整个数据集。这样每次更新的计算量较小，但也更有随机波动。这就是\emph{随机梯度下降}（stochastic gradient descent）。实践中还会用动量法和 Adam 等改进方法，其细节属于机器学习的内容，不在本书展开。正因为 \Cref{fig:ch02-step-sizes} 展示的现象，学习率仍是最值得调整的参数之一。
 \end{aibox}
 
 \section{本章小结}
